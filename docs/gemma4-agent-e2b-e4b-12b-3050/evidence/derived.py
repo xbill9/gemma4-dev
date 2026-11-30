@@ -123,3 +123,8 @@ print("E4B thinking on / 12B as served, minutes for 500 tasks:", round(mins("E4B
 g = lambda m, a: med([r["decode_tps"] for r in reqs(m, a) if r["decode_tps"]])
 print("12B generation, drafter / no drafter:", round(g("12B", "served") / g("12B", "nodraft"), 2))
 print("misses as served:", {m: 500 - sum(r["right"] for r in rows(m, "served")) for m in RUNS})
+
+print("\n== quoted as 'N of M'")
+print(f"E2B two-file questions right as served: {sum(r['right'] for r in rows('E2B', 'served') if r['kind'] in ('port', 'pager'))} of 300")
+print(f"E2B misses as served: {500 - sum(r['right'] for r in rows('E2B', 'served'))} of 500")
+print(f"12B as served, answers via submit_answer: {sum(r['via'] == 'tool' for r in rows('12B', 'served'))} of 500")
