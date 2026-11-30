@@ -1,0 +1,106 @@
+Facts right of 80 per cell (10 trials x 8), Wilson 95% range
+
+recall:             16384             32768             64000             98304            126976
+  f16-draft         51 (0.53-0.73)    14 (0.11-0.27)     9 (0.06-0.20)     4 (0.02-0.12)     9 (0.06-0.20)
+  q8-draft          51 (0.53-0.73)    14 (0.11-0.27)                 -                 -                 -
+  q4-draft          40 (0.39-0.61)    15 (0.12-0.29)                 -                 -                 -
+  f16-sampled-off   49 (0.50-0.71)    20 (0.17-0.35)     7 (0.04-0.17)    10 (0.07-0.22)    10 (0.07-0.22)
+  f16-sampled-on    55 (0.58-0.78)    38 (0.37-0.58)    30 (0.28-0.48)     5 (0.03-0.14)                 -
+  f16-none          52 (0.54-0.75)    15 (0.12-0.29)    11 (0.08-0.23)     7 (0.04-0.17)     5 (0.03-0.14)
+
+link:             16384             32768             64000             98304            126976
+  f16-draft         20 (0.17-0.35)     9 (0.06-0.20)     6 (0.03-0.15)    12 (0.09-0.24)     6 (0.03-0.15)
+  q8-draft          17 (0.14-0.31)    12 (0.09-0.24)                 -                 -                 -
+  q4-draft           8 (0.05-0.19)     5 (0.03-0.14)                 -                 -                 -
+  f16-sampled-off   11 (0.08-0.23)    14 (0.11-0.27)     6 (0.03-0.15)    10 (0.07-0.22)     4 (0.02-0.12)
+  f16-sampled-on    35 (0.33-0.55)    24 (0.21-0.41)    16 (0.13-0.30)    23 (0.20-0.39)                 -
+  f16-none          16 (0.13-0.30)    13 (0.10-0.26)     1 (0.00-0.07)    11 (0.08-0.23)    0 (-0.00-0.05)
+
+Paired against f16-draft, per fact (only that arm right / only f16-draft right, exact McNemar p)
+  q8-draft recall: 16384: 4/4 p=1; 32768: 0/0 p=1
+  q8-draft link: 16384: 2/5 p=0.453; 32768: 3/0 p=0.25
+  q4-draft recall: 16384: 5/16 p=0.0266; 32768: 1/0 p=1
+  q4-draft link: 16384: 1/13 p=0.00183; 32768: 0/4 p=0.125
+  f16-sampled-off recall: 16384: 4/6 p=0.754; 32768: 7/1 p=0.0703; 64000: 4/6 p=0.754; 98304: 7/1 p=0.0703; 126976: 6/5 p=1
+  f16-sampled-off link: 16384: 4/13 p=0.049; 32768: 7/2 p=0.18; 64000: 3/3 p=1; 98304: 4/6 p=0.754; 126976: 3/5 p=0.727
+  f16-sampled-on recall: 16384: 15/11 p=0.557; 32768: 26/2 p=3.03e-06; 64000: 25/4 p=0.000104; 98304: 5/4 p=1
+  f16-sampled-on link: 16384: 21/6 p=0.00592; 32768: 20/5 p=0.00408; 64000: 13/3 p=0.0213; 98304: 15/4 p=0.0192
+  f16-none recall: 16384: 4/3 p=1; 32768: 1/0 p=1; 64000: 4/2 p=0.688; 98304: 3/0 p=0.25; 126976: 0/4 p=0.125
+  f16-none link: 16384: 3/7 p=0.344; 32768: 4/0 p=0.125; 64000: 0/5 p=0.0625; 98304: 2/3 p=1; 126976: 0/5 p=0.0625
+  q8-draft all depths and tasks it shares: 9/9 p=1
+  q4-draft all depths and tasks it shares: 7/33 p=4.23e-05
+  f16-sampled-off all depths and tasks it shares: 49/48 p=1
+  f16-sampled-on all depths and tasks it shares: 140/39 p=1.46e-14
+  f16-none all depths and tasks it shares: 21/29 p=0.322
+
+Time to read the prompt (s, median of 20) / reading speed (tok/s) / generation (tok/s, median), per arm
+  f16-draft
+     16384: read   71.6 s     232 tok/s  generate   79.7 tok/s  reply    82 tok  cut off 1  wall   72.7 s
+     32768: read  184.3 s     179 tok/s  generate   66.4 tok/s  reply   256 tok  cut off 11  wall  187.9 s
+     64000: read  512.4 s     125 tok/s  generate   49.7 tok/s  reply   256 tok  cut off 11  wall  517.3 s
+     98304: read 1047.8 s      94 tok/s  generate   36.3 tok/s  reply    61 tok  cut off 2  wall 1050.3 s
+    126976: read 1635.1 s      78 tok/s  generate   30.5 tok/s  reply    81 tok  cut off 2  wall 1638.3 s
+  q8-draft
+     16384: read   71.8 s     231 tok/s  generate   67.3 tok/s  reply    77 tok  cut off 1  wall   73.1 s
+     32768: read  184.9 s     178 tok/s  generate   53.1 tok/s  reply   196 tok  cut off 10  wall  188.7 s
+  q4-draft
+     16384: read   72.1 s     230 tok/s  generate   66.4 tok/s  reply    72 tok  cut off 1  wall   73.4 s
+     32768: read  185.5 s     178 tok/s  generate   51.4 tok/s  reply   256 tok  cut off 11  wall  190.2 s
+  f16-sampled-off
+     16384: read   70.4 s     236 tok/s  generate   64.3 tok/s  reply    91 tok  cut off 0  wall   71.8 s
+     32768: read  182.0 s     181 tok/s  generate   55.1 tok/s  reply   113 tok  cut off 3  wall  184.4 s
+     64000: read  506.9 s     127 tok/s  generate   43.6 tok/s  reply    94 tok  cut off 7  wall  509.7 s
+     98304: read 1039.4 s      95 tok/s  generate   35.2 tok/s  reply    63 tok  cut off 1  wall 1041.8 s
+    126976: read 1624.2 s      78 tok/s  generate   30.5 tok/s  reply    66 tok  cut off 1  wall 1627.4 s
+  f16-sampled-on
+     16384: read   70.4 s     236 tok/s  generate   64.3 tok/s  reply   654 tok  cut off 0  wall   80.8 s
+     32768: read  182.0 s     181 tok/s  generate   55.0 tok/s  reply   587 tok  cut off 0  wall  192.8 s
+     64000: read  510.9 s     126 tok/s  generate   43.4 tok/s  reply   582 tok  cut off 0  wall  522.1 s
+     98304: read 1047.0 s      94 tok/s  generate   35.1 tok/s  reply   708 tok  cut off 0  wall 1066.1 s
+  f16-none
+     16384: read   70.4 s     236 tok/s  generate   64.2 tok/s  reply    80 tok  cut off 1  wall   71.6 s
+     32768: read  182.0 s     181 tok/s  generate   55.0 tok/s  reply   256 tok  cut off 11  wall  186.6 s
+     64000: read  506.9 s     127 tok/s  generate   43.6 tok/s  reply   256 tok  cut off 12  wall  512.6 s
+     98304: read 1039.4 s      95 tok/s  generate   35.1 tok/s  reply    62 tok  cut off 3  wall 1046.4 s
+    126976: read 1642.9 s      77 tok/s  generate   30.1 tok/s  reply   120 tok  cut off 1  wall 1647.3 s
+
+GPU memory and power at the last request of each arm (nvidia-smi: temp, clock, memory, power)
+  f16-draft: 52.38, 1875 MHz, 2531 MiB, 37.53 W
+  q8-draft: 54.81, 1815 MHz, 2609 MiB, 36.89 W
+  q4-draft: 57.03, 1830 MHz, 2413 MiB, 38.96 W
+  f16-sampled-off: 52.22, 1875 MHz, 2337 MiB, 39.81 W
+  f16-sampled-on: 56.50, 1860 MHz, 2337 MiB, 39.67 W
+  f16-none: 57.56, 1860 MHz, 2337 MiB, 39.98 W
+
+Total facts right per arm and task, depths 16,384 and 32,768 (all six arms ran these)
+  f16-draft        recall  65/160 = 0.406 (0.333-0.484)
+  f16-draft        link    29/160 = 0.181 (0.129-0.248)
+  q8-draft         recall  65/160 = 0.406 (0.333-0.484)
+  q8-draft         link    29/160 = 0.181 (0.129-0.248)
+  q4-draft         recall  55/160 = 0.344 (0.275-0.420)
+  q4-draft         link    13/160 = 0.081 (0.048-0.134)
+  f16-sampled-off  recall  69/160 = 0.431 (0.357-0.509)
+  f16-sampled-off  link    25/160 = 0.156 (0.108-0.220)
+  f16-sampled-on   recall  93/160 = 0.581 (0.504-0.655)
+  f16-sampled-on   link    59/160 = 0.369 (0.298-0.446)
+  f16-none         recall  67/160 = 0.419 (0.345-0.496)
+  f16-none         link    29/160 = 0.181 (0.129-0.248)
+
+Thinking on vs off, same sampling, per fact (only on right / only off right, exact McNemar p)
+  recall: 16384: 15/9 p=0.307; 32768: 22/4 p=0.000534; 64000: 24/1 p=1.55e-06; 98304: 4/9 p=0.267
+  link: 16384: 28/4 p=1.93e-05; 32768: 21/11 p=0.11; 64000: 11/1 p=0.00635; 98304: 18/5 p=0.0106
+
+Against the 3050 (same prompts and seeds), per fact: facts right 1650 Ti / 3050, only-1650 / only-3050, exact McNemar p
+  (f16-none and the sampled arms differ only in the card; the -draft arms also differ in drafted tokens, 1 here vs 2)
+  f16-draft        recall 16384: 51/52 (3/4 p=1); 32768: 14/14 (0/0 p=1); 64000: 9/7 (5/3 p=0.727); 98304: 4/4 (0/0 p=1); 126976: 9/11 (4/6 p=0.754); all 12/13 p=1
+  f16-draft        link   16384: 20/21 (2/3 p=1); 32768: 9/14 (0/5 p=0.0625); 64000: 6/1 (5/0 p=0.0625); 98304: 12/11 (5/4 p=1); 126976: 6/3 (3/0 p=0.25); all 15/12 p=0.701
+  q8-draft         recall 16384: 51/52 (1/2 p=1); 32768: 14/14 (0/0 p=1); all 1/2 p=1
+  q8-draft         link   16384: 17/20 (4/7 p=0.549); 32768: 12/11 (1/0 p=1); all 5/7 p=0.774
+  q4-draft         recall 16384: 40/36 (8/4 p=0.388); 32768: 15/17 (2/4 p=0.688); all 10/8 p=0.815
+  q4-draft         link   16384: 8/15 (1/8 p=0.0391); 32768: 5/2 (4/1 p=0.375); all 5/9 p=0.424
+  f16-sampled-off  recall 16384: 49/51 (4/6 p=0.754); 32768: 20/32 (1/13 p=0.00183); 64000: 7/10 (0/3 p=0.25); 98304: 10/3 (8/1 p=0.0391); 126976: 10/10 (3/3 p=1); all 16/26 p=0.164
+  f16-sampled-off  link   16384: 11/12 (4/5 p=1); 32768: 14/12 (8/6 p=0.791); 64000: 6/3 (6/3 p=0.508); 98304: 10/9 (3/2 p=1); 126976: 4/7 (2/5 p=0.453); all 23/21 p=0.88
+  f16-sampled-on   recall 16384: 55/53 (11/9 p=0.824); 32768: 38/38 (16/16 p=1); 64000: 30/34 (9/13 p=0.523); 98304: 5/13 (3/11 p=0.0574); all 39/49 p=0.337
+  f16-sampled-on   link   16384: 35/32 (16/13 p=0.711); 32768: 24/42 (6/24 p=0.00143); 64000: 16/32 (9/25 p=0.00904); 98304: 23/20 (13/10 p=0.678); all 44/72 p=0.0118
+  f16-none         recall 16384: 52/49 (7/4 p=0.549); 32768: 15/20 (0/5 p=0.0625); 64000: 11/11 (4/4 p=1); 98304: 7/5 (3/1 p=0.625); 126976: 5/8 (1/4 p=0.375); all 15/18 p=0.728
+  f16-none         link   16384: 16/19 (6/9 p=0.607); 32768: 13/13 (0/0 p=1); 64000: 1/1 (0/0 p=1); 98304: 11/12 (4/5 p=1); 126976: 0/2 (0/2 p=0.5); all 10/16 p=0.327

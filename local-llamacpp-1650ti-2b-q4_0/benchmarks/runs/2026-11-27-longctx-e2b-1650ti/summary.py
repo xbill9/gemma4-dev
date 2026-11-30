@@ -1,4 +1,4 @@
-"""Tables for the E2B long-context run (longctx.jsonl), plus the 12B's recall test at the same depths."""
+"""Tables for the 1650 Ti E2B long-context run (longctx.jsonl), and per-fact pairs against the 3050 run (same prompts)."""
 import json, math, random, re, statistics as st
 src = open("longctx.py").read()
 ns = {"random": random, "re": re}
@@ -26,7 +26,7 @@ R = [json.loads(l) for l in open("longctx.jsonl")]
 for r in R:
     f = per_fact(r); assert sum(f) == r["right"], (r["arm"], r["task"], r["depth"], r["trial"])
     r["facts"] = f
-ARMS = ["f16-draft", "q8-draft", "q4-draft", "f16-sampled-off", "f16-sampled-on"]
+ARMS = ["f16-draft", "q8-draft", "q4-draft", "f16-sampled-off", "f16-sampled-on", "f16-none"]
 DEPTHS = sorted({r["depth"] for r in R})
 idx = {(r["arm"], r["task"], r["depth"], r["trial"]): r for r in R}
 print("Facts right of 80 per cell (10 trials x 8), Wilson 95% range")
@@ -46,7 +46,7 @@ for a in ARMS[1:]:
         cells = []
         for d in DEPTHS:
             b = c = 0; seen = False
-            for t in range(10):
+            for t in range(10):  # noqa
                 x, y = idx.get((a, task, d, t)), idx.get(("f16-draft", task, d, t))
                 if not x or not y: continue
                 seen = True
@@ -75,19 +75,42 @@ for a in ARMS:
 print("\nGPU memory and power at the last request of each arm (nvidia-smi: temp, clock, memory, power)")
 for a in ARMS:
     print(f"  {a}: {[r for r in R if r['arm'] == a][-1]['gpu']}")
-print("\nTotal facts right per arm, depths 16,384-98,304 (the depths all five arms share)")
+print("\nTotal facts right per arm and task, depths 16,384 and 32,768 (all six arms ran these)")
 for a in ARMS:
     for task in ("recall", "link"):
-        rs = [r for r in R if r["arm"] == a and r["task"] == task and r["depth"] <= 98304]
+        rs = [r for r in R if r["arm"] == a and r["task"] == task and r["depth"] <= 32768]
+        if not rs: continue
         k = sum(r["right"] for r in rs); n = 8 * len(rs); lo, hi = wilson(k, n)
         print(f"  {a:<16} {task:<6} {k:>3}/{n} = {k/n:.3f} ({lo:.3f}-{hi:.3f})")
-print("\n12B (2026-10-17, q4_0 cache, greedy, prompt cache on) recall at the depths it shares")
-T = "../../../../local-llamacpp-3050oem-12b-q4_0/benchmarks/runs/2026-10-17-kvcache-12b-3050oem/recall.jsonl"
+print("\nThinking on vs off, same sampling, per fact (only on right / only off right, exact McNemar p)")
+for task in ("recall", "link"):
+    cells = []
+    for d in DEPTHS:
+        b = c = 0; seen = False
+        for t in range(10):
+            x, y = idx.get(("f16-sampled-on", task, d, t)), idx.get(("f16-sampled-off", task, d, t))
+            if not x or not y: continue
+            seen = True
+            for fx, fy in zip(x["facts"], y["facts"]): b += fx and not fy; c += fy and not fx
+        if seen: cells.append(f"{d}: {b}/{c} p={mcnemar(b, c):.3g}")
+    print(f"  {task}: " + "; ".join(cells))
+T = "../../../../local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-11-25-longctx-e2b-3050oem/longctx.jsonl"
 B = [json.loads(l) for l in open(T)]
-for arm in sorted({r["arm"] for r in B}):
-    for d in sorted({r["depth"] for r in B if r["arm"] == arm}):
-        rs = [r for r in B if r["arm"] == arm and r["depth"] == d]
-        k = sum(r["right"] for r in rs)
-        if d in DEPTHS:
-            e = sum(r["right"] for r in R if r["arm"] == "f16-draft" and r["task"] == "recall" and r["depth"] == d)
-            print(f"  12B {arm} {d}: {k}/{len(rs)*8}   E2B f16-draft {e}/80")
+for r in B:
+    f = per_fact(r); assert sum(f) == r["right"]; r["facts"] = f
+bidx = {(r["arm"], r["task"], r["depth"], r["trial"]): r for r in B}
+print("\nAgainst the 3050 (same prompts and seeds), per fact: facts right 1650 Ti / 3050, only-1650 / only-3050, exact McNemar p")
+print("  (f16-none and the sampled arms differ only in the card; the -draft arms also differ in drafted tokens, 1 here vs 2)")
+for a in ARMS:
+    for task in ("recall", "link"):
+        cells = []; B_ = C_ = 0
+        for d in DEPTHS:
+            b = c = kx = ky = 0; seen = False
+            for t in range(10):
+                x, y = idx.get((a, task, d, t)), bidx.get((a, task, d, t))
+                if not x or not y: continue
+                seen = True; kx += x["right"]; ky += y["right"]
+                for fx, fy in zip(x["facts"], y["facts"]): b += fx and not fy; c += fy and not fx
+            if seen:
+                cells.append(f"{d}: {kx}/{ky} ({b}/{c} p={mcnemar(b, c):.3g})"); B_ += b; C_ += c
+        if cells: print(f"  {a:<16} {task:<6} " + "; ".join(cells) + f"; all {B_}/{C_} p={mcnemar(B_, C_):.3g}")
