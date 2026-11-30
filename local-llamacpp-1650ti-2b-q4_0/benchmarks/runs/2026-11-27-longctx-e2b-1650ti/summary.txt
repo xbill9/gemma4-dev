@@ -26,12 +26,12 @@ Paired against f16-draft, per fact (only that arm right / only f16-draft right, 
   f16-sampled-on recall: 16384: 15/11 p=0.557; 32768: 26/2 p=3.03e-06; 64000: 25/4 p=0.000104; 98304: 5/4 p=1
   f16-sampled-on link: 16384: 21/6 p=0.00592; 32768: 20/5 p=0.00408; 64000: 13/3 p=0.0213; 98304: 15/4 p=0.0192
   f16-none recall: 16384: 4/3 p=1; 32768: 1/0 p=1; 64000: 4/2 p=0.688; 98304: 3/0 p=0.25; 126976: 0/4 p=0.125
-  f16-none link: 16384: 3/7 p=0.344; 32768: 4/0 p=0.125; 64000: 0/5 p=0.0625; 98304: 2/3 p=1; 126976: 0/5 p=0.0625
+  f16-none link: 16384: 3/7 p=0.344; 32768: 4/0 p=0.125; 64000: 0/5 p=0.0625; 98304: 2/3 p=1; 126976: 0/6 p=0.0312
   q8-draft all depths and tasks it shares: 9/9 p=1
   q4-draft all depths and tasks it shares: 7/33 p=4.23e-05
   f16-sampled-off all depths and tasks it shares: 49/48 p=1
   f16-sampled-on all depths and tasks it shares: 140/39 p=1.46e-14
-  f16-none all depths and tasks it shares: 21/29 p=0.322
+  f16-none all depths and tasks it shares: 21/30 p=0.262
 
 Time to read the prompt (s, median of 20) / reading speed (tok/s) / generation (tok/s, median), per arm
   f16-draft
@@ -62,7 +62,7 @@ Time to read the prompt (s, median of 20) / reading speed (tok/s) / generation (
      32768: read  182.0 s     181 tok/s  generate   55.0 tok/s  reply   256 tok  cut off 11  wall  186.6 s
      64000: read  506.9 s     127 tok/s  generate   43.6 tok/s  reply   256 tok  cut off 12  wall  512.6 s
      98304: read 1039.4 s      95 tok/s  generate   35.1 tok/s  reply    62 tok  cut off 3  wall 1046.4 s
-    126976: read 1642.9 s      77 tok/s  generate   30.1 tok/s  reply   120 tok  cut off 1  wall 1647.3 s
+    126976: read 1642.9 s      77 tok/s  generate   30.1 tok/s  reply   102 tok  cut off 1  wall 1646.9 s
 
 GPU memory and power at the last request of each arm (nvidia-smi: temp, clock, memory, power)
   f16-draft: 52.38, 1875 MHz, 2531 MiB, 37.53 W
@@ -70,7 +70,7 @@ GPU memory and power at the last request of each arm (nvidia-smi: temp, clock, m
   q4-draft: 57.03, 1830 MHz, 2413 MiB, 38.96 W
   f16-sampled-off: 52.22, 1875 MHz, 2337 MiB, 39.81 W
   f16-sampled-on: 56.50, 1860 MHz, 2337 MiB, 39.67 W
-  f16-none: 57.56, 1860 MHz, 2337 MiB, 39.98 W
+  f16-none: 57.34, 1860 MHz, 2337 MiB, 39.87 W
 
 Total facts right per arm and task, depths 16,384 and 32,768 (all six arms ran these)
   f16-draft        recall  65/160 = 0.406 (0.333-0.484)
