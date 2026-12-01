@@ -13,6 +13,8 @@ llama.cpp's **Vulkan** backend on Mesa RADV. No CUDA, no ROCm, no control plane.
 **STATUS 2026-12-01: serving on `7182ef71e`.** First light: tg128 **32.37** tok/s and pp512
 348.18 t/s on the iGPU, 1.26x / 3.08x the CPU build at `-t 6`; 1,616 of 2,048 MiB carve-out
 in use while serving at `-c 8192` (`benchmarks/runs/2026-12-01-first-light-r57530u`).
+**It serves with the exact Q4_0 drafter at 2 drafted tokens**: 1.317x greedy (30.8 → 40.6
+tok/s), code 1.89x, story 1.17x (`benchmarks/runs/2026-12-01-drafter-r57530u`).
 
 No MCP server and no `attest.py`: `tpu.env`, a Makefile and measurements, the
 pattern of the 3050 LiteRT-LM and vLLM rigs. The siblings' `attest.py` reads CUDA
