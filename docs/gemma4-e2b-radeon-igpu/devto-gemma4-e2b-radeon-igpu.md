@@ -28,7 +28,7 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0
 
 **A full GSM8K pass takes 3.55 hours with the drafter and 5.28 without.** 79% of drafted tokens are accepted on GSM8K and 93% on BFCL, against 48% on the six chat prompts.
 
-**ROCm runs on the chip with one override, and Vulkan is the better backend.** A gfx900 build with `HSA_OVERRIDE_GFX_VERSION=9.0.0` decodes at 0.976x Vulkan, reads prompts at 0.589x and gives the same BFCL answers, 368 against 369 of 400.
+**ROCm runs on the chip with one override, and Vulkan is the better backend on this chip.** A gfx900 build with `HSA_OVERRIDE_GFX_VERSION=9.0.0` decodes at 0.976x Vulkan, reads prompts at 0.589x and gives the same BFCL answers, 368 against 369 of 400.
 
 **What to do with it.**
 
@@ -36,7 +36,7 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0
 - 🟢 Keep `-ngl 99` and the memory map: the per-layer table never has to fit in the carve-out.
 - ⚠️ The CPU of the same chip decodes at 25.68 tokens a second, so the GPU's lead on decoding is 1.26x; its lead on reading a prompt is 3.08x.
 - ❌ Three drafted tokens fall back to 1.145x: the third is accepted too rarely to pay for itself.
-- ❌ ROCm needs the gfx900 override and reads prompts at 0.589x Vulkan; Vulkan needs only Mesa.
+- ⚠️ ROCm needs the gfx900 override on this chip, which AMD does not list, and reads prompts at 0.589x Vulkan.
 
 ---
 
@@ -261,6 +261,8 @@ All 400 BFCL simple questions through `llama-server` on ROCm:
 
 The answers match: 3 questions differ without the drafter and 5 with it, split almost evenly, and an exact McNemar test on the paired runs gives p = 1.0 for both. On 400 questions at 92%, two runs need to differ by about 5.3 points before a gap can be told apart from noise. ROCm takes 1.42x as long over BFCL without the drafter and 1.76x with it, because BFCL prompts are short and prompt reading is a large share of each request. Both backends accept 93% of drafted tokens, yet the drafter lifts ROCm's decoding 1.31x against Vulkan's 1.73x; checking a draft is a small batch through the model, the kind of work ROCm runs slower here (inferred, not profiled).
 
+This tests Debian's ROCm 6.4 packages on a GPU AMD does not support, through an override. It says nothing about ROCm on the GPUs AMD lists, and AMD's own current release was not tested.
+
 ---
 
 #### Compare and Contrast
@@ -271,7 +273,7 @@ The three ways to serve on this laptop:
 |---|---|---|---|
 | 🥇 iGPU with the 2-token drafter | 40.6 | — | 0.9030 |
 | 🥈 iGPU alone | 32.37 | 348.18 | 0.9014 |
-| 🥉 iGPU through ROCm | 31.68 | 204.39 | — |
+| iGPU through ROCm | 31.68 | 204.39 | — |
 | CPU alone, 6 threads | 25.68 | 112.89 | — |
 
 - **iGPU with the drafter.** 🟢 Fastest, same answers, 1.49x faster through GSM8K. ⚠️ A second model to download and keep in the carve-out.
@@ -304,7 +306,7 @@ The goal of this article was to find out whether a laptop's integrated Radeon GP
 - ⚠️ ROCm runs with the gfx900 override at 0.976x Vulkan's decode and 0.589x its prompt speed, BFCL 368 against 369.
 - ⚠️ Prompts are read at 348 tokens a second, so a 2,000-token prompt waits about 5.7 seconds before the first word.
 
-Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` and its drafter at revision `6188294`. One request at a time, thinking off, an 8,192-token context. One GSM8K and BFCL pass per setting on 2026-12-01 and 2026-12-02. ROCm is Debian sid's 6.4 packages, built for gfx900 and run with `HSA_OVERRIDE_GFX_VERSION=9.0.0`, measured on 2026-12-02 with `llama-bench` and one BFCL simple pass per setting; GSM8K was not run through it. The speed sweep is six prompts with three greedy passes each, and the laptop slowed about 4% across it. The 2,000-token wait is arithmetic from the `llama-bench` prompt speed. No batched serving was measured.
+Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` and its drafter at revision `6188294`. One request at a time, thinking off, an 8,192-token context. One GSM8K and BFCL pass per setting on 2026-12-01 and 2026-12-02. ROCm is Debian sid's 6.4 packages, built for gfx900 and run with `HSA_OVERRIDE_GFX_VERSION=9.0.0`, measured on 2026-12-02 with `llama-bench` and one BFCL simple pass per setting; GSM8K was not run through it. This tests Debian's ROCm 6.4 packages on a GPU AMD does not support, through an override. It says nothing about ROCm on the GPUs AMD lists, and AMD's own current release was not tested. The speed sweep is six prompts with three greedy passes each, and the laptop slowed about 4% across it. The 2,000-token wait is arithmetic from the `llama-bench` prompt speed. No batched serving was measured.
 
 The strategy for serving Gemma 4 E2B on an integrated laptop GPU was validated with an incremental step by step approach.
 
