@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Gemma 4 E2B on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan and a Speculative Drafter</title>
+  <meta name="description" content="The GPU in an ordinary laptop can run a current language model. The integrated Vega-generation Radeon of a Ryzen 5 7530U, with a 2 GiB slice of 8 GiB of RAM and no official ROCm support, serves Gemma 4 E2B at about 30 tokens a second through llama.cpp Vulkan, and about 41 with a 2-token drafter, at GSM8K 0.90 and BFCL simple 0.92." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>The GPU in an ordinary laptop can run a current language model. A
+Lenovo Yoga 6 with a Ryzen 5 7530U has no graphics card, only the
+integrated Radeon in the processor: a Vega-generation GPU, a 2 GiB slice
+of the laptop's 8 GiB of RAM, and no official ROCm support. Through
+llama.cpp's Vulkan backend, which needs only the Mesa driver the desktop
+already uses, it serves Gemma 4 E2B at about 30 tokens a second.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/medium/img/devto-cover.6ea8c17c.jpg" alt="Gemma 4 E2B on a Laptop&#x27;s Integrated Radeon GPU with llama.cpp Vulkan and a Speculative Drafter" /></figure>
+<p>That is 32.37 tokens a second with the model alone, 1.26x the
+processor's own CPU cores, with 432 MiB of the 2 GiB left over. Adding a
+small drafter model that guesses 2 tokens ahead raises it to about 41.
+The answers hold up either way: GSM8K 0.9014 and BFCL simple 0.9225
+without the drafter, 0.9030 and 0.9225 with it.</p>
+<p>This article provides a step by step deployment guide for Gemma 4 E2B
+on the integrated GPU of a Ryzen 5 7530U laptop with llama.cpp and
+Vulkan, with a speed sweep of the drafter and a full GSM8K and BFCL run
+with and without it. The aim is to get the most out of hardware you
+already own, so every choice here is the one that works best on this
+chip. The rig is a Makefile and a <code>tpu.env</code>, so serving is
+one command.</p>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0">https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>The iGPU serves Gemma 4 E2B at 32.37 tokens a
+second.</strong> That is <code>llama-bench</code> tg128 with every layer
+on the GPU. Prompt processing runs at 348 tokens a second, 3.08x the CPU
+of the same chip.</p>
+<p><strong>The model needs 1.20 GiB on the GPU.</strong> The GGUF is
+2.605 GB, but its 1.321 GB per-layer embedding table stays in the
+memory-mapped file and is read from system RAM. Serving at an
+8,192-token context holds 1,616 of the 2,048 MiB carve-out.</p>
+<p><strong>A 2-token drafter takes it to about 41 tokens a
+second.</strong> Over six prompts the drafter takes decoding from 30.8
+to 40.6 tokens a second, 1.317x, and code reaches 1.89x. Over the
+534,449 tokens of a full GSM8K pass it averages 41.86.</p>
+<p><strong>The drafter keeps the answers.</strong> GSM8K 1,191 of 1,319
+with it and 1,189 without, BFCL simple 369 of 400 both ways. No question
+that was right without the drafter is wrong with it.</p>
+<p><strong>A full GSM8K pass takes 3.55 hours with the drafter and 5.28
+without.</strong> 79% of drafted tokens are accepted on GSM8K and 93% on
+BFCL, against 48% on the six chat prompts.</p>
+<p><strong>ROCm does not officially support this GPU; it runs with one
+override, and Vulkan is the better backend here.</strong> A gfx900 build
+with <code>HSA_OVERRIDE_GFX_VERSION=9.0.0</code> decodes at 0.976x
+Vulkan, reads prompts at 0.589x and gives the same BFCL answers, 368
+against 369 of 400.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 Serve the exact Q4_0 GGUF on the iGPU with the drafter at 2
+tokens: about 41 tokens a second, same answers.</li>
+<li>🟢 Keep <code>-ngl 99</code> and the memory map: the per-layer table
+never has to fit in the carve-out.</li>
+<li>⚠️ The CPU of the same chip decodes at 25.68 tokens a second, so the
+GPU's lead on decoding is 1.26x; its lead on reading a prompt is
+3.08x.</li>
+<li>❌ Three drafted tokens fall back to 1.145x: the third is accepted
+too rarely to pay for itself.</li>
+<li>⚠️ ROCm needs the gfx900 override on this chip, which AMD does not
+list, and reads prompts at 0.589x Vulkan.</li>
+</ul>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<p>Four runs on one laptop, all on llama.cpp <code>7182ef71e</code> with
+the same GGUF. First, <code>llama-bench</code> prompt and decode speed
+on the iGPU and on a CPU-only build of the same commit. Second, six chat
+prompts against <code>llama-server</code> with no drafter and with 1, 2
+and 3 drafted tokens, three greedy passes each, then no drafter again.
+Third, all 1,319 GSM8K questions and all 400 BFCL simple questions
+through <code>llama-server</code>, one request at a time, with the
+drafter at 2 tokens and without it. Fourth, a ROCm build of the same
+commit against Vulkan on the same day: <code>llama-bench</code>, and
+BFCL simple with and without the drafter.</p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>A machine with an AMD integrated GPU and a working Mesa RADV Vulkan
+driver, here a Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U</li>
+<li><code>glslc</code>, <code>libvulkan-dev</code> and
+<code>spirv-headers</code> from apt, and cmake</li>
+<li>Python 3 with numpy, pyyaml and python-dotenv</li>
+<li>For the ROCm comparison only: <code>hipcc</code>,
+<code>libamdhip64-dev</code>, <code>librocblas-dev</code>,
+<code>libhipblas-dev</code> and <code>rocminfo</code> from Debian
+sid</li>
+<li>A clone of <a
+href="https://github.com/xbill9/gemma4-dev">gemma4-dev</a></li>
+</ul>
+<hr />
+<h4 id="step-1--the-machine">Step 1 — The Machine</h4>
+<p>The GPU is the one inside the APU, a Barcelo part with gfx90c compute
+units. Its 2 GiB of "VRAM" is carved out of the laptop's 8 GiB, and the
+kernel sees the rest:</p>
+<pre><code>$ vulkaninfo --summary
+    deviceName         = AMD Radeon Graphics (RADV RENOIR)
+    driverInfo         = Mesa 26.2.8-1
+ 
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            5776        1460        1099           8        3519        4315</code></pre>
+<p>The rig names the part <code>r57530u</code> in its directory, because
+an integrated GPU has no model number of its own. GPU and CPU share one
+memory bus, one cooler and one power limit.</p>
+<hr />
+<h4 id="step-2--build-llamacpp-with-vulkan">Step 2 — Build llama.cpp
+with Vulkan</h4>
+<p><code>make build</code> builds llama.cpp <code>7182ef71e</code>
+twice: with the Vulkan backend to serve, and with no GPU backend at all,
+so a CPU number cannot include any GPU work.</p>
+<pre><code>$ make build
+$ ~/llama.cpp-7182ef7/build-vulkan/bin/llama-server --version
+version: 0.7.0-dev (build 11699, commit 7182ef71e)
+built with GNU 16.2.0 for Linux x86_64</code></pre>
+<p><code>BUILD_JOBS</code> defaults to 6. A bare <code>-j</code> starts
+every compile at once, and 5,776 MiB of RAM does not hold that.</p>
+<hr />
+<h4 id="step-3--the-model-and-what-has-to-fit">Step 3 — The Model and
+What Has to Fit</h4>
+<p><code>make download</code> fetches the exact Q4_0 GGUF of Gemma 4
+E2B, where every weight matrix is Q4_0, embeddings included.
+<code>make verify</code> checks it against the SHA-256 in
+<code>tpu.env</code>, and <code>make info</code> reads the file to show
+which part has to live on the GPU:</p>
+<pre><code>$ make verify
+/home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf: OK
+ 
+$ make info
+  tensors:  541
+  total:    2.605 GB
+      1321.2 MB  per_layer_token_embd.weight  Q4_0    [8960, 262144]  &lt;- LAZY, host-resident
+  lazy (never on GPU):        1.321 GB  (51% of file)
+  must be resident:           1.283 GB = 1.20 GiB</code></pre>
+<p>The per-layer embedding table is read a row at a time from the
+memory-mapped file, so it stays in system RAM. Never start the server
+with <code>--no-mmap</code>.</p>
+<hr />
+<h4 id="step-4--serve-on-the-igpu">Step 4 — Serve on the iGPU</h4>
+<p><code>make serve</code> runs <code>llama-server</code> with every
+layer on the GPU (<code>-ngl 99</code>), an 8,192-token context, f16 K/V
+cache and flash attention. <code>make query</code> sends one chat
+request:</p>
+<pre><code>$ make query &gt; chat.json
+$ python3 -c &quot;import json;d=json.load(open(&#39;chat.json&#39;));print(d[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;]);print(d[&#39;timings&#39;][&#39;predicted_per_second&#39;])&quot;
+A TPU, or Tensor Processing Unit, is a specialized hardware accelerator designed to speed up machine learning workloads, particularly those involving matrix multiplications common in deep learning.
+31.233501658398186</code></pre>
+<p><code>make gpu-mem</code> reads the amdgpu driver's own counters,
+before the server starts and while it serves:</p>
+<pre><code>before: VRAM 220 / 2048 MiB  GTT 46 / 2888 MiB
+serving: VRAM 1616 / 2048 MiB  GTT 1563 / 2888 MiB</code></pre>
+<p>GTT is system memory the GPU maps. The carve-out and the GTT both
+come out of the laptop's 8 GiB.</p>
+<hr />
+<h4 id="step-5--speed-on-the-gpu-and-the-cpu">Step 5 — Speed on the GPU
+and the CPU</h4>
+<p><code>llama-bench</code> with 512 prompt tokens and 128 generated,
+five repetitions per setting, the package cooled to 65 °C before
+each:</p>
+<pre><code>cell             backend     ngl          pp512 t/s        tg128 t/s
+vk-fa1-f16       Vulkan       99    348.18 ±   1.21    32.37 ±  0.02
+vk-fa0-f16       Vulkan       99    339.64 ±   1.04    31.82 ±  0.02
+vk-fa1-q8        Vulkan       99    345.25 ±   1.44    31.68 ±  0.13
+cpu-t6           CPU          -1    112.89 ±   1.09    25.68 ±  0.03
+cpu-t12          CPU          -1    118.20 ±   2.86    21.37 ±  0.18
+vk-fa1-f16-rep   Vulkan       99    348.85 ±   0.69    32.37 ±  0.03</code></pre>
+<p>The iGPU decodes 1.26x the CPU and processes prompts 3.08x as fast.
+Flash attention and an f16 K/V cache are the fastest GPU settings, by
+about 2%. On the CPU, six threads decode 1.20x as fast as twelve.</p>
+<hr />
+<h4 id="step-6--the-drafter">Step 6 — The Drafter</h4>
+<p>The exact Q4_0 drafter is a small model trained to guess Gemma 4
+E2B's next tokens. <code>llama-server</code> lets it propose a few
+tokens, checks them in one pass of the full model, and keeps the ones
+the full model agrees with. <code>make draft</code> fetches it at a
+pinned revision and checks its SHA-256, and <code>make serve</code>
+loads it from <code>tpu.env</code>:</p>
+<pre><code>SPEC_DRAFT_MODEL=/home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf
+SPEC_DRAFT_HF=xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf
+SPEC_DRAFT_HF_REVISION=6188294ee6f23cedadd98013fa664b3e1ba7159f
+SPEC_DRAFT_N_MAX=2</code></pre>
+<p>The server flags are
+<code>-md &lt;drafter&gt; --spec-type draft-mtp -ngld all --spec-draft-n-max 2</code>.
+<code>make serve SPEC_DRAFT_MODEL=</code> serves without it.</p>
+<hr />
+<h4 id="step-7--how-many-tokens-to-draft">Step 7 — How Many Tokens to
+Draft</h4>
+<p>Six prompts, 256 tokens each, greedy, median of three passes, in
+tokens a second (speed against no drafter, share of drafted tokens
+accepted):</p>
+<pre><code>                             none                  q4x-n1                  q4x-n2                  q4x-n3              none-again
+code         30.2 (1.00x) [0.00]    47.6 (1.58x) [0.90]    56.9 (1.89x) [0.85]    54.8 (1.82x) [0.78]    29.8 (0.99x) [0.00]
+chat         30.8 (1.00x) [0.00]    39.7 (1.29x) [0.61]    39.9 (1.29x) [0.47]    34.4 (1.12x) [0.37]    29.6 (0.96x) [0.00]
+story        30.9 (1.00x) [0.00]    36.9 (1.20x) [0.50]    36.2 (1.17x) [0.38]    28.6 (0.93x) [0.25]    29.5 (0.95x) [0.00]
+explain      30.9 (1.00x) [0.00]    37.4 (1.21x) [0.53]    37.1 (1.20x) [0.40]    31.2 (1.01x) [0.31]    29.4 (0.95x) [0.00]
+facts        30.9 (1.00x) [0.00]    40.1 (1.30x) [0.64]    41.1 (1.33x) [0.50]    38.4 (1.24x) [0.47]    29.4 (0.95x) [0.00]
+summary      31.1 (1.00x) [0.00]    37.4 (1.20x) [0.51]    35.6 (1.15x) [0.36]    29.7 (0.96x) [0.29]    29.4 (0.95x) [0.00]
+GREEDY geomean tok/s: {&#39;none&#39;: 30.8, &#39;q4x-n1&#39;: 39.7, &#39;q4x-n2&#39;: 40.6, &#39;q4x-n3&#39;: 35.3, &#39;none-again&#39;: 29.5}</code></pre>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/medium/img/devto-gemma4-e2b-radeon-igpu-table-1.png"
+alt="Table: Drafted tokens, Tokens / s, Against none, Accepted" /></p>
+<p>One and two drafted tokens are level: two is ahead on 3 of the 6
+prompts, and its 2.3% lead in the mean, inside the 4.5% spread between
+passes of one setting, comes from the code prompt. The rig drafts 2. The
+second pass with no drafter reads 0.958x the first, so the laptop ran
+about 4% slower by the end of the sweep; the drafter settings ran in
+between, so their gains are if anything understated. At temperature 0.8
+the 2-token drafter gives 1.256x.</p>
+<hr />
+<h4 id="step-8--gsm8k-and-bfcl-with-and-without-the-drafter">Step 8 —
+GSM8K and BFCL, with and without the Drafter</h4>
+<p>The scorer sends every question to <code>/v1/chat/completions</code>
+one at a time, up to 2,048 tokens for GSM8K and 512 for BFCL, and checks
+the final number or the function call. The run log for the pass without
+the drafter:</p>
+<pre><code>2026-12-01T21:53:01-05:00 START bfcl_simple none tctl=79
+2026-12-01T21:57:18-05:00 END bfcl_simple none rc=0 tctl=78 {&quot;task&quot;: &quot;bfcl_simple&quot;, &quot;max_tokens&quot;: 512, &quot;n&quot;: 400, &quot;right&quot;: 369, &quot;accuracy&quot;: 0.9225, &quot;errors&quot;: 0, &quot;truncated&quot;: 0, &quot;wall_s&quot;: 257.2}
+2026-12-01T21:57:18-05:00 START gsm8k none tctl=78
+2026-12-02T03:14:17-05:00 END gsm8k none rc=0 tctl=75 {&quot;task&quot;: &quot;gsm8k&quot;, &quot;max_tokens&quot;: 2048, &quot;n&quot;: 1319, &quot;right&quot;: 1189, &quot;accuracy&quot;: 0.9014, &quot;errors&quot;: 0, &quot;truncated&quot;: 3, &quot;wall_s&quot;: 19018.5}</code></pre>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/medium/img/devto-gemma4-e2b-radeon-igpu-table-2.png"
+alt="Table: Task, No drafter, Drafter, 2 tokens, Only one side right" /></p>
+<p>Brackets are 95% Wilson intervals.</p>
+<p>The drafter changes the wording of 48 GSM8K replies out of 1,319 and
+of no BFCL reply; it changes two GSM8K answers, both from wrong to
+right. Two questions apart is no difference: an exact McNemar test on
+the paired runs gives p = 0.5, and on 1,319 questions at 90% two runs
+need to differ by about 3.3 points before a gap can be told apart from
+noise.</p>
+<hr />
+<h4 id="step-9--sustained-speed-over-a-full-benchmark">Step 9 —
+Sustained Speed over a Full Benchmark</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/medium/img/devto-gemma4-e2b-radeon-igpu-table-3.png"
+alt="Table: Task, Arm, Tokens written, Time asking, Tokens / s, Accepted" /></p>
+<p>Over five hours of continuous work the iGPU holds 28.11 tokens a
+second without the drafter and 41.86 with it, counting each request's
+prompt processing in the time. The drafter saves 104 minutes on one pass
+of GSM8K, 1.49x: on worked arithmetic 79% of drafted tokens are kept,
+against 48% on the chat prompts. BFCL replies are short function calls,
+32 tokens on average, and the gain there is 1.31x.</p>
+<hr />
+<h4 id="step-10--rocm-on-the-same-gpu">Step 10 — ROCm on the Same
+GPU</h4>
+<p>ROCm does not officially support this GPU: gfx90c is missing from
+AMD's list of GPUs for ROCm 7.2.1. Running it anyway is a workaround.
+Debian sid packages ROCm 6.4, and its rocBLAS carries kernels for
+gfx900, the first Vega chip. <code>make build-rocm</code> builds the
+same llama.cpp commit with HIP for gfx900, and
+<code>make serve BACKEND=rocm</code> serves it with
+<code>HSA_OVERRIDE_GFX_VERSION=9.0.0</code>, which tells the runtime the
+GPU is a gfx900:</p>
+<pre><code>$ rocminfo | grep -m1 &#39;Name: *gfx&#39;
+  Name:                    gfx90c
+$ HSA_OVERRIDE_GFX_VERSION=9.0.0 llama-bench --list-devices
+  Device 0: AMD Radeon Graphics, gfx900:xnack+ (0x900), VMM: no, Wave Size: 64, VRAM: 2888 MiB
+$ llama-bench -m gemma-4-E2B-it-q4_0-exact.gguf -ngl 99    # without the override
+ROCm error: invalid device function
+exit status: 134</code></pre>
+<p><code>llama-bench</code>, Vulkan and ROCm on the same day, five
+repetitions each:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/medium/img/devto-gemma4-e2b-radeon-igpu-table-4.png"
+alt="Table: Backend, Prompt, tokens / s, Decode, tokens / s" /></p>
+<p>ROCm decodes 2.4% slower than Vulkan, in every one of ten
+repetitions, and reads prompts at 0.589x. It places the model in GTT,
+system memory the GPU maps, and leaves the carve-out nearly empty: 376
+MiB of 2,048 while serving, with 1,630 MiB of GTT.</p>
+<p>All 400 BFCL simple questions through <code>llama-server</code> on
+ROCm:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/medium/img/devto-gemma4-e2b-radeon-igpu-table-5.png"
+alt="Table: Vulkan, ROCm" /></p>
+<p>The answers match: 3 questions differ without the drafter and 5 with
+it, split almost evenly, and an exact McNemar test on the paired runs
+gives p = 1.0 for both. On 400 questions at 92%, two runs need to differ
+by about 5.3 points before a gap can be told apart from noise. ROCm
+takes 1.42x as long over BFCL without the drafter and 1.76x with it,
+because BFCL prompts are short and prompt reading is a large share of
+each request. Both backends accept 93% of drafted tokens, yet the
+drafter lifts ROCm's decoding 1.31x against Vulkan's 1.73x; checking a
+draft is a small batch through the model, the kind of work ROCm runs
+slower here (inferred, not profiled).</p>
+<p>This tests Debian's ROCm 6.4 packages on a GPU AMD does not support,
+through an override. It says nothing about ROCm on the GPUs AMD lists,
+and AMD's own current release was not tested.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>The three ways to serve on this laptop:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/medium/img/devto-gemma4-e2b-radeon-igpu-table-6.png"
+alt="Table: Decode, tokens / s, Prompt, tokens / s, GSM8K" /></p>
+<ul>
+<li><strong>iGPU with the drafter.</strong> 🟢 Fastest, same answers,
+1.49x faster through GSM8K. ⚠️ A second model to download and keep in
+the carve-out.</li>
+<li><strong>iGPU alone.</strong> 🟢 One file, 432 MiB of the carve-out
+to spare. ❌ Decodes at 0.76x the drafter's speed.</li>
+<li><strong>iGPU through ROCm.</strong> 🟢 Same BFCL answers as Vulkan,
+decoding 2.4% slower. ❌ Needs the gfx900 override, reads prompts at
+0.589x Vulkan, and gains less from the drafter.</li>
+<li><strong>CPU alone.</strong> 🟢 Leaves the GPU to the desktop. ❌
+Reads prompts at a third of the GPU's speed.</li>
+</ul>
+<p>The drafter's decode figure is the six-prompt mean from Step 7 and
+the others are <code>llama-bench</code>; the ROCm row is from Step 10, a
+day after the others. GSM8K was run through Vulkan only.</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>Serve the exact Q4_0 GGUF on the iGPU with the drafter at 2 tokens.
+It decodes at about 41 tokens a second on chat and over a full GSM8K
+pass, and scores GSM8K 0.9030 and BFCL simple 0.9225.</p>
+<p>Serve through Vulkan. ROCm is not officially supported on this chip;
+it works with the gfx900 override and gives the same answers, but it
+decodes 2.4% slower and reads prompts at 0.589x Vulkan's speed, and
+Vulkan needs nothing beyond Mesa.</p>
+<p>Use the CPU build when the GPU is needed for something else: it
+decodes at 25.68 tokens a second, 0.79x the iGPU alone, and reads
+prompts at a third of the GPU's speed.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to find out whether a laptop's
+integrated Radeon GPU can serve Gemma 4 E2B. The key to the solution was
+llama.cpp's Vulkan backend with the exact Q4_0 GGUF, its per-layer table
+left in the memory map, and the exact Q4_0 drafter at 2 tokens. The
+results were:</p>
+<ul>
+<li>🟢 32.37 tokens a second on the iGPU, 1.26x the CPU of the same
+chip, in 1,616 of the 2,048 MiB carve-out.</li>
+<li>🟢 40.6 tokens a second with the 2-token drafter over six prompts,
+1.317x, and 1.89x on code.</li>
+<li>🟢 41.86 tokens a second sustained over a full GSM8K pass with the
+drafter, 3.55 hours against 5.28 without.</li>
+<li>🟢 GSM8K 0.9030 and BFCL simple 0.9225 with the drafter, 0.9014 and
+0.9225 without it.</li>
+<li>⚠️ ROCm runs with the gfx900 override at 0.976x Vulkan's decode and
+0.589x its prompt speed, BFCL 368 against 369.</li>
+<li>⚠️ Prompts are read at 348 tokens a second, so a 2,000-token prompt
+waits about 5.7 seconds before the first word.</li>
+</ul>
+<p>Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon
+iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid,
+kernel 7.4.0-rc5, llama.cpp <code>7182ef71e</code>,
+<code>xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf</code> and its drafter
+at revision <code>6188294</code>. One request at a time, thinking off,
+an 8,192-token context. One GSM8K and BFCL pass per setting on
+2026-12-01 and 2026-12-02. ROCm is Debian sid's 6.4 packages, built for
+gfx900 and run with <code>HSA_OVERRIDE_GFX_VERSION=9.0.0</code>,
+measured on 2026-12-02 with <code>llama-bench</code> and one BFCL simple
+pass per setting; GSM8K was not run through it. This tests Debian's ROCm
+6.4 packages on a GPU AMD does not support, through an override. It says
+nothing about ROCm on the GPUs AMD lists, and AMD's own current release
+was not tested. The speed sweep is six prompts with three greedy passes
+each, and the laptop slowed about 4% across it. The 2,000-token wait is
+arithmetic from the <code>llama-bench</code> prompt speed. No batched
+serving was measured.</p>
+<p>The strategy for serving Gemma 4 E2B on an integrated laptop GPU was
+validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0">The
+rig: local-llamacpp-r57530u-2b-q4_0</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0/benchmarks/runs/2026-12-01-first-light-r57530u">First
+light: llama-bench on the iGPU and CPU</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0/benchmarks/runs/2026-12-01-drafter-r57530u">The
+drafter sweep</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0/benchmarks/runs/2026-12-01-accuracy-r57530u">The
+GSM8K and BFCL run</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0/benchmarks/runs/2026-12-02-rocm-r57530u">ROCm
+against Vulkan on the same iGPU</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-radeon-igpu/evidence">This
+article's evidence</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 Gemma 4 E2B GGUF on Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf">Exact
+Q4_0 drafter on Hugging Face</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+<li><a
+href="https://rocm.docs.amd.com/projects/install-on-linux/en/docs-7.2.1/reference/system-requirements.html">ROCm
+system requirements: supported GPUs</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Gemma 4 E2B on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan and a Speculative Drafter
+
+The GPU in an ordinary laptop can run a current language model. The integrated Vega-generation Radeon of a Ryzen 5 7530U, with a 2 GiB slice of 8 GiB of RAM and no official ROCm support, serves Gemma 4 E2B at about 30 tokens a second through llama.cpp Vulkan, and about 41 with a 2-token drafter, at GSM8K 0.90 and BFCL simple 0.92.
+
+What is in it:
+
+- 🟢 32.37 tokens a second on the iGPU, 1.26x the CPU of the same chip, in 1,616 of the 2,048 MiB carve-out.
+- 🟢 40.6 tokens a second with the 2-token drafter over six prompts, 1.317x, and 1.89x on code.
+- 🟢 41.86 tokens a second sustained over a full GSM8K pass with the drafter, 3.55 hours against 5.28 without.
+- 🟢 GSM8K 0.9030 and BFCL simple 0.9225 with the drafter, 0.9014 and 0.9225 without it.
+
+dev.to (Google Developer Experts): https://dev.to/gde/gemma-4-e2b-on-a-laptops-integrated-radeon-gpu-with-llamacpp-vulkan-and-a-speculative-drafter-nif
+GitHub: https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0
