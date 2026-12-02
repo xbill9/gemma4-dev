@@ -1,7 +1,7 @@
 ---
 title: "Gemma 4 E2B on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan and a Speculative Drafter"
 published: false
-description: "Gemma 4 E2B in an exact Q4_0 GGUF serves from the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend: 32 tokens a second alone, about 41 with a 2-token drafter, in 1,616 of the 2,048 MiB the BIOS gives the GPU. It scores GSM8K 0.90 and BFCL simple 0.92, and the drafter costs no accuracy."
+description: "The GPU in an ordinary laptop can run a current language model. The integrated Vega-generation Radeon of a Ryzen 5 7530U, with a 2 GiB slice of 8 GiB of RAM and no ROCm, serves Gemma 4 E2B at about 30 tokens a second through llama.cpp Vulkan, and about 41 with a 2-token drafter, at GSM8K 0.90 and BFCL simple 0.92."
 tags: gemma, vulkan, llm, amd
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/devto-cover.6ea8c17c.jpg
 ---
