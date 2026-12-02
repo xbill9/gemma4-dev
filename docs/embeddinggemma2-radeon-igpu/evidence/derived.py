@@ -66,3 +66,20 @@ sh = float(re.search(r"max \|sim - ref sim\| over all pairs: (\S+)", text("f32-v
 print("  largest shift in any pair's similarity, F32 iGPU: %.2f percentage points" % (sh * 100))
 q = re.search(r"q0\.T4doc (\S+) \(ref (\S+)\)\s+q0\.bread (\S+) \(ref (\S+)\)", text("f32-vk")).groups()
 print("  query similarities, iGPU (reference): T4 doc %.2f%% (%.2f%%), bread doc %.2f%% (%.2f%%)" % tuple(float(x) * 100 for x in q))
+
+
+# ── ROCm/HIP arms, 2026-12-02 (run-rocm, copied from the rig's 2026-12-02-rocm-r57530u) ──
+RUN = pathlib.Path(__file__).parent / "run-rocm"
+print()
+print("ROCm/HIP (gfx900 code, HSA_OVERRIDE_GFX_VERSION=9.0.0), same session as an f32-vk control:")
+for a in ["f32-vk", "f32-hip", "bf16-hip", "f32-hip-fa0", "f32-hip-short-fa1", "f32-hip-short-fa0"]:
+    tk, s = tokens(a), secs(a)
+    per, mx = dists(a)
+    long_ = "   6,898 tok: %4.0f tok/s (%.3f s)" % (tk[5] / s[5], s[5]) if tk[5] == 6898 else ""
+    print("  %-17s worst: %-14s 1,818 tok: %5.0f tok/s (%.3f s)%s"
+          % (a, pct(mx), tk[4] / s[4], s[4], long_))
+vk, hip, fa0 = secs("f32-vk"), secs("f32-hip"), secs("f32-hip-fa0")
+print("  Vulkan / ROCm speed, F32 FA on: %.2fx at 6,898 tok, %.2fx at 1,818 tok" % (hip[5] / vk[5], hip[4] / vk[4]))
+print("  ROCm 1-cos / Vulkan 1-cos, worst, FA on: %.0fx" % (dists("f32-hip")[1] / dists("f32-vk")[1]))
+print("  ROCm FA off at 8,192 vs FA on, 6,898 tok: %.1fx slower" % (fa0[5] / hip[5]))
+print("  Vulkan control this session vs 2026-12-01 at 6,898 tok: %.0f%% less time" % (100 * (1 - vk[5] / 7.866)))

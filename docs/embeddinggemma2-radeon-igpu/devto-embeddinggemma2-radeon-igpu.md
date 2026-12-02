@@ -38,6 +38,7 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2
 - 🟢 The server takes 1,355 MiB of the 2,048 MiB carve-out and 1,218 MiB of shared system memory.
 - ⚠️ For reference-grade numbers on inputs up to 2k tokens, turn flash attention off at `-c 2048`: 99.999948% worst case, 1.23x slower.
 - ❌ Do not turn flash attention off at `-c 8192`: a 6,898-token input exhausts GPU memory.
+- ⚠️ ROCm runs too, with a gfx900 override, but Vulkan is 1.64x faster and closer to the reference with flash attention on (Step 10).
 
 ---
 
@@ -222,6 +223,40 @@ Tokens per second falls on the longer input, most likely because attention's wor
 
 ---
 
+#### Step 10 — The Same Model on ROCm
+
+llama.cpp also has a ROCm/HIP backend, so the rig gained a third build, `make build-hip`, and `make serve-hip` to run it. ROCm does not support this GPU: Debian sid's rocBLAS 6.4.4 ships kernels for gfx900 but not gfx90c. So llama.cpp is built for gfx900, the same Vega family, and every run sets `HSA_OVERRIDE_GFX_VERSION=9.0.0`. Without the override rocBLAS cannot find a kernel library; with it a 256×256 hipBLAS sgemm matched the CPU. The packages are `hipcc libamdhip64-dev libhipblas-dev librocblas-dev rocminfo rocm-cmake`, and the build took 13 minutes at `-j2`.
+
+The same nine texts on 2026-12-02, with the Vulkan build re-run in the same session for timing:
+
+| Same session | Worst similarity | 1,818 tokens | 6,898 tokens |
+|---|---|---|---|
+| F32, Vulkan, flash attention on | 99.998% | 1,471 tok/s (1.236 s) | 990 tok/s (6.971 s) |
+| F32, ROCm, flash attention on | 99.95% | 1,134 tok/s (1.603 s) | 604 tok/s (11.421 s) |
+| bf16, ROCm, flash attention on | 99.95% | 1,024 tok/s (1.776 s) | 597 tok/s (11.549 s) |
+| F32, ROCm, flash attention off, `-c 8192` | 99.9999999961% | 1,118 tok/s (1.626 s) | 74 tok/s (93.113 s) |
+| F32, ROCm, flash attention off, `-c 2048` | 99.99999999908% | 1,223 tok/s (1.486 s) | — |
+
+With flash attention on, Vulkan is 1.64x faster on the 6,898-token input and 1.30x on the 1,818-token one, and ROCm's worst-case gap to the reference is 25x Vulkan's, though every ranking is still kept. F32 and bf16 weights land on the same 99.95%, so the error is in ROCm's flash-attention kernel.
+
+With flash attention off, ROCm is the closest setting in this article, nearer the reference than the CPU. It also fits the full 8,192-token context that ran Vulkan out of memory in Step 8, because ROCm puts its buffers in shared system memory and leaves the 2 GiB carve-out alone. But it is 8.2x slower than with flash attention on, and it peaked at 2,883 of the 2,887 MiB of shared memory the GPU can map, so treat it as fitting this input, not as headroom.
+
+One setting hung the GPU. `GGML_CUDA_ENABLE_UNIFIED_MEMORY=1` made the server abort while loading the model, and the kernel had to reset the whole GPU:
+
+```
+HW Exception by GPU node-1 (Agent handle: 0x5607f40b05d0) reason :GPU Hang
+
+amdgpu 0000:04:00.0: Ring comp_1.0.1 reset failed
+amdgpu 0000:04:00.0: MODE2 reset
+amdgpu 0000:04:00.0: GPU reset(1) succeeded!
+```
+
+The GPU recovered, but the desktop runs on it too. Do not set that variable on this machine.
+
+Vulkan stays the backend to serve. The same-session Vulkan run took 11% less time on the long text than the day before, inside normal run-to-run variation, so Step 9's figures stand.
+
+---
+
 #### 🔎 Tip: Hash the Tensors When You Compare GGUFs
 
 The converter writes `general.name` from the name of the snapshot's directory, and the license and tags from its README. Two conversions of the same weights from two directories therefore hash differently. The rig records both hashes in `tpu.env`: `MODEL_SHA256` for the file `make gguf` writes, and `MODEL_TENSOR_SHA256` for the weights, from a short script that hashes each tensor's name and bytes:
@@ -266,8 +301,9 @@ The goal of this article was to serve EmbeddingGemma 2 on a laptop's integrated 
 - 🟢 F32 beats bf16 on this GPU: 99.998% against 99.9975% worst case, and 877 against 663 tokens per second.
 - ⚠️ The long-input error comes from Vulkan flash attention: 99.9998% on and 99.999978% off at 1,818 tokens.
 - ❌ Flash attention off at 8,192 tokens exhausts the GPU's memory.
+- ⚠️ ROCm runs with a gfx900 override: 604 tokens per second and 99.95% with flash attention on, near-exact with it off at 74 tokens per second. Vulkan stays the backend to serve.
 
-Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `google/embeddinggemma-2` at revision `f9972ac`, text tower only. The reference is sentence-transformers 6.1.0 with transformers 5.19.0 and torch 2.15.0 on the CPU. Nine texts, one request at a time, one run per setting on 2026-12-01 with no thermal control; the flash-attention-off crash was seen at llama.cpp `94be107` the same day. No batched throughput, no image or audio inputs, and no Matryoshka truncation were measured. The T4 and RTX 3050 figures come from those rigs' own runs on other texts and stacks.
+Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `google/embeddinggemma-2` at revision `f9972ac`, text tower only. The reference is sentence-transformers 6.1.0 with transformers 5.19.0 and torch 2.15.0 on the CPU. Nine texts, one request at a time, one run per setting on 2026-12-01 with no thermal control; the flash-attention-off crash was seen at llama.cpp `94be107` the same day. The ROCm settings ran on 2026-12-02 with HIP 6.4.3 and rocBLAS 6.4.4 from Debian sid. No batched throughput, no image or audio inputs, and no Matryoshka truncation were measured. The T4 and RTX 3050 figures come from those rigs' own runs on other texts and stacks.
 
 The strategy for serving EmbeddingGemma 2 on an integrated laptop GPU was validated with an incremental step by step approach.
 
@@ -278,6 +314,7 @@ The strategy for serving EmbeddingGemma 2 on an integrated laptop GPU was valida
 - [gemma4-dev on GitHub](https://github.com/xbill9/gemma4-dev)
 - [The rig: local-llamacpp-r57530u-embed2](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2)
 - [The parity run: scripts, outputs and logs](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2/benchmarks/runs/2026-12-01-parity-r57530u)
+- [The ROCm run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2/benchmarks/runs/2026-12-02-rocm-r57530u)
 - [This article's evidence](https://github.com/xbill9/gemma4-dev/tree/main/docs/embeddinggemma2-radeon-igpu/evidence)
 - [EmbeddingGemma 2 on Hugging Face](https://huggingface.co/google/embeddinggemma-2)
 - [ggml-org EmbeddingGemma 2 GGUF](https://huggingface.co/ggml-org/embeddinggemma-2-GGUF)

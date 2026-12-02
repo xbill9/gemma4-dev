@@ -27,3 +27,15 @@ cosine similarity to the reference, as a percentage = 100 * (1 - 1-cos):
   other rigs (REPORT.md): T4 vLLM fp32 7.0e-9 -> 99.9999993%, RTX 3050 bf16 3.2e-6 -> 99.99968%
   largest shift in any pair's similarity, F32 iGPU: 0.12 percentage points
   query similarities, iGPU (reference): T4 doc 76.27% (76.27%), bread doc 58.21% (58.21%)
+
+ROCm/HIP (gfx900 code, HSA_OVERRIDE_GFX_VERSION=9.0.0), same session as an f32-vk control:
+  f32-vk            worst: 99.998%        1,818 tok:  1471 tok/s (1.236 s)   6,898 tok:  990 tok/s (6.971 s)
+  f32-hip           worst: 99.95%         1,818 tok:  1134 tok/s (1.603 s)   6,898 tok:  604 tok/s (11.421 s)
+  bf16-hip          worst: 99.95%         1,818 tok:  1024 tok/s (1.776 s)   6,898 tok:  597 tok/s (11.549 s)
+  f32-hip-fa0       worst: 99.9999999961% 1,818 tok:  1118 tok/s (1.626 s)   6,898 tok:   74 tok/s (93.113 s)
+  f32-hip-short-fa1 worst: 99.9923%       1,818 tok:  1317 tok/s (1.380 s)
+  f32-hip-short-fa0 worst: 99.99999999908% 1,818 tok:  1223 tok/s (1.486 s)
+  Vulkan / ROCm speed, F32 FA on: 1.64x at 6,898 tok, 1.30x at 1,818 tok
+  ROCm 1-cos / Vulkan 1-cos, worst, FA on: 25x
+  ROCm FA off at 8,192 vs FA on, 6,898 tok: 8.2x slower
+  Vulkan control this session vs 2026-12-01 at 6,898 tok: 11% less time
