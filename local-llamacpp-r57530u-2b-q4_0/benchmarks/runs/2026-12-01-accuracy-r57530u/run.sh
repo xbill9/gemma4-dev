@@ -37,7 +37,11 @@ for arm in "q4x-n$N" none; do
   if [ "$arm" = none ]; then extra=(SPEC_DRAFT_MODEL=); else extra=(SPEC_DRAFT_N_MAX="$N"); fi
   serve "$HERE/server-$arm.log" "${extra[@]}" || continue
   for t in bfcl_simple gsm8k; do
-    [ -s "$HERE/$t-$arm.jsonl" ] && { state "SKIP $t $arm (done)"; continue; }
+    out="$HERE/$t-$arm.jsonl"
+    if [ -s "$out" ]; then
+      if ! grep -q '"error": "' "$out"; then state "SKIP $t $arm (done)"; continue; fi
+      mv "$out" "$out.partial"; state "REDO errored rows of $t $arm"
+    fi
     state "START $t $arm tctl=$(tctl)"
     (cd "$J" && GEN_EVAL_MAX_TOKENS=2048 python3 gen_eval.py run http://127.0.0.1:8080 google/gemma-4-E2B-it $t "$HERE/$t-$arm.jsonl" --concurrency 1 --resume) >> "$HERE/$t-$arm.log" 2>&1
     state "END $t $arm rc=$? tctl=$(tctl) $(tail -1 "$HERE/$t-$arm.log")"
