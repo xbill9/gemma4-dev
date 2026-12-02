@@ -6,9 +6,9 @@ tags: gemma, vulkan, llm, amd
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/devto-cover.6ea8c17c.jpg
 ---
 
-Gemma 4 E2B serves from the integrated Radeon GPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend. The exact Q4_0 GGUF decodes at 32.37 tokens a second there, 1.26x the CPU of the same chip, and fits in the 2 GiB the BIOS sets aside for the GPU with 432 MiB to spare.
+The GPU in an ordinary laptop can run a current language model. A Lenovo Yoga 6 with a Ryzen 5 7530U has no graphics card, only the integrated Radeon in the processor: a Vega-generation GPU, a 2 GiB slice of the laptop's 8 GiB of RAM, and no ROCm. Through llama.cpp's Vulkan backend, which needs only the Mesa driver the desktop already uses, it serves Gemma 4 E2B at about 30 tokens a second.
 
-With the exact Q4_0 drafter proposing 2 tokens at a time, decoding averages 40.6 tokens a second over six prompts and 41.86 over all of GSM8K. The answers hold up: GSM8K 0.9014 and BFCL simple 0.9225 without the drafter, 0.9030 and 0.9225 with it.
+That is 32.37 tokens a second with the model alone, 1.26x the processor's own CPU cores, with 432 MiB of the 2 GiB left over. Adding a small drafter model that guesses 2 tokens ahead raises it to about 41. The answers hold up either way: GSM8K 0.9014 and BFCL simple 0.9225 without the drafter, 0.9030 and 0.9225 with it.
 
 This article provides a step by step deployment guide for Gemma 4 E2B on the integrated GPU of a Ryzen 5 7530U laptop with llama.cpp and Vulkan, with a speed sweep of the drafter and a full GSM8K and BFCL run with and without it. The rig is a Makefile and a `tpu.env`, so serving is one command.
 
