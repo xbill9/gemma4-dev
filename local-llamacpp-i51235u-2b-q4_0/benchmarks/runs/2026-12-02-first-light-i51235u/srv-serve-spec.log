@@ -1,0 +1,68 @@
+make: Entering directory '/home/xbill/gemma4-dev/local-llamacpp-i51235u-2b-q4_0'
+/home/xbill/llama.cpp-7182ef7/build-vulkan/bin/llama-server \
+  -m /home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf \
+  --host 127.0.0.1 --port 8080 \
+  -ngl 99 \
+  -c 8192 \
+  -ctk f16 -ctv f16 \
+  -fa 0 \
+  -t 4 -tb 4 \
+  --parallel 1 \
+  --cache-ram 512 \
+  --reasoning off \
+  --metrics \
+   \
+  -md /home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf --spec-type draft-mtp -ngld all --spec-draft-n-max 2
+0.00.077.358 I srv  llama_server: initializing ...
+0.00.077.369 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.077.643 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.079.077 I srv    load_model: loading model '/home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf'
+0.01.164.918 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.224.450 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.642.525 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.643.262 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.672.994 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.383.289 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 512
+0.03.391.150 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 512
+0.03.409.548 I cmn          init: llama threadpool init, n_threads = 4
+0.03.744.068 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf'
+0.04.188.354 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.188.848 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.221.017 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.314.780 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 512
+0.04.314.788 W llama_kv_cache: layer   3: sharing with layer 34. k = 0x2001000, v = 0x2801000
+0.04.314.825 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 512
+0.04.314.825 W llama_kv_cache: layer   0: sharing with layer 33. k = 0x1081000, v = 0x1101000
+0.04.314.826 W llama_kv_cache: layer   1: sharing with layer 33. k = 0x1081000, v = 0x1101000
+0.04.314.826 W llama_kv_cache: layer   2: sharing with layer 33. k = 0x1081000, v = 0x1101000
+0.04.449.616 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.04.584.786 I srv  llama_server: model loaded
+0.04.584.793 I srv  llama_server: listening on http://127.0.0.1:8080
+0.04.985.275 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.985.613 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.12.815.653 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =  16.96 t/s, tg_3s =  17.13 t/s
+0.15.893.215 I slot print_timing: id  0 | task 0 | n_gen =    159, tg =  17.72 t/s, tg_3s =  19.17 t/s
+0.18.971.313 I slot print_timing: id  0 | task 0 | n_gen =    215, tg =  17.84 t/s, tg_3s =  18.19 t/s
+0.21.703.997 I slot print_timing: id  0 | task 0 | prompt eval time =    1991.45 ms /    37 tokens (   53.82 ms per token,    18.58 tokens per second)
+0.21.704.001 I slot print_timing: id  0 | task 0 |        eval time =   14726.89 ms /   256 tokens (   57.75 ms per token,    17.32 tokens per second)
+0.21.704.002 I slot print_timing: id  0 | task 0 |       total time =   16718.34 ms /   293 tokens
+0.21.704.007 I slot print_timing: id  0 | task 0 |    graphs reused =        107
+0.21.704.007 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.21.704.009 I slot print_timing: id  0 | task 0 | draft acceptance = 0.68056 (  147 accepted /   216 generated), mean len =  2.36
+0.21.704.076 I slot      release: id  0 | task 0 | stop processing: n_tokens = 292, truncated = 0
+0.21.723.833 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.240 (> 0.100 thold), f_keep = 0.021
+0.22.595.465 I slot launch_slot_: id  0 | task 112 | processing task, is_child = 0
+0.32.334.808 I slot print_timing: id  0 | task 112 | n_gen =    100, tg =  12.56 t/s, tg_3s =  12.69 t/s
+0.35.404.690 I slot print_timing: id  0 | task 112 | n_gen =    137, tg =  12.42 t/s, tg_3s =  12.05 t/s
+0.38.477.655 I slot print_timing: id  0 | task 112 | n_gen =    177, tg =  12.55 t/s, tg_3s =  13.02 t/s
+0.41.549.909 I slot print_timing: id  0 | task 112 | n_gen =    213, tg =  12.40 t/s, tg_3s =  11.72 t/s
+0.44.624.580 I slot print_timing: id  0 | task 112 | n_gen =    249, tg =  12.29 t/s, tg_3s =  11.71 t/s
+0.45.030.491 I slot print_timing: id  0 | task 112 | prompt eval time =    1857.88 ms /    25 tokens (   74.32 ms per token,    13.46 tokens per second)
+0.45.030.494 I slot print_timing: id  0 | task 112 |        eval time =   20577.10 ms /   256 tokens (   80.69 ms per token,    12.39 tokens per second)
+0.45.030.494 I slot print_timing: id  0 | task 112 |       total time =   22434.98 ms /   281 tokens
+0.45.030.495 I slot print_timing: id  0 | task 112 |    graphs reused =        257
+0.45.030.495 I slot print_timing: id  0 | task 112 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.45.030.498 I slot print_timing: id  0 | task 112 | draft acceptance = 0.33443 (  102 accepted /   305 generated), mean len =  1.67
+0.45.030.547 I slot      release: id  0 | task 112 | stop processing: n_tokens = 280, truncated = 0
+Received second interrupt, terminating immediately.
+make: *** [Makefile:74: serve] Error 1

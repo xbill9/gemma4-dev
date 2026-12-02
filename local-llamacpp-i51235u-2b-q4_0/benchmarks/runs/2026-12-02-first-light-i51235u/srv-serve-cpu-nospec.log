@@ -1,0 +1,53 @@
+make: Entering directory '/home/xbill/gemma4-dev/local-llamacpp-i51235u-2b-q4_0'
+make serve N_GPU_LAYERS=0 THREADS=12 THREADS_BATCH=12 FLASH_ATTENTION=1 \
+  SERVE_EXTRA="-dev none"
+make[1]: Entering directory '/home/xbill/gemma4-dev/local-llamacpp-i51235u-2b-q4_0'
+/home/xbill/llama.cpp-7182ef7/build-vulkan/bin/llama-server \
+  -m /home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf \
+  --host 127.0.0.1 --port 8080 \
+  -ngl 0 \
+  -c 8192 \
+  -ctk f16 -ctv f16 \
+  -fa 1 \
+  -t 12 -tb 12 \
+  --parallel 1 \
+  --cache-ram 512 \
+  --reasoning off \
+  --metrics \
+  -dev none \
+  
+0.00.094.573 I srv  llama_server: initializing ...
+0.00.094.582 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.094.851 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.096.365 I srv    load_model: loading model '/home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf'
+0.01.068.512 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.069.055 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.097.313 W load: '</s>' is a normal token here, removing it from EOG list
+0.02.176.263 I cmn          init: llama threadpool init, n_threads = 12
+0.02.267.943 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.02.274.227 I srv  llama_server: model loaded
+0.02.274.233 I srv  llama_server: listening on http://127.0.0.1:8080
+0.02.982.876 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.02.982.927 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.996.848 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =  27.05 t/s, tg_3s =  27.33 t/s
+0.09.998.510 I slot print_timing: id  0 | task 0 | n_gen =    140, tg =  20.87 t/s, tg_3s =  13.33 t/s
+0.13.000.488 I slot print_timing: id  0 | task 0 | n_gen =    192, tg =  19.77 t/s, tg_3s =  17.32 t/s
+0.15.421.093 I slot print_timing: id  0 | task 0 | prompt eval time =     354.27 ms /    37 tokens (    9.57 ms per token,   104.44 tokens per second)
+0.15.421.096 I slot print_timing: id  0 | task 0 |        eval time =   12083.87 ms /   256 tokens (   47.39 ms per token,    21.10 tokens per second)
+0.15.421.097 I slot print_timing: id  0 | task 0 |       total time =   12438.14 ms /   293 tokens
+0.15.421.101 I slot print_timing: id  0 | task 0 |    graphs reused =        254
+0.15.421.101 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.15.421.124 I slot      release: id  0 | task 0 | stop processing: n_tokens = 292, truncated = 0
+0.15.431.919 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.240 (> 0.100 thold), f_keep = 0.021
+0.15.433.926 I slot launch_slot_: id  0 | task 259 | processing task, is_child = 0
+0.21.919.602 I slot print_timing: id  0 | task 259 | n_gen =    100, tg =  15.98 t/s, tg_3s =  16.14 t/s
+0.25.000.866 I slot print_timing: id  0 | task 259 | n_gen =    180, tg =  19.29 t/s, tg_3s =  25.96 t/s
+0.28.014.509 I slot print_timing: id  0 | task 259 | n_gen =    212, tg =  17.17 t/s, tg_3s =  10.62 t/s
+0.30.318.047 I slot print_timing: id  0 | task 259 | prompt eval time =     288.95 ms /    25 tokens (   11.56 ms per token,    86.52 tokens per second)
+0.30.318.051 I slot print_timing: id  0 | task 259 |        eval time =   14595.15 ms /   256 tokens (   57.24 ms per token,    17.47 tokens per second)
+0.30.318.052 I slot print_timing: id  0 | task 259 |       total time =   14884.10 ms /   281 tokens
+0.30.318.053 I slot print_timing: id  0 | task 259 |    graphs reused =        507
+0.30.318.053 I slot print_timing: id  0 | task 259 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.30.318.071 I slot      release: id  0 | task 259 | stop processing: n_tokens = 280, truncated = 0
+0.30.327.759 I make: *** [Makefile:91: serve-cpu] Terminated
+srv    operator(): operator(): cleaning up before exit...
