@@ -1,12 +1,12 @@
 ---
 title: "Gemma 4 E2B on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan and a Speculative Drafter"
 published: false
-description: "The GPU in an ordinary laptop can run a current language model. The integrated Vega-generation Radeon of a Ryzen 5 7530U, with a 2 GiB slice of 8 GiB of RAM and no ROCm, serves Gemma 4 E2B at about 30 tokens a second through llama.cpp Vulkan, and about 41 with a 2-token drafter, at GSM8K 0.90 and BFCL simple 0.92."
+description: "The GPU in an ordinary laptop can run a current language model. The integrated Vega-generation Radeon of a Ryzen 5 7530U, with a 2 GiB slice of 8 GiB of RAM and no official ROCm support, serves Gemma 4 E2B at about 30 tokens a second through llama.cpp Vulkan, and about 41 with a 2-token drafter, at GSM8K 0.90 and BFCL simple 0.92."
 tags: gemma, vulkan, llm, amd
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/devto-cover.6ea8c17c.jpg
 ---
 
-The GPU in an ordinary laptop can run a current language model. A Lenovo Yoga 6 with a Ryzen 5 7530U has no graphics card, only the integrated Radeon in the processor: a Vega-generation GPU, a 2 GiB slice of the laptop's 8 GiB of RAM, and no ROCm. Through llama.cpp's Vulkan backend, which needs only the Mesa driver the desktop already uses, it serves Gemma 4 E2B at about 30 tokens a second.
+The GPU in an ordinary laptop can run a current language model. A Lenovo Yoga 6 with a Ryzen 5 7530U has no graphics card, only the integrated Radeon in the processor: a Vega-generation GPU, a 2 GiB slice of the laptop's 8 GiB of RAM, and no official ROCm support. Through llama.cpp's Vulkan backend, which needs only the Mesa driver the desktop already uses, it serves Gemma 4 E2B at about 30 tokens a second.
 
 That is 32.37 tokens a second with the model alone, 1.26x the processor's own CPU cores, with 432 MiB of the 2 GiB left over. Adding a small drafter model that guesses 2 tokens ahead raises it to about 41. The answers hold up either way: GSM8K 0.9014 and BFCL simple 0.9225 without the drafter, 0.9030 and 0.9225 with it.
 
@@ -274,5 +274,6 @@ The strategy for serving Gemma 4 E2B on an integrated laptop GPU was validated w
 - [Exact Q4_0 Gemma 4 E2B GGUF on Hugging Face](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf)
 - [Exact Q4_0 drafter on Hugging Face](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf)
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)
+- [ROCm system requirements: supported GPUs](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-7.2.1/reference/system-requirements.html)
 
 Hope you enjoyed it!
