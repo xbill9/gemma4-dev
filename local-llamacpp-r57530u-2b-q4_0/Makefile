@@ -79,6 +79,7 @@ serve:
 	  -fa $(FLASH_ATTENTION) \
 	  -t $(THREADS) -tb $(THREADS_BATCH) \
 	  --parallel $(PARALLEL_SLOTS) \
+  --cache-ram $(CACHE_RAM) \
 	  --reasoning $(REASONING) \
 	  $(if $(filter 1,$(METRICS)),--metrics,) \
 	  $(if $(SPEC_DRAFT_MODEL),-md $(SPEC_DRAFT_MODEL) --spec-type draft-mtp -ngld all --spec-draft-n-max $(SPEC_DRAFT_N_MAX),)
