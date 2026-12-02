@@ -17,8 +17,9 @@ in use while serving at `-c 8192` (`benchmarks/runs/2026-12-01-first-light-r5753
 tok/s), code 1.89x, story 1.17x (`benchmarks/runs/2026-12-01-drafter-r57530u`).
 **Answer quality matches the RTX 3050**: GSM8K 0.9014 without the drafter and 0.9030 with it, BFCL
 simple 0.9225 in both; the drafter finishes GSM8K 1.49x sooner (`benchmarks/runs/2026-12-01-accuracy-r57530u`).
-**`CACHE_RAM=512` is required**: at llama-server's 8,192 MiB default prompt-cache cap the kernel's
-out-of-memory killer ended the server mid-GSM8K on this 5.8 GiB host.
+**Keep `CACHE_RAM=512`**: at llama-server's 8,192 MiB default prompt-cache cap the kernel's
+out-of-memory killer ended the server mid-GSM8K on this 5.8 GiB host; with 512 the rest of the run
+had no kill. The cache as the cause is inferred from that, not isolated.
 
 No MCP server and no `attest.py`: `tpu.env`, a Makefile and measurements, the
 pattern of the 3050 LiteRT-LM and vLLM rigs. The siblings' `attest.py` reads CUDA
