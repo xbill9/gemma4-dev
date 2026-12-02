@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Gemma 4 as an Agent on an 8 GB GPU: E2B, E4B or 12B?</title>
+  <meta name="description" content="Gemma 4 12B, as served on an 8 GB RTX 3050, answered 485 of 500 tool-calling tasks. E4B needs thinking on to reach 435, at 2.19x the time; E2B misses most of them. For an agent on this card, serve the 12B with its drafter." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>Gemma 4 12B works as an agent on an 8 GB card. As served on an RTX
+3050, with its drafter and thinking off, it answered 485 of 500 lookup
+tasks by calling file tools, ten tasks to a conversation. E4B as served
+answered 189 and E2B 83.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-cover.366a9111.jpg" alt="Gemma 4 as an Agent on an 8 GB GPU: E2B, E4B or 12B?" /></figure>
+<p>Thinking on lifts E4B to 435 of 500, still 50 behind the 12B as
+served, and E4B with thinking on took 118.6 minutes for the 500 tasks
+against the 12B's 54.1. E2B with thinking on reached 204, and 323 when
+each task started a new conversation. For the 12B, thinking, Google's
+sampling settings and the drafter changed nothing beyond chance; the
+drafter doubled its generation speed.</p>
+<p>For an agent on an 8 GB card, serve the 12B with its drafter. One run
+of each setting, 50 conversations of 10 tasks.</p>
+<p>This article provides a step by step test of three Gemma 4 sizes as
+tool-calling agents on one local GPU: 4-bit QAT builds on an 8 GB RTX
+3050 through llama.cpp. Each model searched a workspace of text files
+with four tools to answer questions about services, in six server
+settings, 9,000 tasks in all.</p>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-agent-e2b-e4b-12b-3050">https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-agent-e2b-e4b-12b-3050</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>The 12B answers almost every task in every setting.</strong>
+423 to 486 of 500 across the six settings. As served it answered 485,
+gave 1 wrong number, and ran out of tool calls on 13.</p>
+<p><strong>E4B needs thinking on.</strong> With thinking off it answered
+189 to 241 of 500; with thinking on and Google's sampling settings, 435
+in one conversation and 430 with a new conversation per task.</p>
+<p><strong>E2B misses most tasks.</strong> As served it answered 83 of
+500. On 217 tasks it replied that it could not find the answer, and on
+163 it gave a wrong number.</p>
+<p><strong>Small models do better with a new conversation per task; the
+12B does better with one.</strong> E2B as served answered 186 with a new
+conversation per task against 83 in one. The 12B answered 485 in one
+conversation and 423 with a new one: in one conversation it answered the
+last task of all 50 sessions.</p>
+<p><strong>The drafter and Google's sampling settings change no
+answers.</strong> Level on all three models. The drafter cut the 12B's
+500 tasks from 73.1 minutes to 54.1.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 On an 8 GB card, run agents on the 12B as served: drafter on,
+thinking off.</li>
+<li>⚠️ If E4B is the model, turn thinking on with Google's sampling
+settings.</li>
+<li>❌ E2B answers too few tool-calling tasks to run an agent.</li>
+</ul>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-1.png"
+alt="Table: Models, Card, Server, Context" /></p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An NVIDIA card with 8 GB, here an RTX 3050 OEM</li>
+<li>llama.cpp built with CUDA, here commit <code>7182ef71e</code></li>
+<li>Python 3</li>
+<li>A clone of <a
+href="https://github.com/xbill9/gemma4-dev">gemma4-dev</a></li>
+</ul>
+<hr />
+<h4 id="step-1--the-test">Step 1 — The Test</h4>
+<p>Each session builds a workspace of plain-text files from a fixed
+seed: a deploy manifest naming 12 services with their config file and
+owner, one config file per service with a <code>listen_port</code> line,
+an on-call roster with pager numbers, one log per service with a single
+<code>ERROR</code> line, and six notes files. Lines of filler from the
+NVIDIA driver README surround every fact, so reading one file adds about
+a thousand tokens to the conversation.</p>
+<p>The model gets four tools through the OpenAI <code>tools</code>
+field:</p>
+<ul>
+<li><code>list_files(dir)</code> lists a directory</li>
+<li><code>read_file(path, start_line)</code> returns up to 60 lines</li>
+<li><code>search(text)</code> returns up to 15 matching lines with file
+and line number</li>
+<li><code>submit_answer(answer)</code> records the answer</li>
+</ul>
+<p>Ten questions per session, four kinds:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-2.png"
+alt="Table: Kind, Question, Path to the answer" /></p>
+<p>The system prompt tells the model to use the tools, submit just the
+answer, and not guess. A task allows 12 tool calls. Scoring is by code:
+the digits of the submitted answer, or the last number in a reply with
+no tool call, must equal the stored answer.</p>
+<p>One task, as served, the same in all three models:</p>
+<pre><code>What is the pager number of the owner of service backups?   (answer 4694)
+ 
+12B:  search &quot;backups&quot;; list_files people; read_file people/roster.txt;
+      read_file people/roster.txt from line 61; submit_answer &quot;4694&quot;       right
+E4B:  search &quot;service backups owner&quot;; list_files people; read_file people/roster.txt
+      &quot;The roster.txt file contains a list of people and their pager numbers,
+       but it does not mention &quot;service backups&quot;...&quot;                         no answer
+E2B:  search &quot;service backups owner pager number&quot;; search &quot;service backups&quot;;
+      list_files logs; read_file logs/backups.log
+      &quot;I have read the logs/backups.log file. I am looking for information...&quot; no answer</code></pre>
+<p>The 12B searched for the bare service name, then read the roster to
+its second page. E4B read the roster without the owner's name, and E2B
+read the service's log.</p>
+<hr />
+<h4 id="step-2--six-settings">Step 2 — Six Settings</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-3.png"
+alt="Table: Setting, Drafter, Sampling, Thinking, Conversation" /></p>
+<p>"As served" is how each model's rig on this card runs. In one
+conversation per session, every tool result stays in context for the
+next question, as in a coding-assistant session; with one per task, each
+question starts from the system prompt on the same workspace. Google's
+sampling settings come from the model's
+<code>generation_config.json</code>, with a fixed seed per task. Replies
+are capped at 1,024 tokens, and 8,192 with thinking on.</p>
+<p>The 12B serves at 81,920 tokens of context with a q4_0 cache to fit
+the card; E2B and E4B at 131,072 with f16. No session reached its
+context limit: the longest conversation held 86,609 tokens, on E2B.</p>
+<hr />
+<h4 id="step-3--answers-by-model">Step 3 — Answers by Model</h4>
+<p>Tasks answered right, of 500:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-4.png"
+alt="Table: Setting, E2B, E4B, 12B" /></p>
+<p>The 12B's worst setting, 423, is ahead of E2B's best and close to
+E4B's best. Compared session by session, the 12B as served was ahead of
+E4B with thinking on in 29 sessions and behind in 2 (p = 4.63e-7).</p>
+<hr />
+<h4 id="step-4--how-the-misses-look">Step 4 — How the Misses Look</h4>
+<p>How each task ended, of 500:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-5.png"
+alt="Table: Right, Wrong number, Gave up in prose, Out of tool calls" /></p>
+<p><strong>E2B and E4B stop early.</strong> The most common replies with
+no answer open with <em>"I have searched the available files for any
+mention of a service…"</em> (E2B) and <em>"I could not find any
+information about the port…"</em> (E4B). They give up after a median of
+3 tool calls (E2B) and 2 (E4B).</p>
+<p><strong>Thinking on turns those replies into answers.</strong> E4B
+with thinking on gave up on 36 tasks against 166, and gave 28 wrong
+numbers against 118.</p>
+<p><strong>The 12B submits through the tool.</strong> As served it
+called <code>submit_answer</code> on 468 of 500 tasks; E2B as served did
+so on 32 and answered the rest in prose.</p>
+<hr />
+<h4 id="step-5--one-conversation-or-a-new-one-per-task">Step 5 — One
+Conversation or a New One per Task</h4>
+<p>The two context styles pull in opposite directions:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-6.png"
+alt="Table: Model, Setting, One conversation, New conversation per task, Sessions ahead / behind, p, After correction" /></p>
+<p><strong>E2B loses its way as the conversation grows.</strong> As
+served, by the last question of a session the median conversation held
+28,818 tokens, and E2B answered 1 of 50 last questions.</p>
+<p><strong>The 12B learns the workspace.</strong> As served in one
+conversation, it answered 42 of 50 first questions and 50 of 50 last
+questions. With a new conversation per task, it ran out of its 12 tool
+calls on 77 tasks, 47 of them pager questions, where it read notes files
+before finding the roster.</p>
+<hr />
+<h4 id="step-6--task-kinds">Step 6 — Task Kinds</h4>
+<p>Right answers by kind, as served and with thinking on (each session
+asks 3 port, 3 pager, 2 error and 2 owner questions):</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-7.png"
+alt="Table: Port, of 150, Pager, of 150, Error, of 100, Owner, of 100" /></p>
+<p>E2B as served answers the one-file question (error) and few of the
+two-file ones. Port and pager need the manifest first, then a second
+file; E2B as served answered 10 of 300 of those, and 110 with thinking
+on; the 12B as served answered 288.</p>
+<hr />
+<h4 id="step-7--the-drafter-sampling-and-thinking">Step 7 — The Drafter,
+Sampling and Thinking</h4>
+<p>Every comparison here is paired: the same 50 sessions in two
+settings. The ten tasks in a session share a conversation, so the unit
+is the session: total right per session, with an exact sign test over
+the sessions where the two settings differ. 20 tests in all, corrected
+with Holm.</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-8.png"
+alt="Table: Model, Comparison, Right, Sessions ahead / behind, p, After correction" /></p>
+<p>Thinking on and off are compared both with Google's sampling
+settings. With thinking on, E2B and E4B thought in almost every request
+(1,517 of 1,638 and 1,850 of 1,871); the 12B thought in 801 of 2,101,
+and its answers stayed where they were.</p>
+<p>The five comparisons between models in the 20 all hold: the 12B ahead
+of E4B as served in 50 sessions of 50, ahead of E4B with thinking on in
+29 against 2, and E4B ahead of E2B in both settings.</p>
+<hr />
+<h4 id="step-8--time-and-memory">Step 8 — Time and Memory</h4>
+<p>Wall clock for the 500 tasks, in one conversation per session:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-9.png"
+alt="Table: E2B, E4B, 12B" /></p>
+<p>The 12B as served spends the fewest seconds per right answer of any
+model and setting: 6.7. Its drafter has the highest acceptance of the
+three, and generates about twice as fast as no drafter. Agent replies
+are short, a median of 22 tokens for the 12B as served, so most of each
+request is reading the growing conversation.</p>
+<p>The 12B with its drafter at 81,920 tokens of context and a q4_0 cache
+fills 7,814 MiB of the 8,192 on the card.</p>
+<hr />
+<h4 id="mag_right-tip-score-an-agent-by-what-it-submits">🔎 Tip: Score
+an Agent by What It Submits</h4>
+<p>A tool-calling model that replies "I could not find it" looks well
+behaved in a transcript and still leaves the task undone. Build a few
+tasks whose answers sit one or two files deep in a workspace like yours,
+ask the model to submit through a tool, and score the submitted value by
+code. On this card the share of tasks answered right ran from 77 of 500
+to 486 of 500 across models and settings, with the same tools and
+questions.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-agent-e2b-e4b-12b-3050/medium/img/devto-gemma4-agent-e2b-e4b-12b-3050-table-10.png"
+alt="Table: E2B, E4B, 12B" /></p>
+<p><strong>Pros and cons</strong></p>
+<ul>
+<li><strong>E2B.</strong> 🟢 The least card memory, 3,802 MiB, and the
+fastest generation. ❌ Answers at most 323 of 500, needs thinking on and
+a new conversation per task to get there, and misses 417 of 500 as
+served.</li>
+<li><strong>E4B.</strong> 🟢 435 of 500 with thinking on, in one
+conversation. ❌ 189 with thinking off; thinking on takes 118.6 minutes
+for the 500 tasks.</li>
+<li><strong>12B.</strong> 🟢 485 of 500 as served, level in every
+setting, fewest seconds per right answer, and better as the conversation
+grows. ❌ Fills the 8 GB card, and its context stops at 81,920
+tokens.</li>
+</ul>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p><strong>An agent on an 8 GB card: the 12B as served.</strong> Drafter
+on, thinking off, temperature 0, one conversation per session. It
+answered 485 of 500, in 54.1 minutes.</p>
+<p><strong>On a card that cannot hold the 12B: E4B with thinking on and
+Google's sampling settings.</strong> It answered 435 of 500, in 118.6
+minutes against the 12B's 54.1.</p>
+<p><strong>E2B for agents: no.</strong> Its best setting answered 323 of
+500 and needed a new conversation for every task.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to find which Gemma 4 size can run a
+tool-calling agent on an 8 GB card. The key to the solution was the same
+500 tasks for every model and setting, scored by code from what the
+model submitted, session by session. The results were:</p>
+<ul>
+<li>🟢 The 12B as served answered 485 of 500 and was level across the
+drafter, Google's sampling and thinking.</li>
+<li>⚠️ E4B answered 189 as served and 435 with thinking on (p =
+2.46e-10).</li>
+<li>❌ E2B answered 83 as served; the largest share of its misses, 217,
+were replies that it could not find the answer.</li>
+<li>🟢 The 12B gets better through a conversation: 50 of 50 last
+questions as served.</li>
+<li>⚠️ E2B does better with a new conversation per task: 186 against 83
+as served.</li>
+<li>🟢 The drafter changed no answers and cut the 12B's time from 73.1
+to 54.1 minutes.</li>
+</ul>
+<p>Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp
+<code>7182ef71e</code>, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks
+of Google's QAT weights, one request at a time, 2026-11-26 to 28. One
+kind of workspace, generated text files with one fact per line, four
+tools and four question kinds; real repositories, longer tool outputs
+and other tool sets are untested. 50 sessions per setting, one run each,
+one seed per task for the sampled settings. The 12B ran at 81,920 tokens
+of context with a q4_0 cache and E2B and E4B at 131,072 with f16, each
+model's serving setting on this card; no session reached either limit.
+Thinking on at temperature 0 was not run. The article reports 20 paired
+tests; corrected for that number (Holm), the gains from thinking on for
+E2B and E4B, the context-style differences for E2B and the 12B as
+served, and the gaps between models hold. "Level" means no gap beyond
+chance.</p>
+<p>The strategy for testing small models as agents on a small GPU was
+validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-agent-e2b-e4b-12b-3050/evidence">This
+article's evidence: scripts and outputs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-11-26-agent-e2b-3050oem">The
+E2B run</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-4b-q4_0/benchmarks/runs/2026-11-27-agent-4b-3050oem">The
+E4B run</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-12b-q4_0/benchmarks/runs/2026-11-27-agent-12b-3050oem">The
+12B run</a></li>
+<li><a
+href="https://dev.to/gde/benchmarking-gemma-4-e2b-with-long-contexts-1jb9">Benchmarking
+Gemma 4 E2B with Long Contexts</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-12B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 repack of Gemma 4 12B QAT</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
