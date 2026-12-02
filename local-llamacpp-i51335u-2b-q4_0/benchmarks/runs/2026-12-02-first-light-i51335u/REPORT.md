@@ -53,6 +53,10 @@ it. Two prompts is a first look, not a drafter study.
 Server resident set with the model on the iGPU: 179,456 KiB without the drafter, 345,736 KiB with it
 (`ps -o rss`); the weights live in the Vulkan heap, which `ps` does not count.
 
+Later the same day the two prompts were rerun with `smoke.sh`, beside the SYCL and OpenVINO rigs'
+runs: 18.92 / 18.93 tok/s, server resident set 198,168 KiB (`server-vulkan.log`,
+`replies-vulkan.jsonl`).
+
 #### Not measured
 
 Answer quality (GSM8K, BFCL), long context, several requests at once, thermals under sustained load,

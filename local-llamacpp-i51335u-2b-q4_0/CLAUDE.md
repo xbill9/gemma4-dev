@@ -11,6 +11,9 @@ GGUF** of Gemma 4 E2B-it (`xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf`, v2) on th
 llama.cpp's **Vulkan** backend on Mesa ANV. No CUDA, no SYCL, no control plane.
 Sibling of `local-llamacpp-r57530u-2b-q4_0` (the Radeon iGPU rig): same commit,
 same GGUF, same Makefile shape; slot 3 is the only slot that differs.
+On this host two more rigs serve the same GGUF on the same iGPU through other llama.cpp
+backends: `local-llamacppsycl-i51335u-2b-q4_0` (0.72x this rig's generation) and
+`local-llamacppopenvino-i51335u-2b-q4_0` (level). This rig keeps plain `llamacpp` (`NAMING.md`, slot 2).
 
 **STATUS 2026-12-02: first light on `7182ef71e`.** Every layer runs on the iGPU.
 pp512 **359.8** t/s and tg128 **20.65** tok/s on the iGPU at `-fa 0`, against
