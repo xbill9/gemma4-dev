@@ -39,6 +39,29 @@ most 2.0e-5 over nine texts of 16–6,898 tokens, and no ranking changes
 - **Port 8081**, beside E2B's 8080. `pkill -x llama-server` stops both rigs; they share the
   binary name.
 
+## ROCm (2026-12-02): it runs, Vulkan still serves
+
+`make build-hip` / `make serve-hip` build and serve the same F32 GGUF through llama.cpp's
+ROCm/HIP backend (`benchmarks/runs/2026-12-02-rocm-r57530u/REPORT.md`). Not a new rig: the
+GPU backend is not a naming slot (NAMING.md, slot 2), so it is a third build here, like
+`build-cpu`.
+
+- **gfx90c is not in Debian's rocBLAS.** The build targets gfx900 (`HIP_GPU_TARGET`) and
+  every HIP run needs `HSA_OVERRIDE_GFX_VERSION=9.0.0` (`ROCM_GFX_OVERRIDE`); without it rocBLAS
+  cannot find a kernel library. The packages: `hipcc libamdhip64-dev libhipblas-dev
+  librocblas-dev rocminfo rocm-cmake`.
+- **Slower and less accurate with FA on**: 604 against Vulkan's 990 tok/s at 6,898 tokens,
+  and 1−cos 5.0e-4 against 2.0e-5 (99.95% against 99.998% similar). F32 and bf16 give the same
+  error there, so it is ROCm's flash-attention kernel.
+- **FA off is ROCm's strength**: essentially exact (1−cos ≤ 3.9e-11) and it fits `-c 8192`,
+  which Vulkan cannot, because HIP buffers go to GTT, not the carve-out. But 93 s for 6,898
+  tokens, and it peaked at 2,883 of 2,887 MiB GTT. For exact numbers up to 2k tokens,
+  `-fa off -c 2048` on ROCm is 1.49 s at 1,818 tokens.
+- **Never set `GGML_CUDA_ENABLE_UNIFIED_MEMORY=1`**: it hung the GPU during model load and
+  forced a full GPU reset (it recovered; the desktop shares the GPU).
+- ROCm leaves the carve-out at ~433 MiB, so it should not crowd out the E2B rig; running
+  both at once is untested.
+
 ## Building
 
 The same worktree as the E2B rig: `LLAMA_CPP_DIR=~/llama.cpp-7182ef7` at `7182ef71e`, with
