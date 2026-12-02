@@ -1,0 +1,160 @@
+== right of 500, per card and setting (sessions, tasks)
+served            1650  89 / 500 (50 sessions)  3050  83 / 500 (50 sessions)
+nodraft           1650  64 / 500 (50 sessions)  3050 107 / 500 (50 sessions)
+sampled-off       1650  91 / 500 (50 sessions)  3050  77 / 500 (50 sessions)
+sampled-on        1650 189 / 500 (50 sessions)  3050 204 / 500 (50 sessions)
+served-fresh      1650 173 / 500 (50 sessions)  3050 186 / 500 (50 sessions)
+sampled-on-fresh  1650 322 / 500 (50 sessions)  3050 323 / 500 (50 sessions)
+
+== how each task ended: right / wrong number / prose with no number / out of tool calls
+served            1650 right 89  wrong 150  gave up 228  out of calls 33
+served            3050 right 83  wrong 163  gave up 217  out of calls 37
+nodraft           1650 right 64  wrong 176  gave up 213  out of calls 47
+nodraft           3050 right 107  wrong 168  gave up 186  out of calls 39
+sampled-off       1650 right 91  wrong 122  gave up 278  out of calls 9
+sampled-off       3050 right 77  wrong 101  gave up 315  out of calls 7
+sampled-on        1650 right 189  wrong 158  gave up 151  out of calls 2
+sampled-on        3050 right 204  wrong 147  gave up 148  out of calls 1
+served-fresh      1650 right 173  wrong 124  gave up 73  out of calls 130
+served-fresh      3050 right 186  wrong 120  gave up 73  out of calls 121
+sampled-on-fresh  1650 right 322  wrong 125  gave up 23  out of calls 30
+sampled-on-fresh  3050 right 323  wrong 137  gave up 16  out of calls 24
+
+== right by kind (port 150, pager 150, error 100, owner 100)
+served            1650 port 19  pager 6  error 38  owner 26
+served            3050 port 6  pager 4  error 41  owner 32
+nodraft           1650 port 7  pager 2  error 35  owner 20
+nodraft           3050 port 16  pager 7  error 45  owner 39
+sampled-off       1650 port 17  pager 15  error 29  owner 30
+sampled-off       3050 port 15  pager 6  error 31  owner 25
+sampled-on        1650 port 37  pager 62  error 49  owner 41
+sampled-on        3050 port 40  pager 70  error 51  owner 43
+served-fresh      1650 port 4  pager 19  error 85  owner 65
+served-fresh      3050 port 7  pager 22  error 87  owner 70
+sampled-on-fresh  1650 port 52  pager 103  error 89  owner 78
+sampled-on-fresh  3050 port 52  pager 104  error 90  owner 77
+
+== first and last task of the session, right of 50
+served            1650 first 9 last 2  3050 first 2 last 1
+nodraft           1650 first 3 last 1  3050 first 4 last 1
+sampled-off       1650 first 4 last 7  3050 first 5 last 3
+sampled-on        1650 first 23 last 14  3050 first 21 last 23
+served-fresh      1650 first 1 last 5  3050 first 3 last 6
+sampled-on-fresh  1650 first 17 last 38  3050 first 18 last 35
+
+== context at the last task: median, and max over all tasks
+served            1650 median   29079 max  50603  3050 median   28818 max  86609
+nodraft           1650 median   31201 max  71267  3050 median   31330 max  52039
+sampled-off       1650 median   13333 max  31435  3050 median   10772 max  31557
+sampled-on        1650 median   18753 max  28558  3050 median   17790 max  26925
+served-fresh      1650 median    3022 max  10943  3050 median    2824 max  10146
+sampled-on-fresh  1650 median    3257 max   9835  3050 median    3226 max  10952
+
+== tool calls per task median, answers via submit_answer
+served            1650 median 3.0 via tool 27  3050 median 4.0 via tool 32
+nodraft           1650 median 3.0 via tool 25  3050 median 3.0 via tool 28
+sampled-off       1650 median 2.0 via tool 19  3050 median 2.0 via tool 16
+sampled-on        1650 median 2.0 via tool 152  3050 median 2.0 via tool 156
+served-fresh      1650 median 7.0 via tool 169  3050 median 7.0 via tool 168
+sampled-on-fresh  1650 median 6.0 via tool 426  3050 median 6.0 via tool 435
+
+== time for the setting's tasks (minutes), seconds per right answer, ratio 1650/3050
+served            1650  161.7 min  109.0 s/right  3050   33.2 min   24.0 s/right  ratio 4.87
+nodraft           1650  187.8 min  176.1 s/right  3050   40.4 min   22.7 s/right  ratio 4.65
+sampled-off       1650   67.8 min   44.7 s/right  3050   17.0 min   13.2 s/right  ratio 4.00
+sampled-on        1650  195.8 min   62.2 s/right  3050   85.6 min   25.2 s/right  ratio 2.29
+served-fresh      1650  169.6 min   58.8 s/right  3050   29.8 min    9.6 s/right  ratio 5.69
+sampled-on-fresh  1650  309.3 min   57.6 s/right  3050  152.1 min   28.2 s/right  ratio 2.03
+all six settings, hours: 1650 18.2  3050 6.0
+
+== requests: generation tok/s median, reading tok/s median (new prompt tokens / prompt time, >= 500 new), acceptance, completion median
+served            1650 requests  2572  gen   78.9  read     193 tok/s  acceptance 0.841  completion median 20.0
+served            3050 requests  2624  gen  154.5  read    2410 tok/s  acceptance 0.752  completion median 19.0
+nodraft           1650 requests  2629  gen   63.7  read     187 tok/s  acceptance nan  completion median 23
+nodraft           3050 requests  2572  gen   95.6  read    2481 tok/s  acceptance nan  completion median 22.0
+sampled-off       1650 requests  1681  gen   71.2  read     235 tok/s  acceptance nan  completion median 19
+sampled-off       3050 requests  1633  gen  101.7  read    2909 tok/s  acceptance nan  completion median 18
+sampled-on        1650 requests  1647  gen   70.5  read     230 tok/s  acceptance nan  completion median 183
+sampled-on        3050 requests  1638  gen  103.0  read    2923 tok/s  acceptance nan  completion median 184.5
+served-fresh      1650 requests  4081  gen   95.2  read     282 tok/s  acceptance 0.818  completion median 20
+served-fresh      3050 requests  4029  gen  171.7  read    3344 tok/s  acceptance 0.737  completion median 19
+sampled-on-fresh  1650 requests  3484  gen   77.1  read     299 tok/s  acceptance nan  completion median 161.0
+sampled-on-fresh  3050 requests  3467  gen  107.5  read    3529 tok/s  acceptance nan  completion median 156
+1650 generation drafter / no drafter: 1.24
+3050 generation drafter / no drafter: 1.62
+generation 1650/3050 as served: 0.51, no drafter: 0.67
+
+== card memory at server start, and power while serving (median W, 1650 run)
+1650 2026-12-01 13:53:47 server up served: 2518 MiB
+1650 2026-12-01 16:35:54 server up served-fresh: 2518 MiB
+1650 2026-12-01 19:28:52 server up sampled-on: 2326 MiB
+1650 2026-12-01 22:45:45 server up sampled-on-fresh: 2326 MiB
+1650 2026-12-02 03:55:48 server up nodraft: 2326 MiB
+1650 2026-12-02 07:03:55 server up sampled-off: 2326 MiB
+1650 2026-12-02 18:11:37 server up served-fresh: 2518 MiB
+3050 2026-11-26 13:15:09 server up served: 3802 MiB
+3050 2026-11-26 13:48:54 server up served-fresh: 3802 MiB
+3050 2026-11-26 14:19:24 server up sampled-on: 3610 MiB
+3050 2026-11-26 15:45:44 server up sampled-on-fresh: 3610 MiB
+3050 2026-11-27 10:53:21 server up sampled-on-fresh: 3610 MiB
+3050 2026-11-27 12:01:19 server up nodraft: 3610 MiB
+3050 2026-11-27 19:21:02 server up nodraft: 3610 MiB
+3050 2026-11-27 19:42:46 server up sampled-off: 3610 MiB
+1650 power median 39.7 W over 16094 requests
+3050 power median 92.8 W over 15963 requests
+
+== requests that carried any thinking, thinking-on settings
+1650 sampled-on        1536 of 1647
+1650 sampled-on-fresh  3484 of 3484
+3050 sampled-on        1517 of 1638
+3050 sampled-on-fresh  3466 of 3467
+
+== paired tests by session: total right per session (0-10), exact two-sided sign test over sessions that differ
+11 tests, Holm-corrected
+1650 vs 3050, served                                        89 vs  83  ahead 19 behind 20  p 1  holm 1  level
+1650 vs 3050, nodraft                                       64 vs 107  ahead 11 behind 22  p 0.0801  holm 0.641  level
+1650 vs 3050, sampled-off                                   91 vs  77  ahead 15 behind 14  p 1  holm 1  level
+1650 vs 3050, sampled-on                                   189 vs 204  ahead 15 behind 27  p 0.0884  holm 0.641  level
+1650 vs 3050, served-fresh                                 173 vs 186  ahead  9 behind 19  p 0.0872  holm 0.641  level
+1650 vs 3050, sampled-on-fresh                             322 vs 323  ahead 21 behind 21  p 1  holm 1  level
+1650: drafter off vs on                                     64 vs  89  ahead 15 behind 20  p 0.5  holm 1  level
+1650: Google's sampling vs temperature 0                    91 vs  64  ahead 24 behind 15  p 0.2  holm 0.998  level
+1650: thinking on vs off                                   189 vs  91  ahead 37 behind 10  p 9.85e-05  holm 0.000886  holds
+1650: new conversation per task vs one, as served          173 vs  89  ahead 38 behind  6  p 9.43e-07  holm 9.43e-06  holds
+1650: new conversation per task vs one, thinking on        322 vs 189  ahead 41 behind  4  p 9.33e-09  holm 1.03e-07  holds
+
+== tasks with the same outcome on both cards (right/not right), per setting
+served            same outcome 408 of 500  right on both 40  only 1650 49  only 3050 43
+nodraft           same outcome 419 of 500  right on both 45  only 1650 19  only 3050 62
+sampled-off       same outcome 400 of 500  right on both 34  only 1650 57  only 3050 43
+sampled-on        same outcome 313 of 500  right on both 103  only 1650 86  only 3050 101
+served-fresh      same outcome 435 of 500  right on both 147  only 1650 26  only 3050 39
+sampled-on-fresh  same outcome 371 of 500  right on both 258  only 1650 64  only 3050 65
+
+== identical first request per task (prompt_n equal), as served: share of tasks whose first request matched
+served 51 of 500
+nodraft 50 of 500
+
+== most common opening of replies that gave no answer, 1650 as served
+9 'I have searched the available files and found no information'
+4 'Since I have exhausted the search capabilities and have not '
+4 'I have searched the available files for any mention of a ser'
+
+== quoted as 'N of M'
+1650 two-file questions (port+pager) right, as served: 25 of 300; thinking on 99 of 300
+3050 two-file questions right, as served: 10 of 300; thinking on 110 of 300
+
+== ratios quoted in the article
+whole study hours 1650/3050: 3.05
+served            reading 3050/1650 12.5x  minutes 1650/3050 4.87  s per right 1650/3050 4.54
+nodraft           reading 3050/1650 13.3x  minutes 1650/3050 4.65  s per right 1650/3050 7.77
+sampled-off       reading 3050/1650 12.4x  minutes 1650/3050 4.00  s per right 1650/3050 3.38
+sampled-on        reading 3050/1650 12.7x  minutes 1650/3050 2.29  s per right 1650/3050 2.47
+served-fresh      reading 3050/1650 11.9x  minutes 1650/3050 5.69  s per right 1650/3050 6.12
+sampled-on-fresh  reading 3050/1650 11.8x  minutes 1650/3050 2.03  s per right 1650/3050 2.04
+1650 best setting misses: 178 of 500; hours for it 5.16
+memory 3050 - 1650, as served: 1284 MiB (server-up lines above)
+1650 sampled-on thinking share: 0.933
+tasks in all, 1650 run: 3000
+as served, tasks right on one card only: 92 of 500
+3050 study, 12B as served (docs/gemma4-agent-e2b-e4b-12b-3050/evidence/derived.txt): 12B  served             485 / 500  sessions 50  stopped 0
