@@ -29,6 +29,8 @@ cool() { while (( $(cat "$K10/temp1_input") / 1000 > COOL_C )); do sleep 5; done
 state() { echo "$(date -Is) $*" | tee -a "$HERE/state.log"; }
 gpumem() { (cd "$RIG" && make -s gpu-mem); }
 
+# ARMS="q4x-n2" SKIP_BENCH=1 run.sh re-runs one serving arm without the host check and llama-bench.
+if [ -z "${SKIP_BENCH:-}" ]; then
 { echo "## host"; uname -r; rocminfo 2>/dev/null | grep -m2 -E 'Name: +gfx|Marketing Name: +AMD Radeon'
   dpkg -l hipcc libamdhip64-6 librocblas4 libhipblas2 2>/dev/null | awk '/^ii/{print $2, $3}'
   HSA_OVERRIDE_GFX_VERSION=9.0.0 "$RB" --list-devices 2>&1 | tail -3
@@ -53,6 +55,7 @@ for c in "${CELLS[@]}"; do
   rc=$?; s1=$(sensors)
   state "bench $name rc=$rc flags=[$flags] start: $s0 | end: $s1"
 done
+fi
 
 # ── 2 and 3. serving and BFCL ────────────────────────────────────────────────
 stop_srv() { pkill -x llama-server 2>/dev/null; for _ in $(seq 30); do pgrep -x llama-server >/dev/null || return 0; sleep 1; done; }
@@ -67,7 +70,7 @@ serve() {
   done
   state "server TIMEOUT $(basename "$log")"; return 1
 }
-for arm in none q4x-n2; do
+for arm in ${ARMS:-none q4x-n2}; do
   if [ "$arm" = none ]; then extra=(SPEC_DRAFT_MODEL=); else extra=(SPEC_DRAFT_N_MAX=2); fi
   serve "$HERE/serve/server-rocm-$arm.log" "${extra[@]}" || continue
   (cd "$RIG" && make -s query) > "serve/chat-rocm-$arm.json" 2>&1
