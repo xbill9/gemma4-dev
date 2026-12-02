@@ -79,6 +79,12 @@ for cell in ("vk-fa1-f16", "rocm-fa1-f16", "rocm-fa0-f16", "vk-fa1-f16-rep", "ro
     p(f"rocm-run bench {cell}: pp512 {pp['avg_ts']:.2f} ± {pp['stddev_ts']:.2f} tg128 {tg['avg_ts']:.2f} ± {tg['stddev_ts']:.2f}")
 vk, rc = bench["vk-fa1-f16"], bench["rocm-fa1-f16"]
 p(f"rocm / vulkan same day: tg128 {rc[1] / vk[1]:.3f}x pp512 {rc[0] / vk[0]:.3f}x  vulkan / rocm pp512 {vk[0] / rc[0]:.2f}x")
+tgs = {c: next(r for r in json.load(open(ROCM / "results" / f"{c}.json")) if r["n_gen"] == 128)["samples_ts"]
+       for c in ("vk-fa1-f16", "vk-fa1-f16-rep", "rocm-fa1-f16", "rocm-fa1-f16-rep")}
+vs, rs = tgs["vk-fa1-f16"] + tgs["vk-fa1-f16-rep"], tgs["rocm-fa1-f16"] + tgs["rocm-fa1-f16-rep"]
+p(f"tg128 repetitions: ROCm {len(rs)} in {min(rs):.2f}-{max(rs):.2f}, Vulkan {len(vs)} in {min(vs):.2f}-{max(vs):.2f}, "
+  f"every ROCm below every Vulkan: {max(rs) < min(vs)}")
+p(f"ROCm decode slower than Vulkan, percent: {(1 - rc[1] / vk[1]) * 100:.1f}")
 p(f"as quoted, rounded: ROCm decode {rc[1]:.2f} Vulkan {vk[1]:.2f} ROCm prompt {rc[0]:.0f} Vulkan prompt {vk[0]:.0f} tokens")
 med = lambda xs: sorted(xs)[len(xs) // 2] if len(xs) % 2 else sum(sorted(xs)[len(xs) // 2 - 1:len(xs) // 2 + 1]) / 2
 bfcl = {}

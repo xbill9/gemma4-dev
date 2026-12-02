@@ -247,7 +247,7 @@ exit status: 134
 | ROCm, gfx900 override | 204.39 | 31.68 |
 | ROCm / Vulkan | 0.589x | 0.976x |
 
-ROCm decodes at the same speed as Vulkan and reads prompts at 0.589x. It places the model in GTT, system memory the GPU maps, and leaves the carve-out nearly empty: 376 MiB of 2,048 while serving, with 1,630 MiB of GTT.
+ROCm decodes 2.4% slower than Vulkan, in every one of ten repetitions, and reads prompts at 0.589x. It places the model in GTT, system memory the GPU maps, and leaves the carve-out nearly empty: 376 MiB of 2,048 while serving, with 1,630 MiB of GTT.
 
 All 400 BFCL simple questions through `llama-server` on ROCm:
 
@@ -259,7 +259,7 @@ All 400 BFCL simple questions through `llama-server` on ROCm:
 | Time, no drafter / drafter | 769 s / 585 s | 1,089 s / 1,031 s |
 | Median decode, no drafter → drafter | 29.13 → 50.45 | 28.78 → 37.81 |
 
-The answers match: one question apart either way, a paired difference of −0.003 with a 95% range from −0.010 to +0.005. ROCm takes 1.42x as long over BFCL without the drafter and 1.76x with it, because BFCL prompts are short and prompt reading is a large share of each request. Both backends accept 93% of drafted tokens, yet the drafter lifts ROCm's decoding 1.31x against Vulkan's 1.73x; checking a draft is a small batch through the model, the kind of work ROCm runs slower here (inferred, not profiled).
+The answers match: 3 questions differ without the drafter and 5 with it, split almost evenly, and an exact McNemar test on the paired runs gives p = 1.0 for both. On 400 questions at 92%, two runs need to differ by about 5.3 points before a gap can be told apart from noise. ROCm takes 1.42x as long over BFCL without the drafter and 1.76x with it, because BFCL prompts are short and prompt reading is a large share of each request. Both backends accept 93% of drafted tokens, yet the drafter lifts ROCm's decoding 1.31x against Vulkan's 1.73x; checking a draft is a small batch through the model, the kind of work ROCm runs slower here (inferred, not profiled).
 
 ---
 
@@ -276,7 +276,7 @@ The three ways to serve on this laptop:
 
 - **iGPU with the drafter.** 🟢 Fastest, same answers, 1.49x faster through GSM8K. ⚠️ A second model to download and keep in the carve-out.
 - **iGPU alone.** 🟢 One file, 432 MiB of the carve-out to spare. ❌ Decodes at 0.76x the drafter's speed.
-- **iGPU through ROCm.** 🟢 Same decode speed and BFCL answers as Vulkan. ❌ Needs the gfx900 override, reads prompts at 0.589x Vulkan, and gains less from the drafter.
+- **iGPU through ROCm.** 🟢 Same BFCL answers as Vulkan, decoding 2.4% slower. ❌ Needs the gfx900 override, reads prompts at 0.589x Vulkan, and gains less from the drafter.
 - **CPU alone.** 🟢 Leaves the GPU to the desktop. ❌ Reads prompts at a third of the GPU's speed.
 
 The drafter's decode figure is the six-prompt mean from Step 7 and the others are `llama-bench`; the ROCm row is from Step 10, a day after the others. GSM8K was run through Vulkan only.
@@ -287,7 +287,7 @@ The drafter's decode figure is the six-prompt mean from Step 7 and the others ar
 
 Serve the exact Q4_0 GGUF on the iGPU with the drafter at 2 tokens. It decodes at about 41 tokens a second on chat and over a full GSM8K pass, and scores GSM8K 0.9030 and BFCL simple 0.9225.
 
-Serve through Vulkan. ROCm works on this chip with the gfx900 override and gives the same answers, but Vulkan decodes as fast, reads prompts 1.70x as fast and needs nothing beyond Mesa.
+Serve through Vulkan. ROCm works on this chip with the gfx900 override and gives the same answers, but it decodes 2.4% slower and reads prompts at 0.589x Vulkan's speed, and Vulkan needs nothing beyond Mesa.
 
 Use the CPU build when the GPU is needed for something else: it decodes at 25.68 tokens a second, 0.79x the iGPU alone, and reads prompts at a third of the GPU's speed.
 
