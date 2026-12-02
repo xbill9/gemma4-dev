@@ -127,3 +127,4 @@ print(f"1650 sampled-on thinking share: {sum(r['thinking_chars'] > 0 for r in re
 print(f"tasks in all, 1650 run: {len(T['1650'])}")
 print(f"as served, tasks right on one card only: {sum(1 for r in rows('1650','served') if r['right'] != {(x['session'],x['task']): x['right'] for x in rows('3050','served')}[(r['session'], r['task'])])} of 500")
 print("3050 study, 12B as served (docs/gemma4-agent-e2b-e4b-12b-3050/evidence/derived.txt): " + [l.strip() for l in open('/home/xbill/gemma4-dev/docs/gemma4-agent-e2b-e4b-12b-3050/evidence/derived.txt') if l.startswith('12B  served ')][0])
+print(f"1650 thinking on, new conversation, answers via submit_answer: {sum(r['via'] == 'tool' for r in rows('1650', 'sampled-on-fresh'))} of 500")
