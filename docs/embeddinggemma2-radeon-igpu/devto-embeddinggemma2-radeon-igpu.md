@@ -1,5 +1,5 @@
 ---
-title: "EmbeddingGemma 2 on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan"
+title: "EmbeddingGemma 2 at 877 Tokens per Second on a Laptop's Integrated Radeon GPU"
 published: false
 description: "EmbeddingGemma 2 embeds 877 tokens per second on the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend, 2.3x the CPU, which makes running it locally viable. Its embeddings are 99.998% similar to sentence-transformers fp32 or better, and every ranking is kept."
 tags: gemma, embeddings, vulkan, llm
