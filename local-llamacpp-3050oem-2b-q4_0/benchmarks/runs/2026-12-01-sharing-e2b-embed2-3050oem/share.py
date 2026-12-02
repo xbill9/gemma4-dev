@@ -72,9 +72,18 @@ def smi(q):
     ).stdout.strip()
 
 
+PROCS = []
+
+
 def stop_all():
+    # stop and reap every server this script started (an unreaped one stays in the process table as a zombie)
+    for p in PROCS:
+        if p.poll() is None:
+            p.send_signal(signal.SIGTERM)
+        p.wait()
+    PROCS.clear()
     subprocess.run(["pkill", "-x", "llama-server"])
-    while subprocess.run(["pgrep", "-x", "llama-server"], capture_output=True).returncode == 0:
+    while subprocess.run(["pgrep", "-r", "R,S,D", "-x", "llama-server"], capture_output=True).returncode == 0:
         time.sleep(1)
     while int(smi("gpu=temperature.gpu")) > 45:
         time.sleep(5)
@@ -83,6 +92,7 @@ def stop_all():
 def launch(cmd, url, name):
     lg = open(os.path.join(OUT, f"server-{name}.log"), "w")
     p = subprocess.Popen(cmd, stdout=lg, stderr=subprocess.STDOUT, start_new_session=True)
+    PROCS.append(p)
     for _ in range(600):
         if p.poll() is not None:
             return None
