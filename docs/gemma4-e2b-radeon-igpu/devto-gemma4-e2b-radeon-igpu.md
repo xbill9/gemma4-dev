@@ -10,7 +10,7 @@ The GPU in an ordinary laptop can run a current language model. A Lenovo Yoga 6 
 
 That is 32.37 tokens a second with the model alone, 1.26x the processor's own CPU cores, with 432 MiB of the 2 GiB left over. Adding a small drafter model that guesses 2 tokens ahead raises it to about 41. The answers hold up either way: GSM8K 0.9014 and BFCL simple 0.9225 without the drafter, 0.9030 and 0.9225 with it.
 
-This article provides a step by step deployment guide for Gemma 4 E2B on the integrated GPU of a Ryzen 5 7530U laptop with llama.cpp and Vulkan, with a speed sweep of the drafter and a full GSM8K and BFCL run with and without it. The rig is a Makefile and a `tpu.env`, so serving is one command.
+This article provides a step by step deployment guide for Gemma 4 E2B on the integrated GPU of a Ryzen 5 7530U laptop with llama.cpp and Vulkan, with a speed sweep of the drafter and a full GSM8K and BFCL run with and without it. The aim is to get the most out of hardware you already own, so every choice here is the one that works best on this chip. The rig is a Makefile and a `tpu.env`, so serving is one command.
 
 https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0
 
@@ -28,7 +28,7 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0
 
 **A full GSM8K pass takes 3.55 hours with the drafter and 5.28 without.** 79% of drafted tokens are accepted on GSM8K and 93% on BFCL, against 48% on the six chat prompts.
 
-**ROCm runs on the chip with one override, and Vulkan is the better backend on this chip.** A gfx900 build with `HSA_OVERRIDE_GFX_VERSION=9.0.0` decodes at 0.976x Vulkan, reads prompts at 0.589x and gives the same BFCL answers, 368 against 369 of 400.
+**ROCm does not officially support this GPU; it runs with one override, and Vulkan is the better backend here.** A gfx900 build with `HSA_OVERRIDE_GFX_VERSION=9.0.0` decodes at 0.976x Vulkan, reads prompts at 0.589x and gives the same BFCL answers, 368 against 369 of 400.
 
 **What to do with it.**
 
@@ -227,7 +227,7 @@ Over five hours of continuous work the iGPU holds 28.11 tokens a second without 
 
 #### Step 10 — ROCm on the Same GPU
 
-gfx90c is missing from AMD's list of ROCm GPUs, but Debian sid packages ROCm 6.4, and its rocBLAS carries kernels for gfx900, the first Vega chip. `make build-rocm` builds the same llama.cpp commit with HIP for gfx900, and `make serve BACKEND=rocm` serves it with `HSA_OVERRIDE_GFX_VERSION=9.0.0`, which tells the runtime the GPU is a gfx900:
+ROCm does not officially support this GPU: gfx90c is missing from AMD's list of GPUs for ROCm 7.2.1. Running it anyway is a workaround. Debian sid packages ROCm 6.4, and its rocBLAS carries kernels for gfx900, the first Vega chip. `make build-rocm` builds the same llama.cpp commit with HIP for gfx900, and `make serve BACKEND=rocm` serves it with `HSA_OVERRIDE_GFX_VERSION=9.0.0`, which tells the runtime the GPU is a gfx900:
 
 ```
 $ rocminfo | grep -m1 'Name: *gfx'
@@ -289,7 +289,7 @@ The drafter's decode figure is the six-prompt mean from Step 7 and the others ar
 
 Serve the exact Q4_0 GGUF on the iGPU with the drafter at 2 tokens. It decodes at about 41 tokens a second on chat and over a full GSM8K pass, and scores GSM8K 0.9030 and BFCL simple 0.9225.
 
-Serve through Vulkan. ROCm works on this chip with the gfx900 override and gives the same answers, but it decodes 2.4% slower and reads prompts at 0.589x Vulkan's speed, and Vulkan needs nothing beyond Mesa.
+Serve through Vulkan. ROCm is not officially supported on this chip; it works with the gfx900 override and gives the same answers, but it decodes 2.4% slower and reads prompts at 0.589x Vulkan's speed, and Vulkan needs nothing beyond Mesa.
 
 Use the CPU build when the GPU is needed for something else: it decodes at 25.68 tokens a second, 0.79x the iGPU alone, and reads prompts at a third of the GPU's speed.
 
