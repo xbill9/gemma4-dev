@@ -15,13 +15,14 @@ MODEL_DIR = $(dir $(MODEL_PATH))
 BUILD_JOBS ?= 6
 TARGETS = llama-server llama-bench llama-perplexity
 
-.PHONY: all help build build-vulkan build-cpu download draft verify info serve status metrics query gpu-mem lint
+.PHONY: all help build build-vulkan build-cpu build-rocm download draft verify info serve status metrics query gpu-mem lint
 
 all: help
 
 help:
 	@echo "local-llamacpp-r57530u-2b-q4_0 — Radeon iGPU (Vulkan), Gemma 4 E2B exact q4_0"
 	@echo "  make build      - Vulkan and CPU-only llama.cpp builds at LLAMA_CPP_COMMIT"
+	@echo "  make build-rocm - HIP (ROCm) build for ROCM_GPU_TARGETS; serve it with BACKEND=rocm"
 	@echo "  make download   - fetch the GGUF into MODEL_PATH's directory"
 	@echo "  make draft      - fetch the exact Q4_0 drafter at its pinned revision, SHA-256 checked"
 	@echo "  make verify     - SHA-256 of the GGUF against MODEL_SHA256"
@@ -50,6 +51,15 @@ build-cpu:
 	cmake -S $(LLAMA_CPP_DIR) -B $(LLAMA_CPP_DIR)/build-cpu -DGGML_VULKAN=OFF -DGGML_CUDA=OFF -DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release
 	cmake --build $(LLAMA_CPP_DIR)/build-cpu --config Release -j$(BUILD_JOBS) --target llama-bench
 
+# The ROCm arm. Needs hipcc, libamdhip64-dev, librocblas-dev, libhipblas-dev and rocminfo
+# from apt (ROCm 6.4 in Debian sid). gfx90c is unsupported upstream; see tpu.env.
+build-rocm:
+	@command -v hipconfig >/dev/null || { echo "hipconfig not found: sudo apt install hipcc libamdhip64-dev librocblas-dev libhipblas-dev rocminfo"; exit 1; }
+	@test -d $(LLAMA_CPP_DIR) || git clone $(LLAMA_CPP_REPO) $(LLAMA_CPP_DIR)
+	git -C $(LLAMA_CPP_DIR) checkout --detach $(LLAMA_CPP_COMMIT)
+	HIPCXX="$$(hipconfig -l)/clang" HIP_PATH="$$(hipconfig -R)" cmake -S $(LLAMA_CPP_DIR) -B $(LLAMA_CPP_DIR)/build-rocm -DGGML_HIP=ON -DGGML_VULKAN=OFF -DGGML_CUDA=OFF -DGPU_TARGETS=$(ROCM_GPU_TARGETS) -DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(LLAMA_CPP_DIR)/build-rocm --config Release -j$(BUILD_JOBS) --target llama-server llama-bench
+
 download:
 	hf download $(MODEL_NAME) $(notdir $(MODEL_PATH)) --local-dir $(MODEL_DIR)
 
@@ -69,8 +79,11 @@ verify:
 info:
 	python3 inspect_gguf.py
 
+# BACKEND=vulkan (default) or rocm; rocm runs the HIP build with the gfx900 override.
+SERVER_CMD = $(if $(filter rocm,$(BACKEND)),HSA_OVERRIDE_GFX_VERSION=$(ROCM_HSA_OVERRIDE) $(LLAMA_SERVER_ROCM_BIN),$(LLAMA_SERVER_BIN))
+
 serve:
-	$(LLAMA_SERVER_BIN) \
+	$(SERVER_CMD) \
 	  -m $(MODEL_PATH) \
 	  --host $(HOST) --port $(PORT) \
 	  -ngl $(N_GPU_LAYERS) \
