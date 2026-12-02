@@ -1,7 +1,7 @@
 ---
 title: "Gemma 4 E2B on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan and a Speculative Drafter"
 published: false
-description: "Gemma 4 E2B in an exact Q4_0 GGUF serves from the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend: 32 tokens a second alone, about 41 with a 2-token drafter, in 1,616 of the 2,048 MiB the BIOS gives the GPU. It scores GSM8K 0.90 and BFCL simple 0.92, and the drafter changes no score."
+description: "Gemma 4 E2B in an exact Q4_0 GGUF serves from the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend: 32 tokens a second alone, about 41 with a 2-token drafter, in 1,616 of the 2,048 MiB the BIOS gives the GPU. It scores GSM8K 0.90 and BFCL simple 0.92, and the drafter costs no accuracy."
 tags: gemma, vulkan, llm, amd
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/devto-cover.6ea8c17c.jpg
 ---
@@ -182,7 +182,7 @@ GREEDY geomean tok/s: {'none': 30.8, 'q4x-n1': 39.7, 'q4x-n2': 40.6, 'q4x-n3': 3
 | 2 | 40.6 | 1.317x | 48% |
 | 3 | 35.3 | 1.145x | 39% |
 
-Two tokens is the fastest by a small margin, and the code prompt gains most. The second pass with no drafter reads 0.958x the first, so the laptop ran about 4% slower by the end of the sweep; the drafter settings ran in between, so their gains are if anything understated. At temperature 0.8 the 2-token drafter gives 1.256x.
+One and two drafted tokens are level: two is ahead on 3 of the 6 prompts, and its 2.3% lead in the mean, inside the 4.5% spread between passes of one setting, comes from the code prompt. The rig drafts 2. The second pass with no drafter reads 0.958x the first, so the laptop ran about 4% slower by the end of the sweep; the drafter settings ran in between, so their gains are if anything understated. At temperature 0.8 the 2-token drafter gives 1.256x.
 
 ---
 
@@ -199,10 +199,12 @@ The scorer sends every question to `/v1/chat/completions` one at a time, up to 2
 
 | Task | No drafter | Drafter, 2 tokens | Only one side right |
 |---|---|---|---|
-| GSM8K, 1,319 | 1,189 = 0.9014 | 1,191 = 0.9030 | 0 none, 2 drafter |
-| BFCL simple, 400 | 369 = 0.9225 | 369 = 0.9225 | 0 and 0 |
+| GSM8K, 1,319 | 1,189 = 0.9014 [0.884, 0.916] | 1,191 = 0.9030 [0.886, 0.918] | 0 none, 2 drafter |
+| BFCL simple, 400 | 369 = 0.9225 [0.892, 0.945] | 369 = 0.9225 [0.892, 0.945] | 0 and 0 |
 
-The drafter changes the wording of 48 GSM8K replies out of 1,319 and of no BFCL reply; it changes two GSM8K answers, both from wrong to right. Pairing the two runs question by question, the difference in GSM8K is +0.002 with a 95% range of +0.000 to +0.004.
+Brackets are 95% Wilson intervals.
+
+The drafter changes the wording of 48 GSM8K replies out of 1,319 and of no BFCL reply; it changes two GSM8K answers, both from wrong to right. Two questions apart is no difference: an exact McNemar test on the paired runs gives p = 0.5, and on 1,319 questions at 90% two runs need to differ by about 3.3 points before a gap can be told apart from noise.
 
 ---
 
