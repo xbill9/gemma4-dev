@@ -1,0 +1,32 @@
+0.00.023.383 I srv  llama_server: initializing ...
+0.00.023.398 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.023.848 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.026.267 I srv    load_model: loading model '/home/xbill/models/gemma-4-E4B-it-qat-q4_0-exact/gemma-4-E4B-it-q4_0-exact.gguf'
+0.01.587.499 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.661.362 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.661.386 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.250.224 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.250.891 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.285.301 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.175.519 I cmn          init: llama threadpool init, n_threads = 6
+0.03.245.026 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-E4B-it-qat-assistant/gemma-4-E4B-it-qat-assistant-q4_0-exact.gguf'
+0.03.829.385 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.830.051 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.864.936 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.901.521 W llama_kv_cache: layer   3: sharing with layer 41. k = 0x7ff6a6000000, v = 0x7ff6b6000000
+0.03.901.546 W llama_kv_cache: layer   0: sharing with layer 40. k = 0x7ff62a600000, v = 0x7ff62a700000
+0.03.901.547 W llama_kv_cache: layer   1: sharing with layer 40. k = 0x7ff62a600000, v = 0x7ff62a700000
+0.03.901.547 W llama_kv_cache: layer   2: sharing with layer 40. k = 0x7ff62a600000, v = 0x7ff62a700000
+0.03.983.333 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.04.058.192 I srv  llama_server: model loaded
+0.04.058.200 I srv  llama_server: listening on http://127.0.0.1:8080
+0.05.027.160 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.027.266 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.07.164.946 I slot print_timing: id  0 | task 0 | prompt eval time =     164.00 ms /    23 tokens (    7.13 ms per token,   140.24 tokens per second)
+0.07.164.950 I slot print_timing: id  0 | task 0 |        eval time =    1973.65 ms /   256 tokens (    7.74 ms per token,   129.20 tokens per second)
+0.07.164.951 I slot print_timing: id  0 | task 0 |       total time =    2137.64 ms /   279 tokens
+0.07.164.955 I slot print_timing: id  0 | task 0 |    graphs reused =         97
+0.07.164.956 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.07.164.959 I slot print_timing: id  0 | task 0 | draft acceptance = 0.79592 (  156 accepted /   196 generated), mean len =  2.59
+0.07.164.996 I slot      release: id  0 | task 0 | stop processing: n_tokens = 278, truncated = 0
+0.07.502.002 I srv    operator(): operator(): cleaning up before exit...
