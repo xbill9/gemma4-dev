@@ -6,3 +6,24 @@ FA off / FA on, iGPU, 1,818 tok at -c 2048: 1.23x
 server adds 1355 MiB of carve-out and 1218 MiB of GTT (loaded - before)
 a 6,898-token input adds 7 MiB carve-out, 87 MiB GTT
 pairs of distinct texts: 36 (9 choose 2)
+
+tokens per second, one request at a time (tokens / per-text seconds):
+  f32-vk            1,818 tok:  1206 tok/s   6,898 tok:   877 tok/s
+  f32-cpu           1,818 tok:   617 tok/s   6,898 tok:   381 tok/s
+  bf16-vk           1,818 tok:   870 tok/s   6,898 tok:   663 tok/s
+  bf16-cpu          1,818 tok:   541 tok/s   6,898 tok:   348 tok/s
+  f32-vk-kvf32      1,818 tok:  1311 tok/s   6,898 tok:   866 tok/s
+  f32-vk-short-fa1  1,818 tok:  1329 tok/s
+  f32-vk-short-fa0  1,818 tok:  1079 tok/s
+
+cosine similarity to the reference, as a percentage = 100 * (1 - 1-cos):
+  f32-vk            worst: 99.998%     1,818 tok: 99.9998%      6,898 tok: 99.998%   shortest-text best: 99.9999967%
+  f32-cpu           worst: 99.999956%  1,818 tok: 99.999974%    6,898 tok: 99.999983%   shortest-text best: 99.9999981%
+  bf16-vk           worst: 99.9975%    1,818 tok: 99.99927%     6,898 tok: 99.9975%   shortest-text best: 99.99988%
+  bf16-cpu          worst: 99.9979%    1,818 tok: 99.99959%     6,898 tok: 99.9979%   shortest-text best: 99.99987%
+  f32-vk-kvf32      worst: 99.998%     1,818 tok: 99.9998%      6,898 tok: 99.998%   shortest-text best: 99.9999967%
+  f32-vk-short-fa1  worst: 99.9998%    1,818 tok: 99.9998%      shortest-text best: 99.9999967%
+  f32-vk-short-fa0  worst: 99.999948%  1,818 tok: 99.999978%    shortest-text best: 99.9999975%
+  other rigs (REPORT.md): T4 vLLM fp32 7.0e-9 -> 99.9999993%, RTX 3050 bf16 3.2e-6 -> 99.99968%
+  largest shift in any pair's similarity, F32 iGPU: 0.12 percentage points
+  query similarities, iGPU (reference): T4 doc 76.27% (76.27%), bread doc 58.21% (58.21%)
