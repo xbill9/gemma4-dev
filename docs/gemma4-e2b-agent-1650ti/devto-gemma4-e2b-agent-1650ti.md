@@ -236,7 +236,7 @@ The same greedy setting on two cards writes different text. As served, the first
 
 **With thinking off, the 1650 Ti answers 64 to 173 of 500.** Short replies are fast to generate, but each request re-reads the tool results at under 300 tokens per second.
 
-**E2B as an agent: still misses 178 of 500 at its best.** On an 8 GB card, the 3050 study found Gemma 4 12B answering 485 of 500 as served.
+**E2B as an agent: still misses 178 of 500 at its best.** On an 8 GB card, [the 3050 study](https://dev.to/gde/gemma-4-as-an-agent-on-an-8-gb-gpu-e2b-e4b-or-12b-4l8) found Gemma 4 12B answering 485 of 500 as served.
 
 ---
 
@@ -263,7 +263,7 @@ The strategy for testing a small model as an agent on a constrained GPU was vali
 - [This article's evidence: scripts and outputs](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-agent-1650ti/evidence)
 - [The 1650 Ti run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-1650ti-2b-q4_0/benchmarks/runs/2026-12-01-agent-e2b-1650ti)
 - [The 3050 run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-11-26-agent-e2b-3050oem)
-- [The 3050 study of E2B, E4B and 12B as agents](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-agent-e2b-e4b-12b-3050)
+- [Gemma 4 as an Agent on an 8 GB GPU: E2B, E4B or 12B?](https://dev.to/gde/gemma-4-as-an-agent-on-an-8-gb-gpu-e2b-e4b-or-12b-4l8)
 - [Benchmarking Gemma 4 E2B with Long Contexts](https://dev.to/gde/benchmarking-gemma-4-e2b-with-long-contexts-1jb9)
 - [Exact Q4_0 repack of Gemma 4 E2B QAT](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf)
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)
