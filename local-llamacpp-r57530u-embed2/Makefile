@@ -13,7 +13,7 @@ RUN = benchmarks/runs/2026-12-01-parity-r57530u
 # NEVER a bare -j: this host has about 5.8 GiB of RAM after the GPU carve-out.
 BUILD_JOBS ?= 6
 
-.PHONY: all help build build-vulkan build-cpu download gguf verify serve status embed gpu-mem parity lint
+.PHONY: all help build build-vulkan build-cpu build-hip serve-hip download gguf verify serve status embed gpu-mem parity lint
 
 all: help
 
@@ -24,6 +24,8 @@ help:
 	@echo "  make gguf       - convert it to F32 (served) and bf16 (comparison) with that commit's converter"
 	@echo "  make verify     - SHA-256 of both GGUFs"
 	@echo "  make serve      - llama-server --embeddings in the foreground on the iGPU"
+	@echo "  make build-hip  - ROCm/HIP llama-server (gfx900 code; needs hipcc, libhipblas-dev, librocblas-dev)"
+	@echo "  make serve-hip  - the same server on ROCm, with HSA_OVERRIDE_GFX_VERSION=$(ROCM_GFX_OVERRIDE)"
 	@echo "  make status     - is it up?"
 	@echo "  make embed      - embed one query, print dimension and norm"
 	@echo "  make gpu-mem    - amdgpu VRAM / GTT in use right now"
@@ -46,6 +48,18 @@ build-cpu:
 	cmake -S $(LLAMA_CPP_DIR) -B $(LLAMA_CPP_DIR)/build-cpu -DGGML_VULKAN=OFF -DGGML_CUDA=OFF -DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release
 	cmake --build $(LLAMA_CPP_DIR)/build-cpu --config Release -j$(BUILD_JOBS) --target llama-server llama-bench
 
+# ROCm/HIP. Debian's rocBLAS ships no gfx90c kernels, so build for gfx900 (the same Vega
+# family) and run with HSA_OVERRIDE_GFX_VERSION=9.0.0 so the runtime reports gfx900.
+# apt install hipcc libamdhip64-dev libhipblas-dev librocblas-dev rocminfo rocm-cmake.
+# Device code is memory-hungry to compile: HIP_BUILD_JOBS, not BUILD_JOBS.
+HIP_BUILD_JOBS ?= 2
+build-hip:
+	@command -v hipconfig >/dev/null || { echo "hipconfig not found: sudo apt install hipcc libamdhip64-dev libhipblas-dev librocblas-dev rocminfo rocm-cmake"; exit 1; }
+	@test -d $(LLAMA_CPP_DIR) || git clone $(LLAMA_CPP_REPO) $(LLAMA_CPP_DIR)
+	git -C $(LLAMA_CPP_DIR) checkout --detach $(LLAMA_CPP_COMMIT)
+	HIPCXX="$$(hipconfig -l)/clang" HIP_PATH="$$(hipconfig -R)" cmake -S $(LLAMA_CPP_DIR) -B $(LLAMA_CPP_DIR)/build-hip -DGGML_HIP=ON -DGPU_TARGETS=$(HIP_GPU_TARGET) -DGGML_VULKAN=OFF -DGGML_CUDA=OFF -DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(LLAMA_CPP_DIR)/build-hip --config Release -j$(HIP_BUILD_JOBS) --target llama-server llama-bench
+
 download:
 	hf download $(MODEL_NAME) --revision $(MODEL_REVISION) --local-dir $(MODEL_SNAPSHOT_DIR)
 
@@ -63,6 +77,16 @@ verify:
 
 serve:
 	$(LLAMA_SERVER_BIN) \
+	  -m $(MODEL_PATH) \
+	  --host $(HOST) --port $(PORT) \
+	  --embeddings --pooling $(POOLING) \
+	  -ngl $(N_GPU_LAYERS) \
+	  -c $(CONTEXT_SIZE) -b $(UBATCH) -ub $(UBATCH) \
+	  -fa $(FLASH_ATTENTION) \
+	  -t $(THREADS) --parallel $(PARALLEL_SLOTS)
+
+serve-hip:
+	HSA_OVERRIDE_GFX_VERSION=$(ROCM_GFX_OVERRIDE) $(LLAMA_SERVER_HIP_BIN) \
 	  -m $(MODEL_PATH) \
 	  --host $(HOST) --port $(PORT) \
 	  --embeddings --pooling $(POOLING) \

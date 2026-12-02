@@ -15,6 +15,15 @@ llama.cpp's **Vulkan** backend on Mesa RADV. No CUDA, no ROCm, no control plane.
 in use while serving at `-c 8192` (`benchmarks/runs/2026-12-01-first-light-r57530u`).
 **It serves with the exact Q4_0 drafter at 2 drafted tokens**: 1.317x greedy (30.8 → 40.6
 tok/s), code 1.89x, story 1.17x (`benchmarks/runs/2026-12-01-drafter-r57530u`).
+**Answer quality matches the RTX 3050**: GSM8K 0.9014 without the drafter and 0.9030 with it, BFCL
+simple 0.9225 in both; the drafter finishes GSM8K 1.49x sooner (`benchmarks/runs/2026-12-01-accuracy-r57530u`).
+**Keep `CACHE_RAM=512`**: at llama-server's 8,192 MiB default prompt-cache cap the kernel's
+out-of-memory killer ended the server mid-GSM8K on this 5.8 GiB host; with 512 the rest of the run
+had no kill. The cache as the cause is inferred from that, not isolated.
+**A ROCm arm exists and Vulkan stays the default**: gfx90c is unsupported by ROCm, so `make build-rocm`
+targets gfx900 and `make serve BACKEND=rocm` runs with `HSA_OVERRIDE_GFX_VERSION=9.0.0` (without it:
+`invalid device function`). Decode 31.68 tok/s against Vulkan's 32.47, prompts 204 against 347, BFCL
+368/400 against 369, and the model sits in GTT rather than the carve-out (`benchmarks/runs/2026-12-02-rocm-r57530u`).
 
 No MCP server and no `attest.py`: `tpu.env`, a Makefile and measurements, the
 pattern of the 3050 LiteRT-LM and vLLM rigs. The siblings' `attest.py` reads CUDA

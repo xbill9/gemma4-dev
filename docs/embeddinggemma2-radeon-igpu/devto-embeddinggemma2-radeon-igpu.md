@@ -1,12 +1,14 @@
 ---
-title: "EmbeddingGemma 2 on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan"
+title: "EmbeddingGemma 2 at 877 Tokens per Second on a Laptop's Integrated Radeon GPU"
 published: false
-description: "EmbeddingGemma 2 runs on the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend, within 1-cos 1.97e-05 of sentence-transformers fp32 and with every ranking kept. F32 weights beat bf16 there on both accuracy and speed, and the error left on long inputs comes from Vulkan flash attention."
+description: "EmbeddingGemma 2 embeds 877 tokens per second on the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend, 2.3x the CPU, which makes running it locally viable. Its embeddings are 99.998% similar to sentence-transformers fp32 or better, and every ranking is kept."
 tags: gemma, embeddings, vulkan, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/embeddinggemma2-radeon-igpu/devto-cover.71f62adc.jpg
 ---
 
-EmbeddingGemma 2 runs on the integrated Radeon GPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend. Against sentence-transformers in fp32 on the CPU, its embeddings agree to 1−cos 1.97e-05 or better over nine texts of 16 to 6,898 tokens, and no ranking changes.
+EmbeddingGemma 2 embeds 877 tokens per second on the integrated Radeon GPU of a Ryzen 5 7530U laptop, through llama.cpp's Vulkan backend. That makes it viable to run locally: a 6,898-token document takes 7.9 seconds and a short query under 0.15, one request at a time, with no cloud API and 2.3x faster than the same laptop's CPU.
+
+The embeddings hold up too. Against sentence-transformers in fp32 on the CPU, they are 99.998% similar or better over nine texts of 16 to 6,898 tokens, and no ranking changes.
 
 On this GPU the F32 GGUF is the one to serve. It is closer to the reference than bf16 and 1.32x faster on a 6,898-token input, because the GPU has no bf16 hardware. The error left on long inputs comes from llama.cpp's Vulkan flash-attention kernel, and below about 2k tokens turning it off brings the GPU level with the CPU.
 
@@ -18,22 +20,25 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2
 
 #### The Findings
 
-**The iGPU serves EmbeddingGemma 2 within 1−cos 1.97e-05 of the reference.** That is the F32 GGUF on the GPU, worst case over nine texts. The query's similarity to its matching document is 0.7627 on both sides, and to the unrelated one 0.5821.
+**The iGPU embeds 877 tokens per second on a 6,898-token document and 1,206 on a 1,818-token one.** The CPU manages 381 and 617.
 
-**bf16 costs about 1e-05 on either backend.** The bf16 GGUF reaches 2.46e-05 on the GPU and 2.06e-05 on the CPU, so the cost comes from llama.cpp's bf16 arithmetic and is the same on both. Google's warning that float16 is incompatible with this model does not come into it.
+**Its embeddings are 99.998% similar to the reference or better.** That is the F32 GGUF on the GPU, worst case over nine texts, measured as cosine similarity. The query's similarity to its matching document is 76.27% on both sides, and to the unrelated one 58.21%.
 
-**F32 is faster than bf16 on this GPU.** 7.866 seconds against 10.407 for the 6,898-token input. The GPU is Vega-class gfx90c, with no bf16 hardware.
+**bf16 is about as far off on either backend.** The bf16 GGUF reaches 99.9975% on the GPU and 99.9979% on the CPU, so its error comes from llama.cpp's bf16 arithmetic, not from the GPU. Google's warning that float16 is incompatible with this model does not come into it.
 
-**Long inputs drift on the GPU because of flash attention.** At 1,818 tokens the F32 error is 2.0e-06 with flash attention on and 2.2e-07 with it off, where the CPU reaches 2.6e-07. Storing K and V in f32 changes no digit.
+**F32 is faster than bf16 on this GPU.** 877 tokens per second against 663 on the 6,898-token input. The GPU is Vega-class gfx90c, with no bf16 hardware.
+
+**Long inputs drift on the GPU because of flash attention.** At 1,818 tokens the F32 GPU reaches 99.9998% with flash attention on and 99.999978% with it off, where the CPU reaches 99.999974%. Storing K and V in f32 changes no digit.
 
 **Flash attention stays on at the full 8,192-token context.** An encoder reads the whole input in one batch, and without flash attention a 6,898-token input ran the GPU out of memory and crashed the server.
 
 **What to do with it.**
 
-- 🟢 Serve the F32 GGUF on the iGPU: within 1.97e-05 of the reference, 2.30x the CPU on a 6,898-token input.
+- 🟢 Serve the F32 GGUF on the iGPU: 877 tokens per second, 2.30x the CPU on a 6,898-token input, and 99.998% similar to the reference or better.
 - 🟢 The server takes 1,355 MiB of the 2,048 MiB carve-out and 1,218 MiB of shared system memory.
-- ⚠️ For reference-grade numbers on inputs up to 2k tokens, turn flash attention off at `-c 2048`: 5.25e-07 worst case, 1.23x slower.
+- ⚠️ For reference-grade numbers on inputs up to 2k tokens, turn flash attention off at `-c 2048`: 99.999948% worst case, 1.23x slower.
 - ❌ Do not turn flash attention off at `-c 8192`: a 6,898-token input exhausts GPU memory.
+- ⚠️ ROCm runs too, with a gfx900 override, but Vulkan is 1.64x faster and closer to the reference with flash attention on (Step 10).
 
 ---
 
@@ -41,7 +46,7 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2
 
 Nine texts, each embedded one at a time through `llama-server`'s `/v1/embeddings`, against `google/embeddinggemma-2` loaded in sentence-transformers 6.1.0 at fp32 on the CPU. Five texts come from the T4 rig's parity check, so the numbers line up with it. Four more add a 6,898-token document, a Unicode and emoji line, a code snippet and a second query.
 
-Seven server settings: F32 and bf16 weights, each on the GPU build and the CPU-only build, then three F32 settings on the GPU that isolate flash attention and the K/V cache. The score is 1−cos between each embedding and the reference, along with the query-to-document similarities and the time per request.
+Seven server settings: F32 and bf16 weights, each on the GPU build and the CPU-only build, then three F32 settings on the GPU that isolate flash attention and the K/V cache. Accuracy is the cosine similarity between each embedding and the reference's embedding of the same text, as a percentage: 100% means the two point the same way. Speed is tokens per second, one request at a time. The query-to-document similarities are checked too.
 
 ---
 
@@ -155,29 +160,31 @@ q0.T4doc 0.7627 (ref 0.7627)  q0.bread 0.5821 (ref 0.5821)
 max 1-cos       : 4.41e-07   max|elem diff|: 1.12e-04
 ```
 
+`1-cos` in the output is how far the similarity falls short of 1, so `2.0e-05` there means 99.998%. Per setting:
+
 | Weights and backend | 1,818 tokens | 6,898 tokens | Worst of nine |
 |---|---|---|---|
-| F32, iGPU | 2.0e-06 | 2.0e-05 | 1.97e-05 |
-| F32, CPU | 2.6e-07 | 1.7e-07 | 4.41e-07 |
-| bf16, iGPU | 7.3e-06 | 2.5e-05 | 2.46e-05 |
-| bf16, CPU | 4.1e-06 | 2.1e-05 | 2.06e-05 |
+| F32, iGPU | 99.9998% | 99.998% | 99.998% |
+| F32, CPU | 99.999974% | 99.999983% | 99.999956% |
+| bf16, iGPU | 99.99927% | 99.9975% | 99.9975% |
+| bf16, CPU | 99.99959% | 99.9979% | 99.9979% |
 
-Every embedding had unit length in every setting. The T4 rig's vLLM at fp32 reached 7.0e-9 on its five texts, and the RTX 3050 llama.cpp rig with bf16 reached 3.2e-6 on five texts of 19 to 1,368 tokens.
+Every embedding had unit length in every setting. The T4 rig's vLLM at fp32 reached 99.9999993% on its five texts, and the RTX 3050 llama.cpp rig with bf16 reached 99.99968% on five texts of 19 to 1,368 tokens.
 
 ---
 
 #### Step 7 — Where the Long-Input Error Comes From
 
-On the GPU the F32 error grows with input length, from 3.3e-08 on a short text to 2.0e-05 at 6,898 tokens, while the CPU stays at 4.41e-07 or below. Two settings separate the causes:
+On the GPU the F32 similarity falls with input length, from 99.9999967% on a short text to 99.998% at 6,898 tokens, while the CPU stays at 99.999956% or above. Two settings separate the causes:
 
 | F32 on the iGPU | 1,818 tokens | Worst of the texts |
 |---|---|---|
-| Flash attention on (default) | 2.0e-06 | 1.97e-05 |
-| K and V stored in f32 | 2.0e-06 | 1.97e-05 |
-| `-c 2048`, flash attention on | 2.0e-06 | 1.98e-06 |
-| `-c 2048`, flash attention off | 2.2e-07 | 5.25e-07 |
+| Flash attention on (default) | 99.9998% | 99.998% |
+| K and V stored in f32 | 99.9998% | 99.998% |
+| `-c 2048`, flash attention on | 99.9998% | 99.9998% |
+| `-c 2048`, flash attention off | 99.999978% | 99.999948% |
 
-The f32 K/V cache matches the default digit for digit, so the cache is clean. Turning flash attention off brings the 1,818-token text to 2.2e-07, level with the CPU's 2.6e-07, so the drift is in the Vulkan flash-attention kernel. The source of that kernel was not read; a reduced-precision accumulation would produce this pattern.
+The f32 K/V cache matches the default digit for digit, so the cache is clean. Turning flash attention off brings the 1,818-token text to 99.999978%, level with the CPU's 99.999974%, so the drift is in the Vulkan flash-attention kernel. The source of that kernel was not read; a reduced-precision accumulation would produce this pattern.
 
 The `-c 2048` settings leave out the 6,898-token text, which needs the next step.
 
@@ -202,17 +209,51 @@ The server died and the GPU did not reset; the desktop on the same GPU carried o
 
 #### Step 9 — Time per Request
 
-One request at a time, in seconds:
+One request at a time:
 
 | | 1,818 tokens | 6,898 tokens |
 |---|---|---|
-| F32, iGPU | 1.508 | 7.866 |
-| F32, CPU, 6 threads | 2.945 | 18.084 |
-| bf16, iGPU | 2.089 | 10.407 |
-| bf16, CPU, 6 threads | 3.358 | 19.828 |
-| F32, iGPU, `-c 2048`, flash attention off | 1.685 | — |
+| F32, iGPU | 1,206 tok/s (1.508 s) | 877 tok/s (7.866 s) |
+| F32, CPU, 6 threads | 617 tok/s (2.945 s) | 381 tok/s (18.084 s) |
+| bf16, iGPU | 870 tok/s (2.089 s) | 663 tok/s (10.407 s) |
+| bf16, CPU, 6 threads | 541 tok/s (3.358 s) | 348 tok/s (19.828 s) |
+| F32, iGPU, `-c 2048`, flash attention off | 1,079 tok/s (1.685 s) | — |
 
-The short texts took 0.023 to 0.14 seconds in every setting, most of it request overhead. On long inputs the iGPU is 1.95x the CPU at 1,818 tokens and 2.30x at 6,898, and F32 is 1.39x and 1.32x bf16 on the iGPU.
+Tokens per second falls on the longer input, most likely because attention's work grows with the square of the input's length; that was not profiled. The short texts took 0.023 to 0.14 seconds in every setting, most of it request overhead, so a tokens-per-second figure means little there. On long inputs the iGPU is 1.95x the CPU at 1,818 tokens and 2.30x at 6,898, and F32 is 1.39x and 1.32x bf16 on the iGPU.
+
+---
+
+#### Step 10 — The Same Model on ROCm
+
+llama.cpp also has a ROCm/HIP backend, so the rig gained a third build, `make build-hip`, and `make serve-hip` to run it. ROCm does not support this GPU: Debian sid's rocBLAS 6.4.4 ships kernels for gfx900 but not gfx90c. So llama.cpp is built for gfx900, the same Vega family, and every run sets `HSA_OVERRIDE_GFX_VERSION=9.0.0`. Without the override rocBLAS cannot find a kernel library; with it a 256×256 hipBLAS sgemm matched the CPU. The packages are `hipcc libamdhip64-dev libhipblas-dev librocblas-dev rocminfo rocm-cmake`, and the build took 13 minutes at `-j2`.
+
+The same nine texts on 2026-12-02, with the Vulkan build re-run in the same session for timing:
+
+| Same session | Worst similarity | 1,818 tokens | 6,898 tokens |
+|---|---|---|---|
+| F32, Vulkan, flash attention on | 99.998% | 1,471 tok/s (1.236 s) | 990 tok/s (6.971 s) |
+| F32, ROCm, flash attention on | 99.95% | 1,134 tok/s (1.603 s) | 604 tok/s (11.421 s) |
+| bf16, ROCm, flash attention on | 99.95% | 1,024 tok/s (1.776 s) | 597 tok/s (11.549 s) |
+| F32, ROCm, flash attention off, `-c 8192` | 99.9999999961% | 1,118 tok/s (1.626 s) | 74 tok/s (93.113 s) |
+| F32, ROCm, flash attention off, `-c 2048` | 99.99999999908% | 1,223 tok/s (1.486 s) | — |
+
+With flash attention on, Vulkan is 1.64x faster on the 6,898-token input and 1.30x on the 1,818-token one, and ROCm's worst-case gap to the reference is 25x Vulkan's, though every ranking is still kept. F32 and bf16 weights land on the same 99.95%, so the error is in ROCm's flash-attention kernel.
+
+With flash attention off, ROCm is the closest setting in this article, nearer the reference than the CPU. It also fits the full 8,192-token context that ran Vulkan out of memory in Step 8, because ROCm puts its buffers in shared system memory and leaves the 2 GiB carve-out alone. But it is 8.2x slower than with flash attention on, and it peaked at 2,883 of the 2,887 MiB of shared memory the GPU can map, so treat it as fitting this input, not as headroom.
+
+One setting hung the GPU. `GGML_CUDA_ENABLE_UNIFIED_MEMORY=1` made the server abort while loading the model, and the kernel had to reset the whole GPU:
+
+```
+HW Exception by GPU node-1 (Agent handle: 0x5607f40b05d0) reason :GPU Hang
+
+amdgpu 0000:04:00.0: Ring comp_1.0.1 reset failed
+amdgpu 0000:04:00.0: MODE2 reset
+amdgpu 0000:04:00.0: GPU reset(1) succeeded!
+```
+
+The GPU recovered, but the desktop runs on it too. Do not set that variable on this machine.
+
+Vulkan stays the backend to serve. The same-session Vulkan run took 11% less time on the long text than the day before, inside normal run-to-run variation, so Step 9's figures stand.
 
 ---
 
@@ -229,14 +270,14 @@ $ python3 tensor_sha.py embeddinggemma-2-F32.gguf
 
 #### Compare and Contrast
 
-| | Accuracy (worst 1−cos) | 6,898 tokens | Context |
+| | Speed, 6,898 tokens | Worst similarity | Context |
 |---|---|---|---|
-| 🥇 F32, iGPU, flash attention on | 1.97e-05 | 7.866 s | 8,192 |
-| 🥈 F32, CPU | 4.41e-07 | 18.084 s | 8,192 |
-| 🥉 F32, iGPU, flash attention off | 5.25e-07 | — | 2,048 |
-| bf16, iGPU | 2.46e-05 | 10.407 s | 8,192 |
+| 🥇 F32, iGPU, flash attention on | 877 tok/s | 99.998% | 8,192 |
+| 🥈 F32, CPU | 381 tok/s | 99.999956% | 8,192 |
+| 🥉 F32, iGPU, flash attention off | 1,079 tok/s at 1,818 tokens | 99.999948% | 2,048 |
+| bf16, iGPU | 663 tok/s | 99.9975% | 8,192 |
 
-- **F32, iGPU.** 🟢 Fastest, full context, every ranking kept. ⚠️ Long inputs drift to 2.0e-05.
+- **F32, iGPU.** 🟢 Fastest, full context, every ranking kept. ⚠️ Long inputs drift to 99.998%.
 - **F32, CPU.** 🟢 Closest to the reference at every length. ❌ 2.30x slower on long inputs.
 - **F32, iGPU, flash attention off.** 🟢 Level with the CPU. ❌ Inputs of 2k tokens at most.
 - **bf16, iGPU.** ❌ Less accurate and slower than F32 on this GPU, for half the file.
@@ -245,7 +286,7 @@ $ python3 tensor_sha.py embeddinggemma-2-F32.gguf
 
 #### So, Which One?
 
-For search and retrieval, serve the F32 GGUF on the iGPU with flash attention on. Over all 36 pairs of texts, the GPU moves a similarity by 1.18e-03 at most, and it reads a long document in less than half the CPU's time.
+For search and retrieval, serve the F32 GGUF on the iGPU with flash attention on. At 877 tokens per second it reads a long document in less than half the CPU's time, and over all 36 pairs of texts it moves a similarity by 0.12 percentage points at most.
 
 For numbers that need to match the reference, use the CPU-only build at the full context, or the GPU with flash attention off when every input is under 2k tokens. Keep bf16 for a GPU with bf16 hardware.
 
@@ -255,13 +296,14 @@ For numbers that need to match the reference, use the CPU-only build at the full
 
 The goal of this article was to serve EmbeddingGemma 2 on a laptop's integrated Radeon GPU and measure how close it comes to the reference. The key to the solution was llama.cpp's Vulkan backend with an F32 GGUF, checked text by text against sentence-transformers in fp32. The results were:
 
-- 🟢 1−cos 1.97e-05 or better on the iGPU over 16 to 6,898 tokens, with every ranking kept and no similarity moved more than 1.18e-03.
-- 🟢 F32 beats bf16 on this GPU: 1.97e-05 against 2.46e-05, and 1.32x faster at 6,898 tokens.
-- 🟢 The iGPU reads a 6,898-token input in 7.866 seconds, 2.30x the CPU.
-- ⚠️ The long-input error comes from Vulkan flash attention: 2.0e-06 on and 2.2e-07 off at 1,818 tokens.
+- 🟢 877 tokens per second on the iGPU at 6,898 tokens, 2.30x the CPU, fast enough to run locally.
+- 🟢 99.998% similar to the reference or better over 16 to 6,898 tokens, with every ranking kept and no similarity moved more than 0.12 percentage points.
+- 🟢 F32 beats bf16 on this GPU: 99.998% against 99.9975% worst case, and 877 against 663 tokens per second.
+- ⚠️ The long-input error comes from Vulkan flash attention: 99.9998% on and 99.999978% off at 1,818 tokens.
 - ❌ Flash attention off at 8,192 tokens exhausts the GPU's memory.
+- ⚠️ ROCm runs with a gfx900 override: 604 tokens per second and 99.95% with flash attention on, near-exact with it off at 74 tokens per second. Vulkan stays the backend to serve.
 
-Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `google/embeddinggemma-2` at revision `f9972ac`, text tower only. The reference is sentence-transformers 6.1.0 with transformers 5.19.0 and torch 2.15.0 on the CPU. Nine texts, one request at a time, one run per setting on 2026-12-01 with no thermal control; the flash-attention-off crash was seen at llama.cpp `94be107` the same day. No batched throughput, no image or audio inputs, and no Matryoshka truncation were measured. The T4 and RTX 3050 figures come from those rigs' own runs on other texts and stacks.
+Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `google/embeddinggemma-2` at revision `f9972ac`, text tower only. The reference is sentence-transformers 6.1.0 with transformers 5.19.0 and torch 2.15.0 on the CPU. Nine texts, one request at a time, one run per setting on 2026-12-01 with no thermal control; the flash-attention-off crash was seen at llama.cpp `94be107` the same day. The ROCm settings ran on 2026-12-02 with HIP 6.4.3 and rocBLAS 6.4.4 from Debian sid. No batched throughput, no image or audio inputs, and no Matryoshka truncation were measured. The T4 and RTX 3050 figures come from those rigs' own runs on other texts and stacks.
 
 The strategy for serving EmbeddingGemma 2 on an integrated laptop GPU was validated with an incremental step by step approach.
 
@@ -272,6 +314,7 @@ The strategy for serving EmbeddingGemma 2 on an integrated laptop GPU was valida
 - [gemma4-dev on GitHub](https://github.com/xbill9/gemma4-dev)
 - [The rig: local-llamacpp-r57530u-embed2](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2)
 - [The parity run: scripts, outputs and logs](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2/benchmarks/runs/2026-12-01-parity-r57530u)
+- [The ROCm run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2/benchmarks/runs/2026-12-02-rocm-r57530u)
 - [This article's evidence](https://github.com/xbill9/gemma4-dev/tree/main/docs/embeddinggemma2-radeon-igpu/evidence)
 - [EmbeddingGemma 2 on Hugging Face](https://huggingface.co/google/embeddinggemma-2)
 - [ggml-org EmbeddingGemma 2 GGUF](https://huggingface.co/ggml-org/embeddinggemma-2-GGUF)

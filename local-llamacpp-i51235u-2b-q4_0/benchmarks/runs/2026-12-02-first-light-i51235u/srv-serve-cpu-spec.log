@@ -1,0 +1,67 @@
+make: Entering directory '/home/xbill/gemma4-dev/local-llamacpp-i51235u-2b-q4_0'
+make serve N_GPU_LAYERS=0 THREADS=12 THREADS_BATCH=12 FLASH_ATTENTION=1 \
+  SERVE_EXTRA="-dev none"
+make[1]: Entering directory '/home/xbill/gemma4-dev/local-llamacpp-i51235u-2b-q4_0'
+/home/xbill/llama.cpp-7182ef7/build-vulkan/bin/llama-server \
+  -m /home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf \
+  --host 127.0.0.1 --port 8080 \
+  -ngl 0 \
+  -c 8192 \
+  -ctk f16 -ctv f16 \
+  -fa 1 \
+  -t 12 -tb 12 \
+  --parallel 1 \
+  --cache-ram 512 \
+  --reasoning off \
+  --metrics \
+  -dev none \
+  -md /home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf --spec-type draft-mtp -ngld all --spec-draft-n-max 2
+0.00.022.393 I srv  llama_server: initializing ...
+0.00.022.402 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.022.658 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.024.029 I srv    load_model: loading model '/home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf'
+0.01.032.554 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.090.247 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.503.773 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.504.280 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.535.309 W load: '</s>' is a normal token here, removing it from EOG list
+0.01.915.891 I cmn          init: llama threadpool init, n_threads = 12
+0.01.962.378 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf'
+0.02.397.606 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.398.144 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.429.983 W load: '</s>' is a normal token here, removing it from EOG list
+0.02.461.242 W llama_kv_cache: layer   3: sharing with layer 34. k = 0x7f8b12fff040, v = 0x7f8b137ff040
+0.02.461.255 W llama_kv_cache: layer   0: sharing with layer 33. k = 0x56115c32bec0, v = 0x56115c3abec0
+0.02.461.256 W llama_kv_cache: layer   1: sharing with layer 33. k = 0x56115c32bec0, v = 0x56115c3abec0
+0.02.461.256 W llama_kv_cache: layer   2: sharing with layer 33. k = 0x56115c32bec0, v = 0x56115c3abec0
+0.02.512.716 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.02.522.464 I srv  llama_server: model loaded
+0.02.522.470 I srv  llama_server: listening on http://127.0.0.1:8080
+0.02.996.939 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.02.997.037 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.09.432.545 I slot print_timing: id  0 | task 0 | n_gen =    102, tg =  16.64 t/s, tg_3s =  16.80 t/s
+0.12.510.772 I slot print_timing: id  0 | task 0 | n_gen =    198, tg =  21.53 t/s, tg_3s =  31.19 t/s
+0.15.673.529 I slot print_timing: id  0 | task 0 | n_gen =    236, tg =  19.09 t/s, tg_3s =  12.01 t/s
+0.17.340.634 I slot print_timing: id  0 | task 0 | prompt eval time =     364.69 ms /    37 tokens (    9.86 ms per token,   101.46 tokens per second)
+0.17.340.638 I slot print_timing: id  0 | task 0 |        eval time =   13978.88 ms /   256 tokens (   54.82 ms per token,    18.24 tokens per second)
+0.17.340.639 I slot print_timing: id  0 | task 0 |       total time =   14343.57 ms /   293 tokens
+0.17.340.644 I slot print_timing: id  0 | task 0 |    graphs reused =        106
+0.17.340.644 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.17.340.648 I slot print_timing: id  0 | task 0 | draft acceptance = 0.68692 (  147 accepted /   214 generated), mean len =  2.37
+0.17.340.699 I slot      release: id  0 | task 0 | stop processing: n_tokens = 292, truncated = 0
+0.17.350.476 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.240 (> 0.100 thold), f_keep = 0.021
+0.17.351.509 I slot launch_slot_: id  0 | task 112 | processing task, is_child = 0
+0.21.900.858 I slot print_timing: id  0 | task 112 | n_gen =    102, tg =  23.59 t/s, tg_3s =  23.82 t/s
+0.24.937.991 I slot print_timing: id  0 | task 112 | n_gen =    122, tg =  16.53 t/s, tg_3s =   6.59 t/s
+0.28.014.393 I slot print_timing: id  0 | task 112 | n_gen =    168, tg =  16.06 t/s, tg_3s =  14.95 t/s
+0.31.035.527 I slot print_timing: id  0 | task 112 | n_gen =    217, tg =  16.10 t/s, tg_3s =  16.22 t/s
+0.33.210.328 I slot print_timing: id  0 | task 112 | prompt eval time =     267.20 ms /    25 tokens (   10.69 ms per token,    93.56 tokens per second)
+0.33.210.334 I slot print_timing: id  0 | task 112 |        eval time =   15591.57 ms /   256 tokens (   61.14 ms per token,    16.35 tokens per second)
+0.33.210.335 I slot print_timing: id  0 | task 112 |       total time =   15858.77 ms /   281 tokens
+0.33.210.336 I slot print_timing: id  0 | task 112 |    graphs reused =        256
+0.33.210.337 I slot print_timing: id  0 | task 112 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.33.210.340 I slot print_timing: id  0 | task 112 | draft acceptance = 0.33443 (  102 accepted /   305 generated), mean len =  1.67
+0.33.210.377 I slot      release: id  0 | task 112 | stop processing: n_tokens = 280, truncated = 0
+Received second interrupt, terminating immediately.
+make: *** [Makefile:91: serve-cpu] Terminated
+make[1]: *** [Makefile:74: serve] Error 1

@@ -1,0 +1,14 @@
+cell             backend     ngl          pp512 t/s        tg128 t/s
+vk-fa1-f16       Vulkan       99    348.18 ±   1.21    32.37 ±  0.02
+vk-fa0-f16       Vulkan       99    339.64 ±   1.04    31.82 ±  0.02
+vk-fa1-q8        Vulkan       99    345.25 ±   1.44    31.68 ±  0.13
+cpu-t6           CPU          -1    112.89 ±   1.09    25.68 ±  0.03
+cpu-t12          CPU          -1    118.20 ±   2.86    21.37 ±  0.18
+vk-fa1-f16-rep   Vulkan       99    348.85 ±   0.69    32.37 ±  0.03
+
+fa0 / fa1            pp512   0.975x   tg128   0.983x
+q8_0 KV / f16 KV     pp512   0.992x   tg128   0.979x
+repeat / first       pp512   1.002x   tg128   1.000x
+iGPU / CPU t6        pp512   3.084x   tg128   1.261x
+iGPU / CPU t12       pp512   2.946x   tg128   1.515x
+CPU t12 / t6         pp512   1.047x   tg128   0.832x

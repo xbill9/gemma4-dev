@@ -1,0 +1,52 @@
+make: Entering directory '/home/xbill/gemma4-dev/local-llamacpp-i51235u-2b-q4_0'
+/home/xbill/llama.cpp-7182ef7/build-vulkan/bin/llama-server \
+  -m /home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf \
+  --host 127.0.0.1 --port 8080 \
+  -ngl 99 \
+  -c 8192 \
+  -ctk f16 -ctv f16 \
+  -fa 0 \
+  -t 4 -tb 4 \
+  --parallel 1 \
+  --cache-ram 512 \
+  --reasoning off \
+  --metrics \
+   \
+  
+0.00.020.196 I srv  llama_server: initializing ...
+0.00.020.206 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.020.460 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.021.859 I srv    load_model: loading model '/home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf'
+0.00.981.911 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.982.437 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.010.936 W load: '</s>' is a normal token here, removing it from EOG list
+0.02.902.747 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 512
+0.02.912.373 W llama_kv_cache: the V embeddings have different sizes across layers and FA is not enabled - padding V cache to 512
+0.02.931.054 I cmn          init: llama threadpool init, n_threads = 4
+0.03.203.033 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'
+0.03.212.254 I srv  llama_server: model loaded
+0.03.212.261 I srv  llama_server: listening on http://127.0.0.1:8080
+0.04.020.295 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.020.683 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.11.164.005 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =  17.18 t/s, tg_3s =  17.35 t/s
+0.14.192.353 I slot print_timing: id  0 | task 0 | n_gen =    152, tg =  17.18 t/s, tg_3s =  17.17 t/s
+0.17.220.483 I slot print_timing: id  0 | task 0 | n_gen =    204, tg =  17.18 t/s, tg_3s =  17.17 t/s
+0.20.242.908 I slot print_timing: id  0 | task 0 | n_gen =    255, tg =  17.11 t/s, tg_3s =  16.87 t/s
+0.20.302.730 I slot print_timing: id  0 | task 0 | prompt eval time =    1380.88 ms /    37 tokens (   37.32 ms per token,    26.79 tokens per second)
+0.20.302.734 I slot print_timing: id  0 | task 0 |        eval time =   14901.13 ms /   256 tokens (   58.44 ms per token,    17.11 tokens per second)
+0.20.302.735 I slot print_timing: id  0 | task 0 |       total time =   16282.01 ms /   293 tokens
+0.20.302.739 I slot print_timing: id  0 | task 0 |    graphs reused =        254
+0.20.302.739 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.20.302.794 I slot      release: id  0 | task 0 | stop processing: n_tokens = 292, truncated = 0
+0.20.328.608 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.240 (> 0.100 thold), f_keep = 0.021
+0.21.117.771 I slot launch_slot_: id  0 | task 259 | processing task, is_child = 0
+0.28.386.064 I slot print_timing: id  0 | task 259 | n_gen =    100, tg =  17.17 t/s, tg_3s =  17.34 t/s
+0.31.411.773 I slot print_timing: id  0 | task 259 | n_gen =    152, tg =  17.17 t/s, tg_3s =  17.19 t/s
+0.34.432.549 I slot print_timing: id  0 | task 259 | n_gen =    204, tg =  17.18 t/s, tg_3s =  17.21 t/s
+0.37.477.602 I slot print_timing: id  0 | task 259 | prompt eval time =    1501.81 ms /    25 tokens (   60.07 ms per token,    16.65 tokens per second)
+0.37.477.607 I slot print_timing: id  0 | task 259 |        eval time =   14857.96 ms /   256 tokens (   58.27 ms per token,    17.16 tokens per second)
+0.37.477.608 I slot print_timing: id  0 | task 259 |       total time =   16359.77 ms /   281 tokens
+0.37.477.609 I slot print_timing: id  0 | task 259 |    graphs reused =        507
+0.37.477.609 I slot print_timing: id  0 | task 259 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.37.477.627 I slot      release: id  0 | task 259 | stop processing: n_tokens = 280, truncated = 0
+0.37.487.080 I srv    operator(): operator(): cleaning up before exit...

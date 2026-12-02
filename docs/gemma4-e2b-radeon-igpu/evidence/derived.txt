@@ -1,0 +1,45 @@
+gsm8k none: right 1189/1319 = 0.9014 errors 0 truncated 3 tokens 534583 seconds 19018 hours 5.28 tok/s 28.11 acceptance -
+gsm8k q4x-n2: right 1191/1319 = 0.9030 errors 0 truncated 4 tokens 534449 seconds 12767 hours 3.55 tok/s 41.86 acceptance 0.793
+gsm8k identical replies none vs drafter: 1271 of 1319
+gsm8k time ratio none / drafter: 1.490
+gsm8k | drafter vs none | 1319 | 0.901 | 0.903 | +0.002 | +0.000 to +0.004 | 0 | 2 |
+gsm8k | igpu-none vs 3050-none | 1319 | 0.901 | 0.901 | +0.000 | -0.009 to +0.009 | 20 | 20 |
+gsm8k | igpu-drafter vs 3050-drafter | 1319 | 0.897 | 0.903 | +0.006 | -0.005 to +0.017 | 22 | 30 |
+gsm8k 3050 none: right 1189/1319 = 0.9014
+gsm8k 3050 q4x: right 1183/1319 = 0.8969
+bfcl_simple none: right 369/400 = 0.9225 errors 0 truncated 0 tokens 12772 seconds 769 hours 0.21 tok/s 16.61 acceptance -
+bfcl_simple q4x-n2: right 369/400 = 0.9225 errors 0 truncated 0 tokens 12772 seconds 585 hours 0.16 tok/s 21.82 acceptance 0.932
+bfcl_simple identical replies none vs drafter: 400 of 400
+bfcl_simple time ratio none / drafter: 1.314
+bfcl_simple | drafter vs none | 400 | 0.922 | 0.922 | +0.000 | +0.000 to +0.000 | 0 | 0 |
+bfcl_simple | igpu-none vs 3050-none | 400 | 0.922 | 0.922 | +0.000 | -0.007 to +0.007 | 1 | 1 |
+bfcl_simple | igpu-drafter vs 3050-drafter | 400 | 0.925 | 0.922 | -0.003 | -0.007 to +0.000 | 1 | 0 |
+bfcl_simple 3050 none: right 369/400 = 0.9225
+bfcl_simple 3050 q4x: right 370/400 = 0.9250
+iGPU tg128 / CPU t6 tg128: 1.261  pp512: 3.084
+geomean check drafter 2 tokens: 1.318
+gsm8k minutes saved per 1,319 questions: 104
+carve-out spare while serving MiB: 432
+CPU t6 / iGPU tg128: 0.793  CPU t6/t12 tg128: 1.202
+GSM8K replies reworded by drafter: 48
+BFCL mean completion tokens: 31.9
+as quoted, rounded: CPU/iGPU decode 0.79x iGPU/CPU decode 1.26x iGPU/CPU prompt 3.08x GSM8K time 1.49x BFCL time 1.31x pp512 348 tokens
+as quoted: GSM8K right without drafter 1,189 of 1,319 with drafter 1,191 of 1,319
+iGPU alone / drafter, six-prompt means: 0.76x
+2,000-token prompt at pp512 speed, seconds: 5.7
+rocm-run bench vk-fa1-f16: pp512 347.13 ± 1.56 tg128 32.47 ± 0.02
+rocm-run bench rocm-fa1-f16: pp512 204.39 ± 1.64 tg128 31.68 ± 0.10
+rocm-run bench rocm-fa0-f16: pp512 204.07 ± 2.06 tg128 30.12 ± 0.62
+rocm-run bench vk-fa1-f16-rep: pp512 348.00 ± 0.81 tg128 32.47 ± 0.02
+rocm-run bench rocm-fa1-f16-rep: pp512 195.08 ± 12.42 tg128 31.71 ± 0.02
+rocm / vulkan same day: tg128 0.976x pp512 0.589x  vulkan / rocm pp512 1.70x
+tg128 repetitions: ROCm 10 in 31.51-31.74, Vulkan 10 in 32.44-32.51, every ROCm below every Vulkan: True
+ROCm decode slower than Vulkan, percent: 2.4
+as quoted, rounded: ROCm decode 31.68 Vulkan 32.47 ROCm prompt 204 Vulkan prompt 347 tokens
+rocm-run bfcl rocm-none: right 368/400 = 0.9200 seconds 1089 median decode 28.78
+rocm-run bfcl rocm-drafter: right 368/400 = 0.9200 seconds 1031 median decode 37.81 acceptance 0.927
+rocm-run bfcl vulkan-none: right 369/400 = 0.9225 seconds 769 median decode 29.13
+rocm-run bfcl vulkan-drafter: right 369/400 = 0.9225 seconds 585 median decode 50.45 acceptance 0.932
+BFCL time rocm / vulkan: none 1.42x drafter 1.76x
+drafter median decode gain: rocm 1.31x vulkan 1.73x
+as quoted: ROCm BFCL 368 of 400 both arms, Vulkan 369 of 400; ROCm carve-out 376 MiB of 2,048, GTT 1,630 MiB
