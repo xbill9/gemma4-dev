@@ -55,7 +55,7 @@ Every range includes zero.
 | BFCL | drafter | 12,772 | 585 | 21.82 | 50.45 | 0.932 |
 
 Time is the sum of per-request seconds, so the drafter arm's figure spans its three server sessions.
-GSM8K took 5.28 h without the drafter and 3.55 h with it (1.49x); BFCL 1.315x. Both run faster than
+GSM8K took 5.28 h without the drafter and 3.55 h with it (1.49x); BFCL 1.314x. Both run faster than
 the six-prompt sweep's 1.317x because GSM8K and BFCL replies are predictable (79% and 93% of drafted
 tokens accepted against 48% there).
 

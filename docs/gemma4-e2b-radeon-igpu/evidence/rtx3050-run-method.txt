@@ -1,0 +1,7 @@
+`run.sh` (job B of `../2026-10-14-overnight-3050oem`), 01:03–06:41. llama.cpp `77c4540ce`,
+`-c 131072 --parallel 1`, `-fa 1`, f16 KV, `per_layer_token_embd` on the card, `--reasoning off`;
+drafted arms add the exact Q4_0 drafter at 2 tokens, the rigs' setting. `jev-tpu-v5e1/gen_eval.py`
+at concurrency 1, GSM8K 1,319 at 2,048 tokens and BFCL simple 400, prompt cache at the server
+default (on). Order: E4B drafter, E4B none, E2B drafter, E2B none; each arm was committed as it
+finished. The 8-at-once comparison is `2026-10-14-drafter-q4exact-3050oem/accuracy`. `compare.py`
+→ `COMPARE.txt` (95% ranges from a paired bootstrap, 2,000 resamples).
