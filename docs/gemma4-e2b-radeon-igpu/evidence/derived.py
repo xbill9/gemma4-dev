@@ -64,7 +64,9 @@ p("BFCL mean completion tokens:", f"{12772 / 400:.1f}")
 p("as quoted, rounded: CPU/iGPU decode", f"{25.68 / 32.37:.2f}x", "iGPU/CPU decode", f"{32.37 / 25.68:.2f}x",
   "iGPU/CPU prompt", f"{348.18 / 112.89:.2f}x", "GSM8K time", f"{19018.5 / 12767:.2f}x", "BFCL time", f"{769 / 585:.2f}x",
   "pp512", f"{348.18:.0f} tokens")
-p("as quoted: GSM8K right without drafter", "1,189 of 1,319")
+p("as quoted: GSM8K right without drafter", "1,189 of 1,319", "with drafter", "1,191 of 1,319")
+p("iGPU alone / drafter, six-prompt means:", f"{30.8 / 40.6:.2f}x")
+p("2,000-token prompt at pp512 speed, seconds:", f"{2000 / 348.18:.1f}")
 _ = math
 text = "\n".join(out) + "\n"
 (HERE / "derived.txt").write_text(text)

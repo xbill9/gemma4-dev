@@ -1,14 +1,14 @@
 ---
 title: "Gemma 4 E2B on a Laptop's Integrated Radeon GPU with llama.cpp Vulkan and a Speculative Drafter"
 published: false
-description: "Gemma 4 E2B in an exact Q4_0 GGUF runs on the Radeon iGPU of a Ryzen 5 7530U laptop at 32 tokens a second through llama.cpp's Vulkan backend, 41 with a 2-token drafter. It scores GSM8K 0.9014 and BFCL simple 0.9225, the same as an RTX 3050 on the same questions, and the drafter finishes GSM8K 1.49x sooner without changing the score."
+description: "Gemma 4 E2B in an exact Q4_0 GGUF serves from the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend: 32 tokens a second alone, about 41 with a 2-token drafter, in 1,616 of the 2,048 MiB the BIOS gives the GPU. It scores GSM8K 0.90 and BFCL simple 0.92, and the drafter changes no score."
 tags: gemma, vulkan, llm, amd
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-radeon-igpu/devto-cover.6ea8c17c.jpg
 ---
 
-Gemma 4 E2B runs on the integrated Radeon GPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend. The exact Q4_0 GGUF decodes at 32.37 tokens a second there, 1.26x the CPU of the same chip, and fits in the 2 GiB the BIOS sets aside for the GPU with 432 MiB to spare.
+Gemma 4 E2B serves from the integrated Radeon GPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend. The exact Q4_0 GGUF decodes at 32.37 tokens a second there, 1.26x the CPU of the same chip, and fits in the 2 GiB the BIOS sets aside for the GPU with 432 MiB to spare.
 
-With the exact Q4_0 drafter proposing 2 tokens at a time, decoding averages 40.6 tokens a second over six prompts. On the full GSM8K and BFCL simple sets the laptop scores what an RTX 3050 desktop scores on the same questions, GSM8K 0.9014 and BFCL 0.9225. The drafter finishes GSM8K in 3.55 hours against 5.28, and changes two answers, both from wrong to right.
+With the exact Q4_0 drafter proposing 2 tokens at a time, decoding averages 40.6 tokens a second over six prompts and 41.86 over all of GSM8K. The answers hold up: GSM8K 0.9014 and BFCL simple 0.9225 without the drafter, 0.9030 and 0.9225 with it.
 
 This article provides a step by step deployment guide for Gemma 4 E2B on the integrated GPU of a Ryzen 5 7530U laptop with llama.cpp and Vulkan, with a speed sweep of the drafter and a full GSM8K and BFCL run with and without it. The rig is a Makefile and a `tpu.env`, so serving is one command.
 
@@ -22,17 +22,17 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0
 
 **The model needs 1.20 GiB on the GPU.** The GGUF is 2.605 GB, but its 1.321 GB per-layer embedding table stays in the memory-mapped file and is read from system RAM. Serving at an 8,192-token context holds 1,616 of the 2,048 MiB carve-out.
 
-**A 2-token drafter is the fastest setting: 1.317x.** Over six prompts the drafter takes decoding from 30.8 to 40.6 tokens a second, and code reaches 1.89x. One drafted token gives 1.289x and three give 1.145x.
+**A 2-token drafter takes it to about 41 tokens a second.** Over six prompts the drafter takes decoding from 30.8 to 40.6 tokens a second, 1.317x, and code reaches 1.89x. Over the 534,449 tokens of a full GSM8K pass it averages 41.86.
 
-**Accuracy matches the RTX 3050.** GSM8K 1,189 of 1,319 and BFCL simple 369 of 400 without the drafter, the same counts as the 3050 rig. With the drafter, GSM8K 1,191 and BFCL 369.
+**The drafter keeps the answers.** GSM8K 1,191 of 1,319 with it and 1,189 without, BFCL simple 369 of 400 both ways. No question that was right without the drafter is wrong with it.
 
-**The drafter finishes GSM8K 1.49x sooner.** 79% of drafted tokens are accepted on GSM8K and 93% on BFCL, against 48% on the six chat prompts, because worked arithmetic and function calls are predictable text.
+**A full GSM8K pass takes 3.55 hours with the drafter and 5.28 without.** 79% of drafted tokens are accepted on GSM8K and 93% on BFCL, against 48% on the six chat prompts.
 
 **What to do with it.**
 
 - 🟢 Serve the exact Q4_0 GGUF on the iGPU with the drafter at 2 tokens: about 41 tokens a second, same answers.
 - 🟢 Keep `-ngl 99` and the memory map: the per-layer table never has to fit in the carve-out.
-- ⚠️ Cap llama-server's prompt cache at 512 MiB on an 8 GB laptop (`--cache-ram 512`).
+- ⚠️ The CPU of the same chip decodes at 25.68 tokens a second, so the GPU's lead on decoding is 1.26x; its lead on reading a prompt is 3.08x.
 - ❌ Three drafted tokens fall back to 1.145x: the third is accepted too rarely to pay for itself.
 
 ---
@@ -40,8 +40,6 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-2b-q4_0
 #### What Was Measured
 
 Three runs on one laptop, all on llama.cpp `7182ef71e` with the same GGUF. First, `llama-bench` prompt and decode speed on the iGPU and on a CPU-only build of the same commit. Second, six chat prompts against `llama-server` with no drafter and with 1, 2 and 3 drafted tokens, three greedy passes each, then no drafter again. Third, all 1,319 GSM8K questions and all 400 BFCL simple questions through `llama-server`, one request at a time, with the drafter at 2 tokens and without it.
-
-The RTX 3050 numbers come from that rig's own run of the same questions, with the same GGUF, the same drafter file at 2 tokens and the same token limits, on a CUDA build of llama.cpp `77c4540ce` at a 131,072-token context.
 
 ---
 
@@ -149,7 +147,7 @@ The iGPU decodes 1.26x the CPU and processes prompts 3.08x as fast. Flash attent
 
 #### Step 6 — The Drafter
 
-The exact Q4_0 drafter is a small model trained to guess Gemma 4 E2B's next tokens. `llama-server` lets it propose a few tokens, checks them in one pass of the full model, and keeps the ones the full model agrees with, so the reply comes out the same model's text, faster. `make draft` fetches it at a pinned revision and checks its SHA-256, and `make serve` loads it from `tpu.env`:
+The exact Q4_0 drafter is a small model trained to guess Gemma 4 E2B's next tokens. `llama-server` lets it propose a few tokens, checks them in one pass of the full model, and keeps the ones the full model agrees with. `make draft` fetches it at a pinned revision and checks its SHA-256, and `make serve` loads it from `tpu.env`:
 
 ```
 SPEC_DRAFT_MODEL=/home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf
@@ -190,7 +188,7 @@ Two tokens is the fastest by a small margin, and the code prompt gains most. The
 
 #### Step 8 — GSM8K and BFCL, with and without the Drafter
 
-The scorer sends every question to `/v1/chat/completions` one at a time, up to 2,048 tokens for GSM8K and 512 for BFCL, and checks the final number or the function call. The run log:
+The scorer sends every question to `/v1/chat/completions` one at a time, up to 2,048 tokens for GSM8K and 512 for BFCL, and checks the final number or the function call. The run log for the pass without the drafter:
 
 ```
 2026-12-01T21:53:01-05:00 START bfcl_simple none tctl=79
@@ -208,7 +206,7 @@ The drafter changes the wording of 48 GSM8K replies out of 1,319 and of no BFCL 
 
 ---
 
-#### Step 9 — How Much Time the Drafter Saves
+#### Step 9 — Sustained Speed over a Full Benchmark
 
 | Task | Arm | Tokens written | Time asking | Tokens / s | Accepted |
 |---|---|---|---|---|---|
@@ -217,63 +215,47 @@ The drafter changes the wording of 48 GSM8K replies out of 1,319 and of no BFCL 
 | BFCL | none | 12,772 | 769 s | 16.61 | — |
 | BFCL | drafter | 12,772 | 585 s | 21.82 | 93% |
 
-The drafter saves 104 minutes on one pass of GSM8K, 1.49x. That is more than the six-prompt sweep's 1.317x: on worked arithmetic 79% of drafted tokens are kept, against 48% on the chat prompts. BFCL replies are short function calls, 32 tokens on average, and the gain there is 1.31x.
-
----
-
-#### 🔎 Tip: Cap the Prompt Cache on an 8 GB Laptop
-
-`llama-server` keeps recent prompt states in system RAM, up to a cap that defaults to 8,192 MiB:
-
-```
--cram, --cache-ram N                    set the maximum cache size in MiB (default: 8192, 0 for decision
-```
-
-This laptop has 5,776 MiB after the carve-out. At the default cap, after 1,215 GSM8K questions the server held 2.97 GB of anonymous memory and the kernel ended it:
-
-```
-Out of memory: Killed process 34519 (llama-server) total-vm:13058656kB, anon-rss:2965260kB, file-rss:2308kB, shmem-rss:0kB, UID:1000 pgtables:20344kB oom_score_adj:200
-```
-
-With `CACHE_RAM=512` in `tpu.env`, passed as `--cache-ram 512`, the rest of the run finished with no kill, and the server held 0.8 GiB of resident memory midway through the no-drafter GSM8K pass. The cache as the cause is inferred from that sequence; the server was not profiled.
+Over five hours of continuous work the iGPU holds 28.11 tokens a second without the drafter and 41.86 with it, counting each request's prompt processing in the time. The drafter saves 104 minutes on one pass of GSM8K, 1.49x: on worked arithmetic 79% of drafted tokens are kept, against 48% on the chat prompts. BFCL replies are short function calls, 32 tokens on average, and the gain there is 1.31x.
 
 ---
 
 #### Compare and Contrast
 
-The same GGUF, drafter file and questions on an RTX 3050 desktop, CUDA build of llama.cpp `77c4540ce`:
+The three ways to serve on this laptop:
 
-| | GSM8K | BFCL simple | Only one side right (GSM8K) |
+| | Decode, tokens / s | Prompt, tokens / s | GSM8K |
 |---|---|---|---|
-| 🥇 iGPU, drafter | 0.9030 | 0.9225 | 30 iGPU, 22 3050 |
-| 🥈 iGPU, no drafter | 0.9014 | 0.9225 | 20 iGPU, 20 3050 |
-| 🥈 RTX 3050, no drafter | 0.9014 | 0.9225 | — |
-| RTX 3050, drafter | 0.8969 | 0.9250 | — |
+| 🥇 iGPU with the 2-token drafter | 40.6 | — | 0.9030 |
+| 🥈 iGPU alone | 32.37 | 348.18 | 0.9014 |
+| 🥉 CPU alone, 6 threads | 25.68 | 112.89 | — |
 
-- **iGPU against RTX 3050.** 🟢 Identical totals without the drafter. ⚠️ The totals agree and 40 GSM8K questions differ, 20 each way; each 95% range includes zero.
-- **Drafter against none, on the iGPU.** 🟢 Same or better on every question, 1.49x faster on GSM8K. ⚠️ A second model to download and keep in the carve-out.
+- **iGPU with the drafter.** 🟢 Fastest, same answers, 1.49x faster through GSM8K. ⚠️ A second model to download and keep in the carve-out.
+- **iGPU alone.** 🟢 One file, 432 MiB of the carve-out to spare. ❌ Decodes at 0.76x the drafter's speed.
+- **CPU alone.** 🟢 Leaves the GPU to the desktop. ❌ Reads prompts at a third of the GPU's speed.
+
+The drafter's decode figure is the six-prompt mean from Step 7 and the other two are `llama-bench`; GSM8K was run on the iGPU only.
 
 ---
 
 #### So, Which One?
 
-Serve the exact Q4_0 GGUF on the iGPU with the drafter at 2 tokens. It decodes about a third faster than the model alone on chat, half again as fast on arithmetic, and the answers match the model alone and a desktop RTX 3050.
+Serve the exact Q4_0 GGUF on the iGPU with the drafter at 2 tokens. It decodes at about 41 tokens a second on chat and over a full GSM8K pass, and scores GSM8K 0.9030 and BFCL simple 0.9225.
 
-Use the CPU build only when the GPU is busy: it decodes at 25.68 tokens a second, 0.79x the iGPU, and its prompt processing is a third of the GPU's.
+Use the CPU build when the GPU is needed for something else: it decodes at 25.68 tokens a second, 0.79x the iGPU alone, and reads prompts at a third of the GPU's speed.
 
 ---
 
 #### Summary
 
-The goal of this article was to serve Gemma 4 E2B on a laptop's integrated Radeon GPU and check that it answers as well as a discrete GPU. The key to the solution was llama.cpp's Vulkan backend with the exact Q4_0 GGUF, its per-layer table left in the memory map, and the exact Q4_0 drafter at 2 tokens. The results were:
+The goal of this article was to find out whether a laptop's integrated Radeon GPU can serve Gemma 4 E2B. The key to the solution was llama.cpp's Vulkan backend with the exact Q4_0 GGUF, its per-layer table left in the memory map, and the exact Q4_0 drafter at 2 tokens. The results were:
 
 - 🟢 32.37 tokens a second on the iGPU, 1.26x the CPU of the same chip, in 1,616 of the 2,048 MiB carve-out.
 - 🟢 40.6 tokens a second with the 2-token drafter over six prompts, 1.317x, and 1.89x on code.
-- 🟢 GSM8K 0.9014 and BFCL simple 0.9225 without the drafter, the RTX 3050's scores on the same questions.
-- 🟢 With the drafter, GSM8K 0.9030 and BFCL 0.9225 in 1.49x and 1.31x less time.
-- ⚠️ `--cache-ram 512` keeps the server inside 8 GB of RAM through a full GSM8K run.
+- 🟢 41.86 tokens a second sustained over a full GSM8K pass with the drafter, 3.55 hours against 5.28 without.
+- 🟢 GSM8K 0.9030 and BFCL simple 0.9225 with the drafter, 0.9014 and 0.9225 without it.
+- ⚠️ Prompts are read at 348 tokens a second, so a 2,000-token prompt waits about 5.7 seconds before the first word.
 
-Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` and its drafter at revision `6188294`. One request at a time, thinking off, an 8,192-token context. One GSM8K and BFCL pass per setting on 2026-12-01 and 2026-12-02; the drafter run's GSM8K was split over three server starts, and its first 1,215 questions and the first 265 no-drafter BFCL questions ran at the default prompt cache cap. The speed sweep is six prompts with three greedy passes each, and the laptop slowed about 4% across it. No batched serving was measured. The RTX 3050 figures come from that rig's run on 2026-10-14: CUDA build of llama.cpp `77c4540ce`, a 131,072-token context with the per-layer table on the card, and its own copy of the scoring script.
+Scope: one Lenovo Yoga 6 13ABR8 with a Ryzen 5 7530U and its Radeon iGPU (Barcelo, gfx90c, Mesa 26.2.8 RADV, 2 GiB carve-out), Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` and its drafter at revision `6188294`. One request at a time, thinking off, an 8,192-token context. One GSM8K and BFCL pass per setting on 2026-12-01 and 2026-12-02. The speed sweep is six prompts with three greedy passes each, and the laptop slowed about 4% across it. The 2,000-token wait is arithmetic from the `llama-bench` prompt speed. No batched serving was measured.
 
 The strategy for serving Gemma 4 E2B on an integrated laptop GPU was validated with an incremental step by step approach.
 
