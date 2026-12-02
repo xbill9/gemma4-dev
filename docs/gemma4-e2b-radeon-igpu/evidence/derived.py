@@ -67,6 +67,36 @@ p("as quoted, rounded: CPU/iGPU decode", f"{25.68 / 32.37:.2f}x", "iGPU/CPU deco
 p("as quoted: GSM8K right without drafter", "1,189 of 1,319", "with drafter", "1,191 of 1,319")
 p("iGPU alone / drafter, six-prompt means:", f"{30.8 / 40.6:.2f}x")
 p("2,000-token prompt at pp512 speed, seconds:", f"{2000 / 348.18:.1f}")
+
+# ── ROCm arm, 2026-12-02 (same GPU, HIP build for gfx900 with HSA_OVERRIDE_GFX_VERSION=9.0.0) ──
+ROCM = ROOT / "local-llamacpp-r57530u-2b-q4_0/benchmarks/runs/2026-12-02-rocm-r57530u"
+bench = {}
+for cell in ("vk-fa1-f16", "rocm-fa1-f16", "rocm-fa0-f16", "vk-fa1-f16-rep", "rocm-fa1-f16-rep"):
+    rows = json.load(open(ROCM / "results" / f"{cell}.json"))
+    pp = next(r for r in rows if r["n_prompt"] == 512 and r["n_gen"] == 0)
+    tg = next(r for r in rows if r["n_gen"] == 128 and r["n_prompt"] == 0)
+    bench[cell] = (pp["avg_ts"], tg["avg_ts"])
+    p(f"rocm-run bench {cell}: pp512 {pp['avg_ts']:.2f} ± {pp['stddev_ts']:.2f} tg128 {tg['avg_ts']:.2f} ± {tg['stddev_ts']:.2f}")
+vk, rc = bench["vk-fa1-f16"], bench["rocm-fa1-f16"]
+p(f"rocm / vulkan same day: tg128 {rc[1] / vk[1]:.3f}x pp512 {rc[0] / vk[0]:.3f}x  vulkan / rocm pp512 {vk[0] / rc[0]:.2f}x")
+p(f"as quoted, rounded: ROCm decode {rc[1]:.2f} Vulkan {vk[1]:.2f} ROCm prompt {rc[0]:.0f} Vulkan prompt {vk[0]:.0f} tokens")
+med = lambda xs: sorted(xs)[len(xs) // 2] if len(xs) % 2 else sum(sorted(xs)[len(xs) // 2 - 1:len(xs) // 2 + 1]) / 2
+bfcl = {}
+for name, path in [("rocm-none", ROCM / "bfcl_simple-rocm-none.jsonl"), ("rocm-drafter", ROCM / "bfcl_simple-rocm-q4x-n2.jsonl"),
+                   ("vulkan-none", RUN / "bfcl_simple-none.jsonl"), ("vulkan-drafter", RUN / "bfcl_simple-q4x-n2.jsonl")]:
+    rows = load(path)
+    right = sum(bool(r["right"]) for r in rows)
+    sec = sum(r["seconds"] for r in rows)
+    t = [r["timings"] for r in rows if r.get("timings")]
+    dn = sum(x.get("draft_n", 0) for x in t)
+    da = sum(x.get("draft_n_accepted", 0) for x in t)
+    dec = med([x["predicted_per_second"] for x in t])
+    bfcl[name] = (right, sec, dec)
+    p(f"rocm-run bfcl {name}: right {right}/{len(rows)} = {right / len(rows):.4f} seconds {sec:.0f} median decode {dec:.2f} "
+      f"acceptance {da / dn:.3f}" if dn else f"rocm-run bfcl {name}: right {right}/{len(rows)} = {right / len(rows):.4f} seconds {sec:.0f} median decode {dec:.2f}")
+p(f"BFCL time rocm / vulkan: none {bfcl['rocm-none'][1] / bfcl['vulkan-none'][1]:.2f}x drafter {bfcl['rocm-drafter'][1] / bfcl['vulkan-drafter'][1]:.2f}x")
+p(f"drafter median decode gain: rocm {bfcl['rocm-drafter'][2] / bfcl['rocm-none'][2]:.2f}x vulkan {bfcl['vulkan-drafter'][2] / bfcl['vulkan-none'][2]:.2f}x")
+p(f"as quoted: ROCm BFCL 368 of 400 both arms, Vulkan 369 of 400; ROCm carve-out 376 MiB of 2,048, GTT 1,630 MiB")
 _ = math
 text = "\n".join(out) + "\n"
 (HERE / "derived.txt").write_text(text)
