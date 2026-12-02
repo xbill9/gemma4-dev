@@ -1,0 +1,43 @@
+# llama-bench, i5-1335U (vulkan-*.md, sycl-bench.md, openvino-bench-fa1b.md)
+SYCL / Vulkan pp512: 216.67 / 359.78 = 0.602
+SYCL / Vulkan tg128: 14.91 / 20.65 = 0.722
+OpenVINO / Vulkan pp512: 366.52 / 359.78 = 1.019
+OpenVINO / Vulkan tg128: 20.78 / 20.65 = 1.006
+CPU t12 / Vulkan tg128: 25.98 / 20.65 = 1.258
+Vulkan / CPU t12 tg128: 20.65 / 25.98 = 0.795
+SYCL / CPU t12 tg128: 14.91 / 25.98 = 0.574
+Vulkan / CPU t12 pp512: 359.78 / 98.34 = 3.659
+OpenVINO / CPU t12 pp512: 366.52 / 98.34 = 3.727
+SYCL / CPU t12 pp512: 216.67 / 98.34 = 2.203
+Vulkan fa0 / fa1 pp512: 359.78 / 259.7 = 1.385
+Vulkan fa0 / fa1 tg128: 20.65 / 17.87 = 1.156
+SYCL fa0 / fa1 pp512: 216.67 / 194.24 = 1.115
+SYCL fa0 / fa1 tg128: 14.91 / 13.48 = 1.106
+# llama-server, two prompts (server-*-timings.txt; CPU from vulkan-REPORT.md)
+OpenVINO / Vulkan code: 19.69 / 18.92 = 1.041
+OpenVINO / Vulkan story: 19.6 / 18.93 = 1.035
+SYCL / Vulkan code: 14.91 / 18.92 = 0.788
+SYCL / Vulkan story: 14.83 / 18.93 = 0.783
+CPU / Vulkan code: 26.47 / 18.92 = 1.399
+CPU / Vulkan story: 25.57 / 18.93 = 1.351
+# drafter, 2 tokens (vulkan-REPORT.md)
+iGPU drafter code: 18.18 / 18.69 = 0.973
+iGPU drafter story: 14.17 / 18.47 = 0.767
+CPU drafter code: 29.0 / 26.47 = 1.096
+CPU drafter story: 20.58 / 25.57 = 0.805
+# i5-1235U (i51235u-*.md)
+1235U / 1335U iGPU pp512: 358.28 / 359.78 = 0.996
+1235U / 1335U iGPU tg128: 18.6 / 20.65 = 0.901
+1235U CPU t12 / iGPU tg128: 22.08 / 18.6 = 1.187
+1235U iGPU / CPU t12 pp512: 358.28 / 68.5 = 5.230
+# Radeon 7530U (r57530u-REPORT.md)
+Radeon / Iris Xe 1335U tg128: 32.37 / 20.65 = 1.568
+# memory (openvino-mon*.log, KiB -> GiB; server RSS KiB -> MiB)
+OpenVINO peak RSS GiB, completed run: 3537716 / 1048576 = 3.37
+OpenVINO RSS GiB before the kill: 4613736 / 1048576 = 4.40
+Vulkan server RSS MiB: 198168 / 1024 = 194
+OpenVINO server RSS MiB: 782504 / 1024 = 764
+SYCL server RSS MiB: 995716 / 1024 = 972
+# wait for a 2,000-token prompt, seconds (arithmetic from pp512)
+Vulkan: 2000 / 359.78 = 5.6
+CPU t12: 2000 / 98.34 = 20.3
