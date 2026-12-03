@@ -23,9 +23,12 @@ gives 0.936x / 0.857x / 0.864x at 1 / 2 / 3 drafted tokens (code alone gains, up
 the Radeon sibling's acceptance, because a drafted step costs 2.27x a plain one here against 1.48x
 there (`benchmarks/runs/2026-12-02-drafter-i51235u`). **BFCL simple 0.9225** with and without
 the drafter, identical calls on 400/400, the Radeon's score (`benchmarks/runs/2026-12-02-accuracy-i51235u`;
-GSM8K running). During BFCL prompt reads fell from ~120 t/s to ~20 t/s after question 12 and
-stayed there for hours with generation unchanged; cause unmeasured, `gpu-host.log` samples the
-GPU clock from 22:04 on.
+**GSM8K 0.8984** without it, level with the Radeon's 0.9014, McNemar p = 0.597). Through
+`llama-server` prompts read fast for the first 5–12 requests and then at about 11–20 t/s, against
+`llama-bench` pp100 264.86 t/s the same hour; GPU clock, heat and paging are ruled out, generation
+is unaffected, and the cause inside the server is unmeasured. The host prompt cache (`CACHE_RAM`)
+adds a ~6 s wait per request; `CACHE_RAM=0` took 0.875x the time on 40 GSM8K questions with
+identical replies, untested at scale (`benchmarks/runs/2026-12-03-slowprompt-i51235u`).
 
 ## This host
 
