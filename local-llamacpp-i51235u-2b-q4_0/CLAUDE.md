@@ -18,8 +18,14 @@ pp512 **358.3** t/s and tg128 **18.60** tok/s on the iGPU at `-fa 0`, against
 and generates 0.84x it** in llama-bench; through the server the two generate within
 the CPU arm's run-to-run spread (up to 20%), the iGPU within 1%
 (`benchmarks/runs/2026-12-02-first-light-i51235u`). `make serve` is the iGPU arm,
-`make serve-cpu` the CPU arm from the same binary. **No drafter**: on two prompts it
-gave 1.01x / 0.72x on the iGPU. Answer quality not yet measured here.
+`make serve-cpu` the CPU arm from the same binary. **No drafter**: over six prompts it
+gives 0.936x / 0.857x / 0.864x at 1 / 2 / 3 drafted tokens (code alone gains, up to 1.32x), at
+the Radeon sibling's acceptance, because a drafted step costs 2.27x a plain one here against 1.48x
+there (`benchmarks/runs/2026-12-02-drafter-i51235u`). **BFCL simple 0.9225** with and without
+the drafter, identical calls on 400/400, the Radeon's score (`benchmarks/runs/2026-12-02-accuracy-i51235u`;
+GSM8K running). During BFCL prompt reads fell from ~120 t/s to ~20 t/s after question 12 and
+stayed there for hours with generation unchanged; cause unmeasured, `gpu-host.log` samples the
+GPU clock from 22:04 on.
 
 ## This host
 
