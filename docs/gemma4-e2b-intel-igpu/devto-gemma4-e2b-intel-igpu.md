@@ -1,16 +1,16 @@
 ---
 title: "Gemma 4 E2B on an Intel Iris Xe Laptop: Vulkan, SYCL, OpenVINO or the CPU?"
 published: false
-description: "llama.cpp has three ways onto an Intel integrated GPU: Vulkan, SYCL and OpenVINO. On a Core i5-1335U laptop with 8 GiB of RAM, Vulkan and OpenVINO read prompts at about 360 tokens a second and generate at about 20.7, SYCL trails both, and the CPU cores still generate fastest at 25.98."
+description: "llama.cpp has three ways onto an Intel integrated GPU: Vulkan, SYCL and OpenVINO. On a Core i5-1335U laptop with 8 GiB of RAM, Vulkan and OpenVINO read prompts at about 360 tokens a second and generate at about 20.7, SYCL trails both. Whether the CPU or the GPU generates faster depends on the laptop's power profile."
 tags: gemma, intel, vulkan, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-intel-igpu/devto-cover.2ddf1bbb.jpg
 ---
 
 An Intel laptop with no graphics card still has a GPU: the Iris Xe inside the processor. llama.cpp can reach it three ways, through Vulkan on the Mesa driver the desktop already uses, through Intel's oneAPI SYCL compiler, and through Intel's OpenVINO runtime. This article runs Gemma 4 E2B through all three, and through the CPU cores, on the same laptop, the same model file and the same llama.cpp commit.
 
-Vulkan and OpenVINO tie: about 360 tokens a second reading a prompt and 20.7 generating. SYCL reads at 0.60x and generates at 0.72x of Vulkan. The CPU cores generate at 25.98 tokens a second, 1.250x OpenVINO, the fastest GPU path, and read prompts at 98.34, so the GPU's lead is on reading.
+Vulkan and OpenVINO tie: about 360 tokens a second reading a prompt and 20.7 generating. SYCL reads at 0.60x and generates at 0.72x of Vulkan. At the `performance` power profile, where the main runs were taken, the CPU cores generate at 25.98 tokens a second, 1.250x OpenVINO, the fastest GPU path. At `balanced` the CPU slows to the GPU's speed and the two are level, and on a laptop with a faster Iris Xe the GPU generates faster. The GPU reads prompts at least 3.66x faster than the CPU at every profile measured.
 
-This article provides a step by step deployment guide for Gemma 4 E2B on the integrated GPU of an Intel Core i5-1335U laptop with llama.cpp, with each of its three Intel GPU backends built and measured beside a CPU-only build. Each backend is its own rig, a Makefile and a `tpu.env`, so serving is one command.
+This article provides a step by step deployment guide for Gemma 4 E2B on the integrated GPU of an Intel Core i5-1335U laptop with llama.cpp, with each of its three Intel GPU backends built and measured beside a CPU-only build, then the Vulkan and CPU builds under each power profile on that laptop and on a Core i7-1360P laptop. Each backend is its own rig, a Makefile and a `tpu.env`, so serving is one command.
 
 https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51335u-2b-q4_0
 
@@ -22,7 +22,11 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51335u-2b-q4_0
 
 **SYCL is the slowest GPU path.** 216.67 and 14.91 tokens a second: 0.602x Vulkan on prompts and 0.722x on generation.
 
-**The CPU generates fastest.** 25.98 tokens a second on all 12 threads, 1.258x Vulkan. The GPU reads a prompt 3.66x faster than the CPU.
+**At the `performance` profile the CPU generates fastest.** 25.98 tokens a second on all 12 threads, 1.258x Vulkan. The GPU reads a prompt 3.66x faster than the CPU.
+
+**At the `balanced` profile the CPU and GPU are level.** The GPU generates at 20.88 tokens a second, 0.974x the CPU's best of 21.43. The profile moves only the CPU: the GPU holds 1,250 MHz and about 20.9 tokens a second under both.
+
+**A faster Iris Xe wins at `balanced`.** The Core i7-1360P's Iris Xe runs to 1,500 MHz and generates at 25.30 tokens a second at `balanced`, 1.183x its own CPU and 1.225x the i5-1335U's GPU, for a clock ratio of 1.200 on memory at the same 5,200 MT/s. At `performance` its CPU catches up: 26.18 on the GPU against 26.49, 0.988x, level.
 
 **The Iris Xe GPU sets the pace of generation.** Each generated token reads the model's weights once, so tokens a second times the 1.283 GB of weights the Radeon rig holds on its GPU gives a read rate (arithmetic, same file and commit): 26.5 GB/s for Iris Xe through Vulkan, 33.3 GB/s for the CPU cores from the same LPDDR5-5200, and 41.5 GB/s for the Radeon iGPU from slower LPDDR4-4266. The Iris Xe held its top clock, 1,250 MHz, for 35 of the 40 seconds sampled while generating.
 
@@ -34,8 +38,10 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51335u-2b-q4_0
 
 **What to do with it.**
 
-- 🟢 Chat and short prompts: serve on the CPU build, 12 threads, 25.98 tokens a second.
-- 🟢 Long prompts, short replies: serve on Vulkan, which reads 3.66x faster than the CPU.
+- 🟢 Check the power profile first: `cat /sys/firmware/acpi/platform_profile`.
+- 🟢 Chat on a 1,250 MHz Iris Xe at `performance`: serve on the CPU build, 25.98 tokens a second.
+- 🟢 Chat at `balanced`, or on a 1,500 MHz Iris Xe: serve on Vulkan, level with the CPU or ahead of it.
+- 🟢 Long prompts, short replies: serve on Vulkan at any profile, at least 3.66x the CPU on prompts.
 - ⚠️ OpenVINO matches Vulkan but takes three switches and most of the memory to do it.
 - ❌ SYCL is behind Vulkan on every test here.
 
@@ -43,7 +49,7 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51335u-2b-q4_0
 
 #### What Was Measured
 
-One laptop, one model file, one llama.cpp commit, four builds. For each build, `llama-bench` with a 512-token prompt and 128 generated tokens, three repetitions, with flash attention on and off where the backend allows both. Then each build serving two greedy 256-token prompts through `llama-server` with the prompt cache off. Then the 2-token drafter on Vulkan and on the CPU. Then the Vulkan and CPU builds again on a second laptop with the 12th-generation Core i5-1235U.
+One laptop, one model file, one llama.cpp commit, four builds. For each build, `llama-bench` with a 512-token prompt and 128 generated tokens, three repetitions, with flash attention on and off where the backend allows both. Then each build serving two greedy 256-token prompts through `llama-server` with the prompt cache off. Then the 2-token drafter on Vulkan and on the CPU. Then the Vulkan and CPU builds again on a second laptop with the 12th-generation Core i5-1235U. Then, on 2026-12-03, the Vulkan and CPU builds on the i5-1335U under the `balanced` and `performance` power profiles, and on a Lenovo Yoga 9 14IRP8 with a Core i7-1360P under `low-power`, `balanced` and `performance`.
 
 Only speed was measured. Answer quality (GSM8K, BFCL) was not run on any of these builds.
 
@@ -179,7 +185,7 @@ The CPU-only build has no GPU code at all, so its numbers include no GPU work:
 | gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | CPU        |      12 |   1 |           tg128 |         25.98 ± 0.12 |
 ```
 
-All 12 threads are fastest on both tests. At 25.98 tokens a second the CPU generates 1.258x Vulkan, and at 98.34 it reads prompts at about a quarter of Vulkan's speed. `make serve-cpu` serves this build.
+All 12 threads are fastest on both tests. At 25.98 tokens a second the CPU generates 1.258x Vulkan, and at 98.34 it reads prompts at about a quarter of Vulkan's speed. `make serve-cpu` serves this build. These runs were at the `performance` power profile; Step 10 shows what `balanced` does to them.
 
 ---
 
@@ -226,7 +232,7 @@ cpu spec=True 20.58 tok/s 292 109                 # CPU + drafter, story
 
 #### Step 9 — A 12th-Generation Laptop
 
-The Vulkan and CPU builds ran again on a Samsung Galaxy Book2 360 with a Core i5-1235U, the 12th-generation part, with 8 GiB of slower LPDDR4X-4267:
+The Vulkan and CPU builds ran again on a Samsung Galaxy Book2 360 with a Core i5-1235U, the 12th-generation part, with 8 GiB of slower LPDDR4X-4267 (its power profile was not recorded):
 
 ```
 | gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |       4 |   0 |           pp512 |        358.28 ± 0.64 |
@@ -239,9 +245,25 @@ The same pattern holds. The GPU reads prompts 5.230x the CPU, and the CPU genera
 
 ---
 
+#### Step 10 — Power Profiles
+
+Linux laptops expose a platform profile, `low-power`, `balanced` or `performance`, that sets how much power the processor may draw. The i5-1335U was set to `performance` when checked, and the main runs repeat there: the CPU at 12 threads at 0.971x and the GPU at 1.009x. The same `llama-bench` cells under each profile, tokens a second, generation with flash attention off on the GPU and the best CPU thread count:
+
+| Laptop | Profile | GPU generate | CPU generate | GPU prompt / CPU prompt |
+|---|---|---|---|---|
+| i5-1335U, GPU to 1,250 MHz | performance | 20.83 | 26.90 | 3.898x |
+| i5-1335U | balanced | 20.88 | 21.43 | 4.751x |
+| i7-1360P, GPU to 1,500 MHz | performance | 26.18 | 26.49 | 3.741x |
+| i7-1360P | balanced | 25.30 | 21.39 | 5.217x |
+| i7-1360P | low-power | 20.15 | 22.38 | 4.615x |
+
+The GPU's speed follows its clock and barely moves between `balanced` and `performance`. The CPU's speed follows the profile: on the i5-1335U it generates at 0.797x at `balanced` against `performance`. At `low-power` the i7-1360P's GPU spent most of the run at 1,100–1,200 MHz. Both laptops run memory at 5,200 MT/s, on mains power.
+
+---
+
 #### Compare and Contrast
 
-The four ways to serve on the i5-1335U, `llama-bench` at each one's faster flash-attention setting:
+The four ways to serve on the i5-1335U at the `performance` profile, `llama-bench` at each one's faster flash-attention setting:
 
 | Build | Generate, tokens / s | Prompt, tokens / s | Setup |
 |---|---|---|---|
@@ -250,8 +272,8 @@ The four ways to serve on the i5-1335U, `llama-bench` at each one's faster flash
 | 🥉 Vulkan | 20.65 | 359.78 | apt |
 | SYCL | 14.91 | 216.67 | oneAPI repository |
 
-- **CPU.** 🟢 Fastest generation, leaves the GPU to the desktop. ❌ A 2,000-token prompt waits about 20.3 seconds.
-- **Vulkan.** 🟢 Fast prompts, Mesa only, 194 MiB of process memory. ⚠️ Generates at 0.795x the CPU.
+- **CPU.** 🟢 Fastest generation at `performance`, leaves the GPU to the desktop. ⚠️ Level with the GPU at `balanced`. ❌ A 2,000-token prompt waits about 20.3 seconds.
+- **Vulkan.** 🟢 Fast prompts, Mesa only, 194 MiB of process memory. ⚠️ Generates at 0.795x the CPU at `performance`, level at `balanced`.
 - **OpenVINO.** 🟢 Level with Vulkan. ❌ Needs three switches to load, 3.37 GiB at peak and a disk spill directory.
 - **SYCL.** ⚠️ Reads prompts 2.203x the CPU. ❌ Behind Vulkan on every test.
 
@@ -261,7 +283,7 @@ An AMD laptop of the same class, the Ryzen 5 7530U with its Radeon integrated GP
 
 #### So, Which One?
 
-For chat, serve the CPU build on all 12 threads: 25.98 tokens a second, nothing to install past cmake.
+Check the power profile first. For chat on a 1,250 MHz Iris Xe at `performance`, serve the CPU build: 25.98 tokens a second, nothing to install past cmake. At `balanced`, or on a 1,500 MHz Iris Xe, serve Vulkan: it matches or beats the CPU and leaves the cores to the desktop.
 
 For long prompts with short replies, such as summarising a document, serve Vulkan: a 2,000-token prompt is read in about 5.6 seconds against 20.3 on the CPU.
 
@@ -273,13 +295,14 @@ OpenVINO gives the same speed as Vulkan and costs most of the laptop's memory to
 
 The goal of this article was to find the fastest way to serve Gemma 4 E2B on an Intel laptop with only an integrated GPU. The key to the solution was building one llama.cpp commit four ways, with Vulkan, SYCL, OpenVINO and no GPU at all, and measuring each on the same file. The results were:
 
-- 🟢 The CPU generates fastest, 25.98 tokens a second, 1.250x OpenVINO, the fastest GPU path.
+- 🟢 At `performance` the CPU generates fastest, 25.98 tokens a second, 1.250x OpenVINO, the fastest GPU path.
+- ⚠️ At `balanced` the CPU and GPU are level on the i5-1335U, and the i7-1360P's faster GPU generates 1.183x its CPU.
 - 🟢 Vulkan and OpenVINO read prompts at 359.78 and 366.52 tokens a second, 3.66x the CPU.
 - ⚠️ OpenVINO loads on 8 GiB only with `MEMORY_OPTIMIZE=1`, `RELEASE_WEIGHTS=0` and a spill directory, peaking at 3.37 GiB.
 - ❌ SYCL runs at 0.602x Vulkan on prompts and 0.722x on generation.
 - ❌ The 2-token drafter slows generation on the GPU, 0.973x and 0.767x.
 
-Scope: one Lenovo Yoga 7 14IRL8 with a Core i5-1335U (Iris Xe, Mesa 26.2.8 ANV, Intel compute runtime 26.27.39122, oneAPI 2026.2.1, OpenVINO 2026.4.1) and one Samsung Galaxy Book2 360 with a Core i5-1235U, Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf`, CPU governor `powersave`, all on 2026-12-02. `llama-bench` runs are three repetitions each; server runs are two prompts, one pass each, one request at a time, thinking off. The CPU server row comes from a separate run from the GPU rows. The prompt waits are arithmetic from the `llama-bench` prompt speed. Answer quality, long contexts, several requests at once, sustained heat and SYCL's and OpenVINO's tuning switches were not measured.
+Scope: one Lenovo Yoga 7 14IRL8 with a Core i5-1335U (Iris Xe, Mesa 26.2.8 ANV, Intel compute runtime 26.27.39122, oneAPI 2026.2.1, OpenVINO 2026.4.1) and one Samsung Galaxy Book2 360 with a Core i5-1235U, Debian sid, kernel 7.4.0-rc5, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf`, CPU governor `powersave`, ACPI platform profile `performance` for the main runs, all on 2026-12-02; the profile runs on the i5-1335U and on one Lenovo Yoga 9 14IRP8 with a Core i7-1360P (Iris Xe to 1,500 MHz, LPDDR5 at 5,200 MT/s, Vulkan and CPU builds only) on 2026-12-03. The i5-1235U's profile was not recorded. `llama-bench` runs are three repetitions each; server runs are two prompts, one pass each, one request at a time, thinking off. The CPU server row comes from a separate run from the GPU rows. The prompt waits are arithmetic from the `llama-bench` prompt speed. Answer quality, long contexts, several requests at once, sustained heat and SYCL's and OpenVINO's tuning switches were not measured.
 
 The strategy for serving Gemma 4 E2B on an Intel integrated laptop GPU was validated with an incremental step by step approach.
 
@@ -293,6 +316,7 @@ The strategy for serving Gemma 4 E2B on an Intel integrated laptop GPU was valid
 - [The OpenVINO rig: local-llamacppopenvino-i51335u-2b-q4_0](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacppopenvino-i51335u-2b-q4_0)
 - [The 12th-generation rig: local-llamacpp-i51235u-2b-q4_0](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51235u-2b-q4_0)
 - [Gemma 4 E2B on a Laptop's Integrated Radeon GPU](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-radeon-igpu)
+- [The i7-1360P profile runs](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0/benchmarks/runs/2026-12-03-igpu-vulkan-i71360p)
 - [This article's evidence](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-intel-igpu/evidence)
 - [Exact Q4_0 Gemma 4 E2B GGUF on Hugging Face](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf)
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)
