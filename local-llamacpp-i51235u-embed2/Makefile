@@ -3,7 +3,7 @@
 #
 # No provisioning: the GPU is in this machine. `make serve` is the whole of deploy,
 # Ctrl-C the whole of teardown. Values come from tpu.env. Override one as a make
-# ARGUMENT (`make serve FLASH_ATTENTION=off`): `include tpu.env` assigns every key, and
+# ARGUMENT (`make serve FLASH_ATTENTION=on`): `include tpu.env` assigns every key, and
 # a makefile assignment beats an exported environment variable.
 include tpu.env
 export
