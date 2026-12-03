@@ -24,6 +24,8 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51335u-2b-q4_0
 
 **The CPU generates fastest.** 25.98 tokens a second on all 12 threads, 1.258x Vulkan. The GPU reads a prompt 3.66x faster than the CPU.
 
+**The Iris Xe GPU sets the pace of generation.** Each generated token reads the model's weights once, so tokens a second times the 1.283 GB of weights the Radeon rig holds on its GPU gives a read rate (arithmetic, same file and commit): 26.5 GB/s for Iris Xe through Vulkan, 33.3 GB/s for the CPU cores from the same LPDDR5-5200, and 41.5 GB/s for the Radeon iGPU from slower LPDDR4-4266. The Iris Xe held its top clock, 1,250 MHz, for 35 of the 40 seconds sampled while generating.
+
 **OpenVINO needs three memory settings to load on 8 GiB.** At its defaults the kernel's out-of-memory killer ends it during loading. With them, it peaks at 3.37 GiB with 248 MiB of the laptop's memory left.
 
 **Flash attention off is faster on Iris Xe.** 1.385x on prompts and 1.156x on generation with Vulkan, 1.115x and 1.106x with SYCL.
