@@ -18,3 +18,9 @@ print("generation speed-up drafter vs none in BFCL (generating time): %.3f" % (7
 print("step cost at n2: Iris %.2fx, Radeon %.2fx" % (2.2749, 1.4822))
 print("Radeon/Iris rounded: %.2fx" % (30.8 / 17.1))
 print("kept share, Iris: %.1f%% %.1f%% %.1f%% | Radeon: %.1f%% %.1f%% %.1f%%" % tuple(x * 100 for x in (0.609, 0.482, 0.390, 0.613, 0.480, 0.388)))
+
+# GSM8K wall time in hours (gsm8k-compare.txt): Iris Xe none, Radeon none, Radeon drafter at 2.
+for name, s in (("Iris Xe none", 50348), ("Radeon none", 19018), ("Radeon q4x-n2", 12767)):
+    print(f"GSM8K {name}: {s/3600:.2f} h")
+# llama-bench pp100 (llama-bench-pp.txt), rounded as the text quotes it.
+print(f"llama-bench pp100: {round(264.86)} tokens a second")

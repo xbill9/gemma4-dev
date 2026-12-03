@@ -25,16 +25,16 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51235u-2b-q4_0
 
 **The answers hold.** BFCL simple 0.9225 with and without the drafter, identical tool calls on 400 of 400 questions, and level with the Radeon (398 of 400 identical).
 
-**GSM8K: running.**
+**GSM8K 0.8984 without the drafter**, level with the Radeon's 0.9014 (14 questions right only here, 18 only there).
 
-**Reading prompts slowed down partway through scoring.** The first 12 BFCL questions took 2.52 seconds each; from the 13th on, 14.93, with prompts read at about 20 tokens a second where the first ones read at 84–162. Generation held 17.6 tokens a second throughout.
+**Reading prompts through the server is slow.** `llama-bench` reads a 100-token prompt at 265 tokens a second on this GPU. Through `llama-server`, after the first few questions, prompts read at about 11–20 tokens a second, and its prompt cache adds about 6 seconds before each request. Generation held 17 tokens a second throughout.
 
 **What to do with it.**
 
 - 🟢 Serve on the GPU without the drafter: 17.1 tokens a second through `llama-server`, within 1% from run to run.
 - 🟢 The drafter costs no answers, so it is safe to try for code-heavy work, where it gives up to 1.32x.
 - ❌ On every prompt but code the drafter loses 9–30% at 2 guessed tokens.
-- ⚠️ Expect prompt reading to vary: the same server read prompts both at full speed and at about a sixth of it on the same day.
+- ⚠️ Turning off the server's host prompt cache (`--cache-ram 0`) took 0.875x the time per question on 40 GSM8K questions, with identical replies. Prompts still read slowly.
 
 ---
 
@@ -150,7 +150,15 @@ The two Iris Xe arms return the same tool call on all 400 questions. Against the
 
 #### Step 6 — Maths
 
-GSM8K: running.
+GSM8K, 1,319 questions, up to 2,048 tokens per reply, without the drafter:
+
+| Arm | Right | Accuracy | 95% range | Time |
+|---|---|---|---|---|
+| Iris Xe, no drafter | 1,185 | 0.8984 | 0.8809–0.9136 | 13.99 h |
+| Radeon 7530U, no drafter | 1,189 | 0.9014 | 0.8842–0.9164 | 5.28 h |
+| Radeon 7530U, drafter at 2 | 1,191 | 0.9030 | 0.8858–0.9178 | 3.55 h |
+
+Fourteen questions are right only on the Iris Xe and 18 only on the Radeon (McNemar p = 0.597), so the two GPUs score level. Generation held 16.79 tokens a second over 529,051 tokens, and the run took 2.65x the Radeon's time.
 
 ---
 
@@ -171,7 +179,18 @@ prompt eval time =    1023.06 ms /   126 tokens (    8.12 ms per token,   123.16
 prompt eval time =    8216.45 ms /   108 tokens (   76.08 ms per token,    13.14 tokens per second)
 ```
 
-From there each question took 14.93 seconds against 2.52 before, and about 3 seconds passed between a request arriving and the server starting it. The drafter arm ran in that state from its first question, so its 1.16x on generation was outweighed and it finished at 0.916x the speed of no drafter. The drafter sweep's server logs show the same slow reads on 21–37-token prompts at times. The cause is unmeasured; a once-a-second record of the GPU clock starts with the GSM8K run.
+From there each question took 14.93 seconds against 2.52 before, and a median 6.33 seconds passed between the server picking up a request and starting it, against 0.28 seconds for the first 11. The drafter arm ran in that state from its first question, so its 1.16x on generation was outweighed and it finished at 0.916x the speed of no drafter. The drafter sweep's server logs show the same slow reads on 21–37-token prompts at times.
+
+GSM8K changed state at the same point: prompts at 57–130 tokens a second for 11 questions, then about 11 for the remaining 14 hours. A once-a-second record through that run shows the GPU clock at 1,200 MHz every hour and the package at 72–74 °C, so neither the clock nor heat moved with it.
+
+Two fresh servers then answered the first 40 GSM8K questions each, one with the 512 MiB host prompt cache the rig serves with and one with it off:
+
+| Server | Right | Seconds per question | Prompt tokens / s, median | Wait before each request |
+|---|---|---|---|---|
+| Host prompt cache 512 MiB | 35 / 40 | 38.2 | 11.7 | 5.90 s from question 12 |
+| Host prompt cache off | 35 / 40 | 33.4 | 12.5 | 0.00 s |
+
+The cache-on server read the first five prompts at 64–111 tokens a second, and its wait began with the slow reads. The cache-off server had no wait and read slowly from the first question. Its replies were identical on 40 of 40. In the same hour `llama-bench` read 100-token prompts at 264.86 tokens a second and 512-token prompts at 355.11. The server took at most 136 major page faults per run, so memory paging is ruled out too. The slow reads come from inside `llama-server`, by a path these measurements do not isolate.
 
 ---
 
@@ -187,8 +206,10 @@ The same model file and commit on the two integrated GPUs, through `llama-server
 | Drafted step, 2 tokens | 2.27x a plain step | 1.48x a plain step |
 | BFCL simple | 0.9225 | 0.9225 |
 | BFCL, 400 questions | 5,824 s | 769 s |
+| GSM8K, no drafter | 0.8984 | 0.9014 |
+| GSM8K, 1,319 questions | 13.99 h | 5.28 h |
 
-- **Iris Xe.** 🟢 Same answers as the Radeon, steady generation. ❌ The drafter loses on five of six prompts. ⚠️ Prompt reading slowed to about 20 tokens a second for hours at a time.
+- **Iris Xe.** 🟢 Same answers as the Radeon, steady generation. ❌ The drafter loses on five of six prompts. ⚠️ Prompts read at about 11–20 tokens a second through the server.
 - **Radeon.** 🟢 1.80x the generation speed without a drafter, and the drafter adds 1.32x. 🟢 Same answers.
 
 ---
@@ -204,12 +225,13 @@ On a 12th-generation Intel laptop, serve Gemma 4 E2B on the Iris Xe GPU without 
 The goal of this article was to find out whether Google's speculative drafter pays on a 12th-generation Intel laptop GPU, and whether serving there costs any answers. The key to the solution was sweeping the drafter across three draft lengths on six prompts and scoring the served model on BFCL and GSM8K with and without it. The results were:
 
 - 🟢 BFCL simple 0.9225 with and without the drafter, identical tool calls on all 400 questions, level with the Radeon iGPU.
+- 🟢 GSM8K 0.8984 without the drafter, level with the Radeon's 0.9014.
 - 🟢 Generation through the server holds 17.1 tokens a second, within 1% from run to run.
 - ❌ The drafter runs at 0.936x, 0.857x and 0.864x at 1, 2 and 3 guessed tokens.
 - ⚠️ The drafter's guesses are as good as on the Radeon; a drafted step costs 2.27x a plain one here against 1.48x there.
-- ⚠️ Prompt reading dropped to about 20 tokens a second partway through scoring, for reasons not measured.
+- ⚠️ Through `llama-server` prompts read at about 11–20 tokens a second against 265 in `llama-bench`; the GPU clock, heat and paging are ruled out, and the server's host prompt cache adds about 6 seconds per request.
 
-Scope: one Samsung Galaxy Book2 360 (730QED) with a Core i5-1235U, Iris Xe (ADL GT2), 8 GiB LPDDR4X-4267, Debian sid, kernel 7.4.0-rc5, Mesa 26.2.8 ANV, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` and the exact Q4_0 E2B QAT drafter, CPU governor `powersave`, all on 2026-12-02. The drafter sweep is six prompts, 256 tokens, three greedy passes and one sampled pass each, prompt cache off. BFCL and GSM8K ran one request at a time with the prompt cache on, as the rig serves, thinking off. Radeon figures come from the sibling rig's runs of 2026-12-01 on the same commit, file and question sets. Several requests at once, long contexts, sustained heat and the `performance` governor were not measured.
+Scope: one Samsung Galaxy Book2 360 (730QED) with a Core i5-1235U, Iris Xe (ADL GT2), 8 GiB LPDDR4X-4267, Debian sid, kernel 7.4.0-rc5, Mesa 26.2.8 ANV, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` and the exact Q4_0 E2B QAT drafter, CPU governor `powersave`, on 2026-12-02 and 2026-12-03. The drafter sweep is six prompts, 256 tokens, three greedy passes and one sampled pass each, prompt cache off. BFCL and GSM8K ran one request at a time with the prompt cache on, as the rig serves, thinking off. Radeon figures come from the sibling rig's runs of 2026-12-01 on the same commit, file and question sets. GSM8K with the drafter, several requests at once, long contexts, the `performance` governor and the cause of the slow prompt reads inside `llama-server` were not measured.
 
 The strategy for serving Gemma 4 E2B on a 12th-generation Intel laptop GPU was validated with an incremental step by step approach.
 
