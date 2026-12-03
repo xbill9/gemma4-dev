@@ -8,7 +8,7 @@ cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma
 
 An Intel laptop with no graphics card still has a GPU: the Iris Xe inside the processor. llama.cpp can reach it three ways, through Vulkan on the Mesa driver the desktop already uses, through Intel's oneAPI SYCL compiler, and through Intel's OpenVINO runtime. This article runs Gemma 4 E2B through all three, and through the CPU cores, on the same laptop, the same model file and the same llama.cpp commit.
 
-Vulkan and OpenVINO tie: about 360 tokens a second reading a prompt and 20.7 generating. SYCL reads at 0.60x and generates at 0.72x of Vulkan. The CPU cores generate at 25.98 tokens a second, 1.26x faster than any GPU path, and read prompts at 98.34, so the GPU's lead is on reading.
+Vulkan and OpenVINO tie: about 360 tokens a second reading a prompt and 20.7 generating. SYCL reads at 0.60x and generates at 0.72x of Vulkan. The CPU cores generate at 25.98 tokens a second, 1.250x OpenVINO, the fastest GPU path, and read prompts at 98.34, so the GPU's lead is on reading.
 
 This article provides a step by step deployment guide for Gemma 4 E2B on the integrated GPU of an Intel Core i5-1335U laptop with llama.cpp, with each of its three Intel GPU backends built and measured beside a CPU-only build. Each backend is its own rig, a Makefile and a `tpu.env`, so serving is one command.
 
@@ -271,7 +271,7 @@ OpenVINO gives the same speed as Vulkan and costs most of the laptop's memory to
 
 The goal of this article was to find the fastest way to serve Gemma 4 E2B on an Intel laptop with only an integrated GPU. The key to the solution was building one llama.cpp commit four ways, with Vulkan, SYCL, OpenVINO and no GPU at all, and measuring each on the same file. The results were:
 
-- 🟢 The CPU generates fastest, 25.98 tokens a second, 1.258x the best GPU path.
+- 🟢 The CPU generates fastest, 25.98 tokens a second, 1.250x OpenVINO, the fastest GPU path.
 - 🟢 Vulkan and OpenVINO read prompts at 359.78 and 366.52 tokens a second, 3.66x the CPU.
 - ⚠️ OpenVINO loads on 8 GiB only with `MEMORY_OPTIMIZE=1`, `RELEASE_WEIGHTS=0` and a spill directory, peaking at 3.37 GiB.
 - ❌ SYCL runs at 0.602x Vulkan on prompts and 0.722x on generation.
