@@ -1,16 +1,18 @@
 ---
-title: "Two Gemma Models on One 8 GB GPU: E2B and EmbeddingGemma 2 for Retrieval"
+title: "Two Gemma Models on One 8 GB GPU: EmbeddingGemma 2 Beside E2B and E4B"
 published: false
-description: "Two different Gemma models share one 8 GB RTX 3050: Gemma 4 E2B and EmbeddingGemma 2 run side by side in 5,291 MiB, with 2.9 GB to spare. Together they make a retrieval setup that finds 77 of 80 facts in a 127k-token document, against 11 for E2B alone."
+description: "Two different Gemma models share one 8 GB RTX 3050: EmbeddingGemma 2 beside Gemma 4 E2B in 5,291 MiB, or beside E4B in 7,261 MiB with a 127k-token document in play. With keyword search E4B finds all 80 facts in that document in about 2 seconds a question."
 tags: gemma, rag, embeddings, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-rag-embed2-3050/devto-cover.77c8a4dc.jpg
 ---
 
 Running two models on one GPU works on small cards too. An 8 GB RTX 3050 holds two different Gemma models at the same time: Gemma 4 E2B, which answers questions, and EmbeddingGemma 2, which searches documents. Each runs in its own llama.cpp server on its own port, and together they use 5,291 MiB of the card's 8,192, with 2.9 GB to spare. Shrink the search model's batch and it needs 602 MiB, which leaves room to swap E2B for the larger E4B at its full context (7,215 MiB in all).
 
-In a retrieval loop the two take turns. Working at the same moment, each runs at about half speed. Sharing the card changed none of E2B's answers.
+In a retrieval loop the two take turns: with the search model loaded and idle, E4B runs at 0.999x its speed alone. Working at the same moment, each runs at about half speed. Sharing the card changed none of the answers, for E2B or E4B.
 
 Together the pair is a search-then-answer setup on one card, and it fixes E2B's weakness with long documents. In a 127k-token document with eight facts hidden in it, E2B with the whole document in its prompt found 11 of 80 in 117 seconds per question. Given the 32 best passages from keyword search, it found 77 of 80 in about 1.3 seconds; given EmbeddingGemma 2's 16 best, 44 of 80 in 0.8 seconds, after a 17.5-second index built once per document.
+
+E4B makes the best pair on the card. With the whole document it found 68 of 80 at 127k tokens, in 143 seconds a question. With keyword search's 32 best passages it found all 80 at every length, 400 of 400, in about 2 seconds a question.
 
 This article provides a step by step guide to serving two Gemma models on one 8 GB card with llama.cpp: how to start them, what memory each takes, what each costs the other, what else fits, and a retrieval test against the whole-document results of the earlier long-context study.
 
@@ -26,7 +28,9 @@ https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-rag-embed2-3050
 
 **Working at the same moment, each slows the other.** E2B generates at 67 tokens per second while EmbeddingGemma 2 indexes, against 142 alone (0.47x), and the embedding index takes 15.0 seconds while E2B generates, against 10.2. In a retrieval loop they take turns, so this applies only when both are called at once.
 
-**Sharing the card changes no answer.** With both models loaded, E2B's replies to the 20 whole-document questions at 16k tokens were byte-for-byte the same as in the earlier study, which ran E2B alone.
+**Sharing the card changes no answer.** With both models loaded, E2B's replies to the 20 whole-document questions at 16k tokens were byte-for-byte the same as in the earlier study, which ran E2B alone. E4B's were the same with and without EmbeddingGemma 2 on the card: 20 of 20 whole-document replies and 6 of 6 chat replies in each of three rounds.
+
+**E4B beside EmbeddingGemma 2 holds 7,261 MiB with a 127k-token document in play.** An idle EmbeddingGemma 2 costs E4B nothing measurable: 97.3 to 97.5 tokens per second against 97.2 to 97.7 with the card to itself. While it indexes, E4B generates at 0.50x, and the index takes 1.68x the time.
 
 **Retrieval rescues E2B on long documents.** Facts found of 80, at 16k to 127k tokens: the whole document 52, 14, 7, 4, 11; EmbeddingGemma 2's 16 best short passages 75, 71, 68, 70, 44; keyword search's 32 best short passages 78, 78, 71, 74, 77.
 
@@ -34,13 +38,18 @@ https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-rag-embed2-3050
 
 **When the passage with the fact reached E2B, E2B got it right.** 328 of 330 times with EmbeddingGemma 2's 16 best short passages. The misses at 127k are retrieval misses.
 
+**E4B reads the whole document well where E2B does not.** Facts found of 80 with the whole document, 16k to 127k: E4B 78, 76, 76, 69, 68 against E2B's 52, 14, 7, 4, 11; over all lengths 367 of 400 against 88, with E4B ahead on 47 of 50 documents and behind on none.
+
+**E4B with keyword search found every fact.** 400 of 400 with the 32 best short passages, against E2B's 378, and 235 of 400 on the two-fact questions against 138. With EmbeddingGemma 2's 16 best the two models are level (330 and 328), because the same passages reach both.
+
 **What to do with it.**
 
 - 🟢 Serve E2B and EmbeddingGemma 2 on one 8 GB card; 2.9 GB stays free.
 - 🟢 Serve EmbeddingGemma 2 at `-ub 2048` when passages are short: 602 MiB, same speed, and room for E4B.
-- 🟢 For facts in a long document, retrieve short passages and give E2B 16 to 32 of them.
+- 🟢 For facts in a long document, retrieve short passages and give the generator 16 to 32 of them.
+- 🟢 For the best answers on 8 GB, serve E4B beside EmbeddingGemma 2 at `-ub 2048`; E4B also reads a whole long document well, at about 2.4 minutes a question at 127k.
 - ⚠️ Try keyword search before embeddings when questions use the document's own words.
-- ❌ Questions that need two facts joined stay weak: 40 of 80 at best.
+- ⚠️ Questions that need two facts joined: E2B 40 of 80 at best, E4B 75 at 16k but 7 at 127k.
 
 ---
 
@@ -50,10 +59,10 @@ https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-rag-embed2-3050
 | :--- | :--- |
 | Card | RTX 3050 OEM, 8 GB, driver 615.78.08, in an i7-5820K desktop |
 | Server | llama.cpp `7182ef71e`, one server per model, one request at a time each |
-| Generator | Gemma 4 E2B, exact Q4_0 repack of Google's QAT weights, `-c 131072`, f16 cache, drafter at 2 tokens |
+| Generators | Gemma 4 E2B and E4B, exact Q4_0 repacks of Google's QAT weights, `-c 131072`, f16 cache, drafter at 2 tokens |
 | Embedder | EmbeddingGemma 2, bf16 GGUF of the text encoder, mean pooling, 768 dimensions |
 | Sharing test | memory per server, speed alone and with the other busy, which generators load beside the embedder |
-| Retrieval test | 10 documents per length, 8 facts each, two question kinds, 16 retrieval settings plus thinking on |
+| Retrieval test | 10 documents per length, 8 facts each, two question kinds; E2B with 16 retrieval settings plus thinking on, E4B with the whole document and 6 short-passage settings |
 
 ---
 
@@ -223,6 +232,41 @@ The card held 5,301 MiB on every one of 1,620 E2B requests, with both servers up
 
 ---
 
+#### Step 10 — E4B Beside EmbeddingGemma 2
+
+E4B ran beside EmbeddingGemma 2 at `-ub 2048` with the same documents, questions and scorer, so every E4B answer pairs with an E2B answer:
+
+```
+$ make -C local-llamacpp-3050oem-embed2 serve UBATCH=2048
+$ make -C local-llamacpp-3050oem-4b-q4_0 serve
+```
+
+What each costs the other, three runs per cell:
+
+| | E4B alone | EmbeddingGemma 2 idle | EmbeddingGemma 2 indexing |
+| :--- | :--- | :--- | :--- |
+| Card in use | 6,624 MiB | 7,215 MiB | 7,261 MiB answering at 127k |
+| E4B generation, median tok/s | 97.2 – 97.7 | 97.3 – 97.5 (0.999x) | 48.2 – 48.8 (0.50x) |
+| E4B reading a 16,404-token prompt | 8.77 – 8.82 s | 8.80 – 8.87 s | 14.56 – 14.59 s (1.65x the time) |
+
+The index of 439 passages took 10.0 to 10.2 seconds with E4B idle and 16.6 to 16.9 while it generated.
+
+Facts found of 80, E4B, with E2B on the same documents in brackets:
+
+| Setting | 16k | 32k | 64k | 98k | 127k |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Recall, whole document | 78 [52] | 76 [14] | 76 [7] | 69 [4] | 68 [11] |
+| Recall, EmbeddingGemma 2, 16 short | 75 [75] | 72 [71] | 69 [68] | 70 [70] | 44 [44] |
+| Recall, keyword search, 32 short | 🥇 80 [78] | 🥇 80 [78] | 🥇 80 [71] | 🥇 80 [74] | 🥇 80 [77] |
+| Link, whole document | 60 [21] | 56 [14] | 44 [1] | 42 [11] | 🥇 23 [3] |
+| Link, keyword search, 32 short | 🥇 75 [37] | 🥇 65 [40] | 🥇 56 [37] | 32 [19] | 7 [5] |
+
+**E4B's lead holds after correction.** Compared document by document, sign test, Holm over 28 tests: with the whole document E4B was ahead on 47 recall documents and behind on none, and with keyword search's 32 passages ahead on 11 and behind on none. With EmbeddingGemma 2's 16 passages the two models were level.
+
+**Each E4B answer costs more time.** Median seconds at 127k: the whole document 143.3 against E2B's 117.2, keyword search's 32 passages 2.1 against 1.3.
+
+---
+
 #### Compare and Contrast
 
 | | Whole document | EmbeddingGemma 2, 16 short | Keyword search, 32 short |
@@ -234,9 +278,18 @@ The card held 5,301 MiB on every one of 1,620 E2B requests, with both servers up
 | Index time at 127k, once | none | 17.5 s on the GPU | not timed, CPU |
 | Extra card memory | none | 602 – 1,466 MiB | none |
 
+The same three with E4B as the generator:
+
+| | Whole document | EmbeddingGemma 2, 16 short | Keyword search, 32 short |
+| :--- | :--- | :--- | :--- |
+| Recall at 127k, of 80 | 68 | 44 | 🥇 80 |
+| Recall, all lengths, of 400 | 367 | 330 | 🥇 400 |
+| Link, all lengths, of 400 | 225 | 26 | 🥇 235 |
+| Answer time at 127k | 143.3 s | 🥇 1.4 s | 2.1 s |
+
 **Pros and cons**
 
-- **Whole document.** 🟢 Nothing to build. ❌ Finds 11 of 80 at 127k and takes two minutes a question.
+- **Whole document.** 🟢 Nothing to build; with E4B, 68 of 80 at 127k. ❌ With E2B, 11 of 80; with either, two minutes or more a question at 127k.
 - **EmbeddingGemma 2.** 🟢 Built to match by meaning, fits beside E2B or E4B, and answers in under a second. ⚠️ Behind keyword search when the question shares the document's words, untested when it does not.
 - **Keyword search.** 🟢 Best on every count here, no GPU memory. ⚠️ Finds only passages that share the question's words.
 
@@ -246,24 +299,28 @@ The card held 5,301 MiB on every one of 1,620 E2B requests, with both servers up
 
 **One 8 GB card: serve E2B and EmbeddingGemma 2 together.** They take 5,291 MiB and change no answer.
 
-**For a long document: retrieve short passages and give E2B 16 to 32 of them.** Keyword search when the question uses the document's words, EmbeddingGemma 2 when it describes what it wants in other words.
+**For the best answers on 8 GB: E4B beside EmbeddingGemma 2 at `-ub 2048`.** 7,261 MiB with a 127k-token document in play; with keyword search's 32 passages it found 400 of 400.
 
-**For the better generator: E4B beside EmbeddingGemma 2 at `-ub 2048`.** 7,215 MiB, at its full context.
+**For a long document: retrieve short passages and give the generator 16 to 32 of them.** Keyword search when the question uses the document's words, EmbeddingGemma 2 when it describes what it wants in other words.
+
+**For speed: E2B.** 142 tokens per second against E4B's 97, 1.3 seconds a retrieved answer against 2.1, and 2.9 GB of the card left free.
 
 ---
 
 #### Summary
 
-The goal of this article was to run two different Gemma models on one 8 GB card, a Gemma 4 generator and EmbeddingGemma 2, and to find out what retrieval does for E2B on long documents. The key to the solution was the same documents, facts and scorer as the earlier long-context study, so every retrieved answer pairs with a whole-document answer. The results were:
+The goal of this article was to run two different Gemma models on one 8 GB card, a Gemma 4 generator and EmbeddingGemma 2, and to find out what retrieval does for E2B and E4B on long documents. The key to the solution was the same documents, facts and scorer as the earlier long-context study, so every retrieved answer pairs with a whole-document answer. The results were:
 
 - 🟢 E2B and EmbeddingGemma 2 fit together in 5,291 MiB of 8,192.
-- 🟢 E4B fits beside EmbeddingGemma 2 at its full context in 7,215 MiB; the 12B only at 16,384 tokens.
+- 🟢 E4B fits beside EmbeddingGemma 2 at its full context, 7,261 MiB with a 127k-token document in play; the 12B only at 16,384 tokens.
+- 🟢 An idle EmbeddingGemma 2 costs E4B nothing measurable; sharing changed no answer.
 - ⚠️ Each runs at about half speed while the other is busy.
-- 🟢 Recall at 127k rose from 11 of 80 to 77, with each answer 90x faster.
+- 🟢 E2B's recall at 127k rose from 11 of 80 to 77 with retrieval, with each answer 90x faster.
+- 🟢 E4B found 68 of 80 at 127k with the whole document, and 400 of 400 with keyword search.
 - ⚠️ Keyword search beat EmbeddingGemma 2 on these questions, which share the facts' wording.
-- ❌ Joining two facts stays weak with any retrieval.
+- ❌ Joining two facts stays weak at 127k with any setting: 23 of 80 at best.
 
-Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e`, Gemma 4 E2B as an exact Q4_0 repack of Google's QAT weights and EmbeddingGemma 2 as bf16, 2026-12-01. One document, the NVIDIA driver README, with synthetic facts whose wording overlaps the question; questions worded differently from the text, real documents and other passage sizes are untested. 10 documents per length and question kind, one run each, one seed per trial with thinking on. The generators beside EmbeddingGemma 2 were checked with one reply each. The run made 80 paired tests against the whole document and 6 between settings, each set corrected for its number (Holm); the differences named hold after it. At 16k only three settings beat the whole document beyond chance, and three with long passages or 128-value vectors fell behind it; from 32k on none fell behind.
+Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e`, Gemma 4 E2B as an exact Q4_0 repack of Google's QAT weights and EmbeddingGemma 2 as bf16, 2026-12-01; E4B the same way, 2026-12-04. One document, the NVIDIA driver README, with synthetic facts whose wording overlaps the question; questions worded differently from the text, real documents and other passage sizes are untested. 10 documents per length and question kind, one run each, one seed per trial with thinking on. The generators beside EmbeddingGemma 2 were checked with one reply each. The E2B run made 80 paired tests against the whole document and 6 between settings, and the E4B run 28 against E2B, each set corrected for its number (Holm); the differences named hold after it. At 16k only three settings beat the whole document beyond chance, and three with long passages or 128-value vectors fell behind it; from 32k on none fell behind.
 
 The strategy for running two models on one small GPU was validated with an incremental step by step approach.
 
@@ -275,6 +332,7 @@ The strategy for running two models on one small GPU was validated with an incre
 - [This article's evidence: scripts and outputs](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-rag-embed2-3050/evidence)
 - [The retrieval run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-12-01-rag-e2b-3050oem)
 - [The sharing run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-12-01-sharing-e2b-embed2-3050oem)
+- [The E4B run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-4b-q4_0/benchmarks/runs/2026-12-04-sharing-rag-e4b-embed2-3050oem)
 - [The EmbeddingGemma 2 rig](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-embed2)
 - [Benchmarking Gemma 4 E2B with Long Contexts](https://dev.to/gde/benchmarking-gemma-4-e2b-with-long-contexts-1jb9)
 - [EmbeddingGemma 2 on Hugging Face](https://huggingface.co/google/embeddinggemma-2)

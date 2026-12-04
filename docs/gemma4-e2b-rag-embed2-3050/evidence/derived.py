@@ -97,3 +97,53 @@ print(f"recall at 127k: whole {whole['recall'][-1]} of 80, keyword 32 short {tot
 print(f"link best cell: {max(max(tot(s,'link')) for s in set(r['setting'] for r in rag))} of 80; EmbeddingGemma 2 16 short link all lengths {sum(tot('e768s-16','link'))} of 400")
 worst = max(float(l.split()[2]) for l in open(os.path.join(H, "parity.txt")) if "1-cos" in l)
 print(f"parity worst 1-cos {worst:.3e} -> {100*(1-worst):.5f}% similar")
+
+# ── E4B beside EmbeddingGemma 2, 2026-12-04 (share-e4b.jsonl here; answers read from the run directory) ──
+E4RUN = "/home/xbill/gemma4-dev/local-llamacpp-3050oem-4b-q4_0/benchmarks/runs/2026-12-04-sharing-rag-e4b-embed2-3050oem"
+S4 = [json.loads(l) for l in open(os.path.join(H, "share-e4b.jsonl"))]
+r4 = [json.loads(l) for l in open(f"{E4RUN}/rag.jsonl")]
+n4 = [json.loads(l) for l in open(f"{E4RUN}/rag-noembed.jsonl")]
+def s4(part, what, load=None): return [r for r in S4 if r["part"] == part and r.get("what") == what and (load is None or r.get("load") == load)]
+print("\n== E4B as served + EmbeddingGemma 2 at -ub 2048")
+m0, mA, mB = s4("0", "memory")[0], s4("A", "memory")[0], s4("A", "memory-after")[0]
+mem4 = [int(r["gpu"].split(",")[2].strip().split()[0]) for r in r4]
+print(f"memory E4B alone {m0['per_process_mib']} | both as loaded {mA['per_process_mib']} card {mA['card_used_mib']} | after timing {mB['card_used_mib']} | during 700 answers min {min(mem4)} max {max(mem4)}, free {8192-max(mem4)}")
+G = lambda p, w, l, f: [f(r) for r in s4(p, w, l)]
+tps = lambda r: r["median_tps"]; rd = lambda r: r["prompt_ms"] / 1000; sec = lambda r: r["seconds"]
+gn, gi, gb = G("0", "gen", "no embedder", tps), G("A", "gen", "alone", tps), G("A", "gen", "embedder indexing", tps)
+rn, ri, rb = G("0", "read", "no embedder", rd), G("A", "read", "alone", rd), G("A", "read", "embedder indexing", rd)
+ii, ib = G("A", "index", "alone", sec), G("A", "index", "E4B generating", sec)
+rng = lambda v: f"{min(v):.1f}-{max(v):.1f}"
+print(f"E4B generation tok/s: no embedder {rng(gn)}, embedder idle {rng(gi)} ({st.median(gi)/st.median(gn):.3f}x), embedder indexing {rng(gb)} ({st.median(gb)/st.median(gi):.2f}x)")
+print(f"E4B 16,404-token read s: no embedder {min(rn):.2f}-{max(rn):.2f}, embedder idle {min(ri):.2f}-{max(ri):.2f} ({st.median(ri)/st.median(rn):.3f}x), embedder indexing {min(rb):.2f}-{max(rb):.2f} ({st.median(rb)/st.median(ri):.2f}x the time)")
+print(f"index 439 passages s: E4B idle {rng(ii)}, E4B generating {rng(ib)} ({st.median(ib)/st.median(ii):.2f}x the time)")
+rv = s4("A", "replies-vs-part0")[0]
+by4 = {(r["setting"], r["task"], r["depth"], r["trial"]): r for r in r4}
+same = sum(r["reply"] == by4[(r["setting"], r["task"], r["depth"], r["trial"])]["reply"] for r in n4)
+print(f"chat replies identical, no embedder vs embedder idle, per round: {rv['identical_by_round']} of {rv['of']}; whole-document replies at 16k identical {same} of {len(n4)}")
+def t4(setting, task): return [sum(r["right"] for r in r4 if r["setting"] == setting and r["task"] == task and r["depth"] == d) for d in D]
+w4 = {t: [sum(r["right"] for r in r4 if r["setting"] == f"full-{d}" and r["task"] == t and r["depth"] == d) for d in D] for t in ("recall", "link")}
+print(f"E4B whole document recall {w4['recall']} = {sum(w4['recall'])} of 400 (E2B {sum(whole['recall'])}); link {w4['link']} = {sum(w4['link'])} of 400 (E2B {sum(whole['link'])})")
+for s in ("e768s-16", "e768s-32", "bm25s-16", "bm25s-32"):
+    a_, b_ = t4(s, "recall"), t4(s, "link")
+    print(f"E4B {s:9} recall {a_} = {sum(a_)} (E2B {sum(tot(s,'recall'))}); link {b_} = {sum(b_)} (E2B {sum(tot(s,'link'))})")
+print(f"E4B link best cell {max(max(t4(s,'link')) for s in ('e768s-8','e768s-16','e768s-32','bm25s-8','bm25s-16','bm25s-32'))} of 80; whole-document link at 16k {w4['link'][0]}")
+def wall4(s, d): return st.median(r["wall_s"] for r in r4 if r["setting"] == s and r["depth"] == d)
+for d in (16384, 64000, 126976):
+    print(f"E4B median s at {d}: whole {wall4(f'full-{d}', d):.1f} (E2B {st.median(r['wall_s'] for r in base if r['depth']==d):.1f}); 16 short {wall4('e768s-16', d):.1f}; keyword 32 short {wall4('bm25s-32', d):.1f}")
+w127 = wall4("full-126976", 126976); k127 = wall4("bm25s-32", 126976)
+print(f"E4B 127k: whole {w127:.1f} s vs keyword 32 short {k127:.1f} s = {w127/k127:.0f}x; E4B keyword 32 short vs E2B 1.29 s = {k127/1.29:.2f}x the time")
+print("E4B vs E2B paired by trial (sign test, Holm over 28), from summary-e4b.txt:")
+for l in open(os.path.join(H, "summary-e4b.txt")):
+    if re.match(r"\s+(recall|link) (whole|e768s-16|bm25s-32) (all|127k)", l): print(" ", l.strip())
+print("\n== E4B figures as quoted in the article")
+print(f"E2B generation alone median {st.median(g0):.0f} tokens per second; E4B {st.median(gi):.0f}")
+print(f"E4B whole document recall at 127k: {w4['recall'][-1]} of 80")
+print(f"E4B keyword 32 short recall all lengths: {sum(t4('bm25s-32','recall'))} of 400; link {sum(t4('bm25s-32','link'))} of 400")
+up = sum(by4[(f'full-{d}', 'recall', d, i)]['right'] > b_['right'] for d in D for i in range(10)
+         for b_ in [next(r for r in base if r['task'] == 'recall' and r['depth'] == d and r['trial'] == i)])
+print(f"E4B whole document recall ahead of E2B on {up} of {len(D)*10} documents")
+print(f"E4B chat replies identical in each round: {rv['identical_by_round'][0]} of {rv['of']}")
+cells127 = [w4['link'][-1], max(whole['link'][-1], 0)] + [t4(s, 'link')[-1] for s in ('e768s-8','e768s-16','e768s-32','bm25s-8','bm25s-16','bm25s-32')] + \
+           [tot(s, 'link')[-1] for s in set(r['setting'] for r in rag)]
+print(f"link at 127k, best of every E2B and E4B setting: {max(cells127)} of 80")
