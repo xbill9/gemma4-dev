@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Long Contexts on Constrained Deployments: Gemma 4 E2B on a 4 GB GTX 1650 Ti</title>
+  <meta name="description" content="A 4 GB GTX 1650 Ti runs Gemma 4 E2B as accurately as an 8 GB RTX 3050, and on both cards E2B finds about one hidden code in eight in a 127k-token document. The 4 GB card takes 27 minutes to read it." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>A 4 GB laptop GPU runs Gemma 4 E2B, Google's smallest Gemma 4 model,
+as accurately as an 8 GB card, and neither card lets it read a long
+document well. In a 9,000-word document both find about two hidden codes
+in three, and the 4 GB card answers in about a minute. In a 68,000-word
+document both find about one in eight, and the 4 GB card takes 27
+minutes to read it.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-cover.404916a0.jpg" alt="Long Contexts on Constrained Deployments: Gemma 4 E2B on a 4 GB GTX 1650 Ti" /></figure>
+<p>On a 4 GB GTX 1650 Ti, Gemma 4 E2B holds a 127k-token document in
+2,326 to 2,596 MiB of the card. With byte-identical prompts on both
+cards, as served it found 140 facts against an 8 GB RTX 3050's 138, and
+no setting differed between the cards beyond chance.</p>
+<p>The card changes the wait. A fresh 16k-token document takes 72
+seconds to read, and a 127k one 27 minutes, 12.4 to 14.5 times the 3050.
+Thinking on with Google's sampling settings found 226 facts against 127
+with thinking off, as on the 3050, for 8 to 24 seconds more per
+request.</p>
+<p>So the model sets the limit and the card sets the wait. On a 4 GB
+card, use E2B on documents under 16k tokens, about 9,000 words. For
+anything longer, cut the document down before E2B sees it: a bigger card
+reads it faster and finds no more.</p>
+<p>This article provides a step by step test of Gemma 4 E2B with long
+documents on a 4 GB GTX 1650 Ti laptop GPU through llama.cpp, repeating
+the test run on an 8 GB RTX 3050 with the same documents, facts and
+seeds. Six server settings at 16k and 32k tokens, four of them out to
+127k, 460 requests and 70.9 hours.</p>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-long-context-1650ti">https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-long-context-1650ti</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>The 4 GB card finds what the 8 GB card finds.</strong> Paired
+trial by trial with the 3050 run, the largest gap in any setting was
+thinking on, 226 facts against 264, ahead in 25 trials and behind in 35
+(p = 0.245). The setting as served found 140 against 138.</p>
+<p><strong>Past 16k tokens, E2B as served finds few facts.</strong> At
+temperature 0 with thinking off it found 51, 14, 9, 4 and 9 of 80 codes
+at 16k, 32k, 64k, 98k and 127k tokens. The 3050 found 52, 14, 7, 4 and
+11.</p>
+<p><strong>Thinking on finds about twice as many.</strong> 226 facts
+against 127 with the same sampling and thinking off over 16k to 98k
+tokens, ahead in 42 trials and behind in 12 (p = 5.21e-5). At 98k its
+recall fell to 5 of 80, against 13 on the 3050.</p>
+<p><strong>A miss is a fact left out.</strong> In 1,840 recall answers
+across all settings, E2B gave no wrong code.</p>
+<p><strong>It finds what is near the start.</strong> As served, 48 of
+111 codes in the first third of the document, 20 of 108 in the middle
+and 10 of 101 in the last.</p>
+<p><strong>Reading the document is the wait.</strong> 71.6 seconds for
+16k tokens, 184 for 32k, 512 for 64k, 1,048 for 98k and 1,635 for 127k,
+at 232 down to 78 tokens per second.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 A 4 GB card holds E2B with a 131k-token context and finds the
+same facts as an 8 GB card.</li>
+<li>🟢 Under 16k tokens, E2B as served finds about two codes in three, a
+request in 73 seconds from cold.</li>
+<li>⚠️ Longer than that, turn thinking on, and expect minutes per new
+document.</li>
+<li>❌ From 64k tokens a new document takes 8.5 to 27 minutes to read,
+and without thinking E2B finds at most 15% of the facts.</li>
+</ul>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-1.png"
+alt="Table: Model, Card, Host, Server" /></p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An NVIDIA card with 4 GB, here a GTX 1650 Ti laptop GPU</li>
+<li>llama.cpp built with CUDA, here commit <code>7182ef7</code></li>
+<li>Python 3</li>
+<li>A clone of <a
+href="https://github.com/xbill9/gemma4-dev">gemma4-dev</a></li>
+</ul>
+<hr />
+<h4 id="step-1--the-same-test-as-the-3050">Step 1 — The Same Test as the
+3050</h4>
+<p>The test is the one from <a
+href="https://dev.to/gde/benchmarking-gemma-4-e2b-with-long-contexts-1jb9">Benchmarking
+Gemma 4 E2B with Long Contexts</a>. The document is the NVIDIA Linux
+driver README, cut to each length, with short made-up sentences inserted
+at line breaks. <strong>Recall</strong> hides eight access codes and
+asks for all of them as JSON. <strong>Linking</strong> hides two
+sentences per project, its lead and the lead's office, and asks for each
+project's city.</p>
+<blockquote>
+<p>The access code for project Cobalt is 858622.</p>
+<p>Project Ember is led by Mei Chen.</p>
+<p>Mei Chen works from the Cusco office.</p>
+</blockquote>
+<p>Each reply is scored by code, 0 to 8 facts per trial, 80 per length
+and task.</p>
+<p>The README is copied from the 3050 host and checked by SHA-256,
+because this laptop's driver README differs. Every request sent the same
+number of prompt tokens as its twin on the 3050, so the two runs pair
+trial by trial. The prompt cache is off, so every request reads its
+whole document.</p>
+<hr />
+<h4 id="step-2--six-settings">Step 2 — Six Settings</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-2.png"
+alt="Table: Setting, Cache, Drafter, Sampling, Thinking" /></p>
+<p>Two settings follow this card's own serving: the drafter drafts 1
+token, where the 3050 drafted 2, and E2B's per-layer table stays in
+system RAM. The no-drafter and sampled settings match the 3050's
+exactly, so for them the card is the only difference.</p>
+<p>The q8_0 and q4_0 settings ran at 16k and 32k. The other four ran out
+to 127k; with thinking on, 127k leaves too little room in the context
+for the thinking, so that setting stops at 98k.</p>
+<hr />
+<h4 id="step-3--recall-by-length">Step 3 — Recall by Length</h4>
+<p>Codes found, of 80, 1650 Ti / 3050:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-3.png"
+alt="Table: Length, 16k, 32k, 64k, 98k, 127k" /></p>
+<p>At 16k every setting finds about two codes in three on both cards.
+From 64k on, the settings without thinking find at most 11 of 80.
+Thinking on still finds 30 at 64k, and drops to 5 at 98k here, below the
+10 that thinking off found.</p>
+<hr />
+<h4 id="step-4--linking-two-facts">Step 4 — Linking Two Facts</h4>
+<p>Cities found, of 80, 1650 Ti / 3050:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-4.png"
+alt="Table: Length, 16k, 32k, 64k, 98k, 127k" /></p>
+<p>Thinking on leads at every length on both cards. Here it found 98
+cities against the 3050's 126, ahead in 11 trials and behind in 19 (p =
+0.2): fewer, within chance for ten trials per length.</p>
+<hr />
+<h4 id="step-5--the-two-cards-trial-by-trial">Step 5 — The Two Cards,
+Trial by Trial</h4>
+<p>Each trial ran with the same document and facts on both cards. A
+trial counts as ahead when one card found more of its 8 facts; the
+p-value is an exact sign test on those trials. All lengths each setting
+ran, recall and linking together:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-5.png"
+alt="Table: Setting, Facts, 1650 Ti / 3050, Trials ahead / behind, p" /></p>
+<p>None holds after correcting for the 24 tests this article runs
+(Holm). The settings at temperature 0 agree closely: as served, the two
+cards differed on 52 of 800 facts.</p>
+<p>The sampled settings use the same seed per trial on both cards, and
+their replies still part ways early, so they agree on fewer facts and
+pair less tightly.</p>
+<hr />
+<h4 id="step-6--thinking-the-drafter-and-the-cache">Step 6 — Thinking,
+the Drafter and the Cache</h4>
+<p>The same pairing within the 1650 Ti run:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-6.png"
+alt="Table: Comparison, Lengths, Facts, Trials ahead / behind, p, After correcting for 24 tests" /></p>
+<p>The q4_0 cache found fewer facts here as on the 3050, and neither
+run's gap survives the correction. On memory it saves little: the server
+started at 2,400 MiB with q4_0, 2,518 with f16 and 2,596 with q8_0.</p>
+<p>The drafter's gain shrinks with length on this card: generation 1.24x
+no drafter at 16k, 1.14x at 64k and 1.01x at 127k.</p>
+<hr />
+<h4 id="step-7--time">Step 7 — Time</h4>
+<p>Medians of the 20 requests at each length, as served:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-7.png"
+alt="Table: Length, Reading the document, Reading speed, vs 3050, Generation, Whole request" /></p>
+<p>Reading is almost the whole wait, and the gap to the 3050 widens with
+length. Generation runs at 0.36 to 0.49 of the 3050's with the drafter.
+With thinking on, replies grew to a median of 631 tokens and each
+request took 8.4 to 24.4 seconds longer than with thinking off. The card
+drew a median of 39.6 W at the end of a request.</p>
+<p>These are cold reads, with the prompt cache off. In a conversation
+that keeps the document in context, llama.cpp reuses what it has read;
+how much of the wait that saves on this card was not measured here.</p>
+<hr />
+<h4
+id="mag_right-tip-price-a-long-document-in-minutes-before-you-send-it">🔎
+Tip: Price a Long Document in Minutes Before You Send It</h4>
+<p>On a small card, the length of the document sets the wait more than
+the length of the answer. Time one cold request at the length you plan
+to send: here it was 73 seconds at 16k and 27 minutes at 127k. If the
+answer needs a fresh document each time, keep it short; if it needs one
+long document asked many times, keep it in context so it is read
+once.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/medium/img/devto-gemma4-e2b-long-context-1650ti-table-8.png"
+alt="Table: 1650 Ti, 4 GB, 3050, 8 GB" /></p>
+<p><strong>Pros and cons</strong></p>
+<ul>
+<li><strong>1650 Ti.</strong> 🟢 Holds a 131k-token context in 2,326 to
+2,596 MiB and finds the same facts. ❌ 13 to 14 times slower to read a
+new document, so long documents cost minutes.</li>
+<li><strong>3050.</strong> 🟢 Reads 127k tokens in under 2 minutes and
+generates twice as fast. ❌ Twice the card, and no more facts
+found.</li>
+</ul>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p><strong>Under 16k tokens (about 9,000 words): E2B as served, on
+either card.</strong> It finds about two codes in three; on the 1650 Ti
+a cold request takes about 73 seconds.</p>
+<p><strong>Longer documents: cut them down before E2B sees
+them.</strong> From 32k tokens on, E2B as served found at most 14 of 80
+codes on either card. Thinking on with Google's sampling settings finds
+about twice as many and here still missed more than half at every length
+from 32k; each new document also takes 3.1 to 17.5 minutes to read on
+this card.</p>
+<p><strong>Card: the 4 GB one, for short documents.</strong> The 8 GB
+card reads 12 to 15 times faster and finds the same facts.</p>
+<p><strong>Cache: f16.</strong> q8_0 and q4_0 save no memory worth
+having, and q4_0 found fewer facts on both cards.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to find whether Gemma 4 E2B uses a long
+document as well on a 4 GB card as on an 8 GB one. The key to the
+solution was sending both cards byte-identical documents with the same
+facts and seeds, and pairing the replies trial by trial. The results
+were:</p>
+<ul>
+<li>🟢 Same facts found: as served 140 against 138, no setting different
+beyond chance.</li>
+<li>🟢 The whole 131k-token context fits in 2,326 to 2,596 MiB of the 4
+GB card.</li>
+<li>🟢 Thinking on found 226 facts against 127 with thinking off (p =
+5.21e-5).</li>
+<li>⚠️ As served, E2B found 51 of 80 codes at 16k and 4 to 14 from 32k
+on.</li>
+<li>❌ Reading takes 71.6 seconds at 16k and 1,635 at 127k, 12.8x to
+14.2x the 3050.</li>
+</ul>
+<p>Scope: one GTX 1650 Ti Max-Q laptop GPU with 4 GB in one laptop,
+llama.cpp <code>7182ef7</code>, Gemma 4 E2B as an exact Q4_0 repack of
+Google's QAT weights, one request at a time, 2026-11-27 to 30. The 3050
+figures come from its run of 2026-11-25 and 26 on the same commit,
+weights and prompts, on a different host and driver. The drafter drafted
+1 token here and 2 there, and the per-layer table sat in system RAM here
+and on the card there; the no-drafter and sampled settings differ only
+in the card and host. The q8_0 and q4_0 caches ran at 16k and 32k only.
+One document, the NVIDIA Linux driver README; ten trials per length and
+task. The article runs 24 paired tests; corrected for that number
+(Holm), the gains from thinking on hold and nothing else does. "Level"
+means no gap beyond chance.</p>
+<p>The strategy for testing a small model with a long document on a 4 GB
+GPU was validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-long-context-1650ti/evidence">This
+article's evidence: scripts and outputs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-1650ti-2b-q4_0/benchmarks/runs/2026-11-27-longctx-e2b-1650ti">The
+1650 Ti run: replies, logs and the test script</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-11-25-longctx-e2b-3050oem">The
+3050 run</a></li>
+<li><a
+href="https://dev.to/gde/benchmarking-gemma-4-e2b-with-long-contexts-1jb9">Benchmarking
+Gemma 4 E2B with Long Contexts</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 repack of Gemma 4 E2B QAT</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
