@@ -1,18 +1,18 @@
 ---
 title: "Long Contexts on Constrained Deployments: Gemma 4 E2B on a 4 GB GTX 1650 Ti"
 published: false
-description: "On a 4 GB GTX 1650 Ti, Gemma 4 E2B holds a 127k-token document in under 2,600 MiB of card memory and finds the same facts in it as on an 8 GB RTX 3050: no setting differed between the cards beyond chance. It reads 12 to 15 times slower: 27 minutes for 127k tokens."
+description: "A 4 GB GTX 1650 Ti runs Gemma 4 E2B as accurately as an 8 GB RTX 3050, and on both cards E2B finds about one hidden code in eight in a 127k-token document. The 4 GB card takes 27 minutes to read it."
 tags: gemma, llm, benchmark, ai
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/devto-cover.404916a0.jpg
 ---
 
-A cheap 4 GB laptop graphics card can run Google's smallest Gemma 4 model on a 68,000-word document and find as much in it as a card with twice the memory. It is slow: about a minute to read a 9,000-word document and 27 minutes to read the 68,000-word one.
+A 4 GB laptop GPU runs Gemma 4 E2B, Google's smallest Gemma 4 model, as accurately as an 8 GB card, and neither card lets it read a long document well. In a 9,000-word document both find about two hidden codes in three, and the 4 GB card answers in about a minute. In a 68,000-word document both find about one in eight, and the 4 GB card takes 27 minutes to read it.
 
 On a 4 GB GTX 1650 Ti, Gemma 4 E2B holds a 127k-token document in 2,326 to 2,596 MiB of the card. With byte-identical prompts on both cards, as served it found 140 facts against an 8 GB RTX 3050's 138, and no setting differed between the cards beyond chance.
 
 The card changes the wait. A fresh 16k-token document takes 72 seconds to read, and a 127k one 27 minutes, 12.4 to 14.5 times the 3050. Thinking on with Google's sampling settings found 226 facts against 127 with thinking off, as on the 3050, for 8 to 24 seconds more per request.
 
-On a 4 GB card, use E2B on documents under 16k tokens, and turn thinking on for anything longer. Beyond 32k each new document costs minutes to read, and E2B still misses more than half the facts.
+So the model sets the limit and the card sets the wait. On a 4 GB card, use E2B on documents under 16k tokens, about 9,000 words. For anything longer, cut the document down before E2B sees it: a bigger card reads it faster and finds no more.
 
 This article provides a step by step test of Gemma 4 E2B with long documents on a 4 GB GTX 1650 Ti laptop GPU through llama.cpp, repeating the test run on an 8 GB RTX 3050 with the same documents, facts and seeds. Six server settings at 16k and 32k tokens, four of them out to 127k, 460 requests and 70.9 hours.
 
@@ -212,11 +212,11 @@ On a small card, the length of the document sets the wait more than the length o
 
 #### So, Which One?
 
-**Under 16k tokens: E2B as served, on either card.** It finds about two codes in three; on the 1650 Ti a cold request takes about 73 seconds.
+**Under 16k tokens (about 9,000 words): E2B as served, on either card.** It finds about two codes in three; on the 1650 Ti a cold request takes about 73 seconds.
 
-**16k to 64k tokens on a 4 GB card: E2B with thinking on and Google's sampling settings.** It finds about twice as many facts, and each new document takes 1.2 to 8.5 minutes to read.
+**Longer documents: cut them down before E2B sees them.** From 32k tokens on, E2B as served found at most 14 of 80 codes on either card. Thinking on with Google's sampling settings finds about twice as many and here still missed more than half at every length from 32k; each new document also takes 3.1 to 17.5 minutes to read on this card.
 
-**Beyond 64k tokens: cut the document down.** On this card a new document takes 17.5 to 27 minutes to read, and E2B found at most 23 of 80 facts in one.
+**Card: the 4 GB one, for short documents.** The 8 GB card reads 12 to 15 times faster and finds the same facts.
 
 **Cache: f16.** q8_0 and q4_0 save no memory worth having, and q4_0 found fewer facts on both cards.
 
