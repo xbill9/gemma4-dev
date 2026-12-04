@@ -6,7 +6,9 @@ tags: gemma, llm, benchmark, ai
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-long-context-1650ti/devto-cover.404916a0.jpg
 ---
 
-Gemma 4 E2B holds a 127k-token document on a 4 GB laptop GPU, in 2,326 to 2,596 MiB of the card, and finds as much in it as on an 8 GB RTX 3050. With byte-identical prompts on both cards, as served it found 140 facts against the 3050's 138, and no setting differed between the cards beyond chance.
+A cheap 4 GB laptop graphics card can run Google's smallest Gemma 4 model on a 68,000-word document and find as much in it as a card with twice the memory. It is slow: about a minute to read a 9,000-word document and 27 minutes to read the 68,000-word one.
+
+On a 4 GB GTX 1650 Ti, Gemma 4 E2B holds a 127k-token document in 2,326 to 2,596 MiB of the card. With byte-identical prompts on both cards, as served it found 140 facts against an 8 GB RTX 3050's 138, and no setting differed between the cards beyond chance.
 
 The card changes the wait. A fresh 16k-token document takes 72 seconds to read, and a 127k one 27 minutes, 12.4 to 14.5 times the 3050. Thinking on with Google's sampling settings found 226 facts against 127 with thinking off, as on the 3050, for 8 to 24 seconds more per request.
 
