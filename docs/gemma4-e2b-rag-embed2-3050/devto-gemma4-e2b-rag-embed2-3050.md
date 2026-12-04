@@ -1,18 +1,18 @@
 ---
 title: "Two Gemma Models on One 8 GB GPU: E2B and EmbeddingGemma 2 for Retrieval"
 published: false
-description: "Gemma 4 E2B and EmbeddingGemma 2 share one 8 GB RTX 3050 in 5,291 MiB, with 2.9 GB to spare. With retrieval, E2B finds 77 of 80 facts in a 127k-token document, against 11 with the whole document in its prompt, and answers in about a second instead of two minutes."
+description: "Two different Gemma models share one 8 GB RTX 3050: Gemma 4 E2B and EmbeddingGemma 2 run side by side in 5,291 MiB, with 2.9 GB to spare. Together they make a retrieval setup that finds 77 of 80 facts in a 127k-token document, against 11 for E2B alone."
 tags: gemma, rag, embeddings, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-rag-embed2-3050/devto-cover.77c8a4dc.jpg
 ---
 
-Two Gemma models fit on one 8 GB GPU. Gemma 4 E2B, served with its full 131,072-token context and its drafter, and EmbeddingGemma 2 sit side by side on an RTX 3050 in 5,291 MiB, with 2.9 GB of the card still free. Each runs in its own llama.cpp server on the same build.
+Running two models on one GPU works on small cards too. An 8 GB RTX 3050 holds two different Gemma models at the same time: Gemma 4 E2B, which answers questions, and EmbeddingGemma 2, which searches documents. Each runs in its own llama.cpp server on its own port, and together they use 5,291 MiB of the card's 8,192, with 2.9 GB to spare. Shrink the search model's batch and it needs 602 MiB, which leaves room to swap E2B for the larger E4B at its full context (7,215 MiB in all).
 
-The pair is a complete retrieval setup on one card: EmbeddingGemma 2 picks the passages, E2B reads them and answers. On a 127k-token document with eight facts hidden in it, E2B with the whole document in its prompt found 11 of 80 facts in 117 seconds per question. Given the 32 best passages from keyword search, it found 77 of 80 in about 1.3 seconds; given EmbeddingGemma 2's 16 best, 44 of 80 in 0.8 seconds, after a 17.5-second index built once per document.
+In a retrieval loop the two take turns. Working at the same moment, each runs at about half speed. Sharing the card changed none of E2B's answers.
 
-E4B fits beside EmbeddingGemma 2 too, at its full context, once the embedding server's batch is cut to 2,048 tokens: 7,215 MiB in all. The 12B fits only with its context cut to 16,384 tokens.
+Together the pair is a search-then-answer setup on one card, and it fixes E2B's weakness with long documents. In a 127k-token document with eight facts hidden in it, E2B with the whole document in its prompt found 11 of 80 in 117 seconds per question. Given the 32 best passages from keyword search, it found 77 of 80 in about 1.3 seconds; given EmbeddingGemma 2's 16 best, 44 of 80 in 0.8 seconds, after a 17.5-second index built once per document.
 
-This article provides a step by step guide to serving a Gemma 4 generator and EmbeddingGemma 2 on one 8 GB card with llama.cpp, with what each costs the other, and a retrieval test against the whole-document results of the earlier long-context study.
+This article provides a step by step guide to serving two Gemma models on one 8 GB card with llama.cpp: how to start them, what memory each takes, what each costs the other, what else fits, and a retrieval test against the whole-document results of the earlier long-context study.
 
 https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-rag-embed2-3050
 
@@ -254,7 +254,7 @@ The card held 5,301 MiB on every one of 1,620 E2B requests, with both servers up
 
 #### Summary
 
-The goal of this article was to find out whether a Gemma 4 generator and EmbeddingGemma 2 can share one 8 GB card, and what retrieval does for E2B on long documents. The key to the solution was the same documents, facts and scorer as the earlier long-context study, so every retrieved answer pairs with a whole-document answer. The results were:
+The goal of this article was to run two different Gemma models on one 8 GB card, a Gemma 4 generator and EmbeddingGemma 2, and to find out what retrieval does for E2B on long documents. The key to the solution was the same documents, facts and scorer as the earlier long-context study, so every retrieved answer pairs with a whole-document answer. The results were:
 
 - 🟢 E2B and EmbeddingGemma 2 fit together in 5,291 MiB of 8,192.
 - 🟢 E4B fits beside EmbeddingGemma 2 at its full context in 7,215 MiB; the 12B only at 16,384 tokens.
