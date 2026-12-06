@@ -1,12 +1,14 @@
 ---
-title: "EmbeddingGemma 2 at 877 Tokens per Second on a Laptop's Integrated Radeon GPU"
+title: "EmbeddingGemma 2 on the Free GPU Inside a Ryzen Laptop"
 published: false
-description: "EmbeddingGemma 2 embeds 877 tokens per second on the Radeon iGPU of a Ryzen 5 7530U laptop through llama.cpp's Vulkan backend, 2.3x the CPU, which makes running it locally viable. Its embeddings are 99.998% similar to sentence-transformers fp32 or better, and every ranking is kept."
+description: "The Radeon GPU inside a Ryzen 5 7530U comes with the laptop, and EmbeddingGemma 2 fits it: the weights sit in the 2 GiB the firmware already reserves for the GPU, and it embeds 877 tokens per second through llama.cpp Vulkan, 2.3x the CPU, 99.998% similar to sentence-transformers fp32 or better."
 tags: gemma, embeddings, vulkan, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/embeddinggemma2-radeon-igpu/devto-cover.71f62adc.jpg
 ---
 
-EmbeddingGemma 2 embeds 877 tokens per second on the integrated Radeon GPU of a Ryzen 5 7530U laptop, through llama.cpp's Vulkan backend. That makes it viable to run locally: a 6,898-token document takes 7.9 seconds and a short query under 0.15, one request at a time, with no cloud API and 2.3x faster than the same laptop's CPU.
+A Ryzen laptop has a GPU built into its processor, and EmbeddingGemma 2 is a great match for it. The model is small enough to live in the GPU's memory and does its work in one large batch per input, which is what a GPU is for. On the integrated Radeon of a Ryzen 5 7530U, through llama.cpp's Vulkan backend, it embeds 877 tokens per second, 2.3x the same laptop's CPU: a 6,898-token document in 7.9 seconds and a short query in under 0.15, one request at a time.
+
+The GPU comes for free. It ships inside the processor the laptop already has, and the firmware reserves 2 GiB of the 8 GiB of RAM for it whether anything runs there or not. The 1.1 GB of F32 weights sit in that reserve: the server adds 1,355 MiB to it, and 1,218 MiB of shared system memory besides. No extra card, no cloud API and no per-request bill.
 
 The embeddings hold up too. Against sentence-transformers in fp32 on the CPU, they are 99.998% similar or better over nine texts of 16 to 6,898 tokens, and no ranking changes.
 
@@ -19,6 +21,8 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2
 ---
 
 #### The Findings
+
+**The model fits in memory the laptop already gives the GPU.** The server takes 1,355 MiB of the 2,048 MiB carve-out, which the operating system never sees: the kernel reports 5,773 MiB of the 8 GiB with or without the server.
 
 **The iGPU embeds 877 tokens per second on a 6,898-token document and 1,206 on a 1,818-token one.** The CPU manages 381 and 617.
 
@@ -286,7 +290,7 @@ $ python3 tensor_sha.py embeddinggemma-2-F32.gguf
 
 #### So, Which One?
 
-For search and retrieval, serve the F32 GGUF on the iGPU with flash attention on. At 877 tokens per second it reads a long document in less than half the CPU's time, and over all 36 pairs of texts it moves a similarity by 0.12 percentage points at most.
+For search and retrieval, serve the F32 GGUF on the iGPU with flash attention on. The GPU is already in the laptop, and the model fits in the memory reserved for it. At 877 tokens per second it reads a long document in less than half the CPU's time, and over all 36 pairs of texts it moves a similarity by 0.12 percentage points at most.
 
 For numbers that need to match the reference, use the CPU-only build at the full context, or the GPU with flash attention off when every input is under 2k tokens. Keep bf16 for a GPU with bf16 hardware.
 
@@ -294,9 +298,9 @@ For numbers that need to match the reference, use the CPU-only build at the full
 
 #### Summary
 
-The goal of this article was to serve EmbeddingGemma 2 on a laptop's integrated Radeon GPU and measure how close it comes to the reference. The key to the solution was llama.cpp's Vulkan backend with an F32 GGUF, checked text by text against sentence-transformers in fp32. The results were:
+The goal of this article was to serve EmbeddingGemma 2 on the GPU that comes inside a Ryzen laptop's processor and measure how close it comes to the reference. The key to the solution was llama.cpp's Vulkan backend with an F32 GGUF, checked text by text against sentence-transformers in fp32. The results were:
 
-- 🟢 877 tokens per second on the iGPU at 6,898 tokens, 2.30x the CPU, fast enough to run locally.
+- 🟢 The iGPU is a great match at no extra cost: the weights sit in the 2 GiB carve-out the firmware already reserves, and it embeds 877 tokens per second at 6,898 tokens, 2.30x the CPU.
 - 🟢 99.998% similar to the reference or better over 16 to 6,898 tokens, with every ranking kept and no similarity moved more than 0.12 percentage points.
 - 🟢 F32 beats bf16 on this GPU: 99.998% against 99.9975% worst case, and 877 against 663 tokens per second.
 - ⚠️ The long-input error comes from Vulkan flash attention: 99.9998% on and 99.999978% off at 1,818 tokens.
