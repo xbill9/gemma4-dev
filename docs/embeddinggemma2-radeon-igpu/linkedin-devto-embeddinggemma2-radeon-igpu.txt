@@ -1,0 +1,15 @@
+EmbeddingGemma 2 on the Free GPU Inside a Ryzen Laptop
+
+The Radeon GPU inside a Ryzen 5 7530U comes with the laptop, and EmbeddingGemma 2 fits it: the weights sit in the 2 GiB the firmware already reserves for the GPU, and it embeds 877 tokens per second through llama.cpp Vulkan, 2.3x the CPU, 99.998% similar to sentence-transformers fp32 or better.
+
+What is in it:
+
+- 🟢 The iGPU is a great match at no extra cost: the weights sit in the 2 GiB carve-out the firmware already reserves, and it embeds 877 tokens per second at 6,898 tokens, 2.30x the CPU.
+- 🟢 99.998% similar to the reference or better over 16 to 6,898 tokens, with every ranking kept and no similarity moved more than 0.12 percentage points.
+- 🟢 F32 beats bf16 on this GPU: 99.998% against 99.9975% worst case, and 877 against 663 tokens per second.
+- ⚠️ The long-input error comes from Vulkan flash attention: 99.9998% on and 99.999978% off at 1,818 tokens.
+
+dev.to (Google Developer Experts): https://dev.to/gde/embeddinggemma-2-on-the-free-gpu-inside-a-ryzen-laptop-och
+Medium: https://medium.com/@xbill999/embeddinggemma-2-on-the-free-gpu-inside-a-ryzen-laptop-4ae541f0c842
+Substack: https://xbill9.substack.com/p/embeddinggemma-2-on-the-free-gpu
+GitHub: https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-r57530u-embed2
