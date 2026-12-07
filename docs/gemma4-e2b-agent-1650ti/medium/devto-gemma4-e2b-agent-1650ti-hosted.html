@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Agents on Constrained Deployments: Gemma 4 E2B on a 4 GB GTX 1650 Ti</title>
+  <meta name="description" content="Gemma 4 E2B on a 4 GB laptop GTX 1650 Ti answered the same tool-calling tasks as on an 8 GB RTX 3050, level in five of six settings. Thinking on with a new conversation per task reached 322 of 500, against 323 on the 3050, at 2.03x the time." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>Gemma 4 E2B on a 4 GB laptop GTX 1650 Ti answers the same
+tool-calling tasks it answers on an 8 GB RTX 3050. As served, with its
+drafter and thinking off, it answered 89 of 500 lookup tasks against the
+3050's 83. Five of the six settings were level between the cards; with
+no drafter the 1650 Ti answered 64 against 107.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-cover.a545de6c.jpg" alt="Agents on Constrained Deployments: Gemma 4 E2B on a 4 GB GTX 1650 Ti" /></figure>
+<p>The setting that matters is the same on both cards: thinking on, with
+a new conversation per task, answered 322 of 500 here and 323 on the
+3050. It took 5.16 hours for the 500 tasks, 2.03 times the 3050's time,
+and the card used 2,326 MiB.</p>
+<p>For an E2B agent on a 4 GB card, turn thinking on and start a new
+conversation per task. One run of each setting, 50 sessions of 10
+tasks.</p>
+<p>This article provides a step by step test of Gemma 4 E2B as a
+tool-calling agent on a 4 GB laptop GPU: the 4-bit QAT build on a GTX
+1650 Ti Max-Q through llama.cpp, run on the same workspaces and
+questions as an RTX 3050 study. The model searched a workspace of text
+files with four tools to answer questions about services, in six server
+settings, 3,000 tasks in all.</p>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-agent-1650ti">https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-agent-1650ti</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>The 4 GB card gives the same answers as the 3050.</strong>
+Five of six settings level, session by session, including as served and
+the best setting: 322 of 500 against 323. With no drafter the 1650 Ti
+fell behind, 64 against 107.</p>
+<p><strong>Thinking on and a new conversation per task are the two
+levers.</strong> Thinking on lifted E2B from 91 to 189 of 500 (p =
+9.85e-5). A new conversation per task lifted it from 89 to 173 as
+served, and from 189 to 322 with thinking on. All three hold after
+correction.</p>
+<p><strong>The drafter and Google's sampling settings change no
+answers.</strong> 89 with the drafter against 64 without, and 91 with
+Google's sampling against 64 at temperature 0, both level.</p>
+<p><strong>The 1650 Ti takes 2.0 to 5.7 times the 3050's time.</strong>
+It reads new text at 187 to 299 tokens per second against the 3050's
+2,410 to 3,529, and agent requests are mostly reading. The whole study
+took 18.2 hours against 6.0.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 E2B fits a 4 GB card as an agent server, in 2,326 to 2,518 MiB,
+and answers as it does on an 8 GB card.</li>
+<li>⚠️ Turn thinking on and start a new conversation per task: 322 of
+500.</li>
+<li>❌ Even then it misses 178 of 500 tasks and spends 57.6 seconds per
+right answer.</li>
+</ul>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-1.png"
+alt="Table: Model, Card, Against, Server" /></p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An NVIDIA card with 4 GB, here a laptop GTX 1650 Ti</li>
+<li>llama.cpp built with CUDA, here commit <code>7182ef7</code></li>
+<li>Python 3</li>
+<li>A clone of <a
+href="https://github.com/xbill9/gemma4-dev">gemma4-dev</a></li>
+</ul>
+<hr />
+<h4 id="step-1--the-test">Step 1 — The Test</h4>
+<p>Each session builds a workspace of plain-text files from a fixed
+seed: a deploy manifest naming 12 services with their config file and
+owner, one config file per service with a <code>listen_port</code> line,
+an on-call roster with pager numbers, one log per service with a single
+<code>ERROR</code> line, and six notes files. Lines of filler from the
+NVIDIA driver README surround every fact, so reading one file adds about
+a thousand tokens to the conversation.</p>
+<p>The filler comes from the 3050 host's copy of the README, kept with
+the run, so the 50 workspaces on the 1650 Ti are byte for byte the
+3050's.</p>
+<p>The model gets four tools through the OpenAI <code>tools</code>
+field:</p>
+<ul>
+<li><code>list_files(dir)</code> lists a directory</li>
+<li><code>read_file(path, start_line)</code> returns up to 60 lines</li>
+<li><code>search(text)</code> returns up to 15 matching lines with file
+and line number</li>
+<li><code>submit_answer(answer)</code> records the answer</li>
+</ul>
+<p>Ten questions per session, four kinds:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-2.png"
+alt="Table: Kind, Question, Path to the answer" /></p>
+<p>The system prompt tells the model to use the tools, submit just the
+answer, and not guess. A task allows 12 tool calls. Scoring is by code:
+the digits of the submitted answer, or the last number of 3 to 6 digits
+in a reply with no tool call, must equal the stored answer.</p>
+<hr />
+<h4 id="step-2--six-settings">Step 2 — Six Settings</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-3.png"
+alt="Table: Setting, Drafter, Sampling, Thinking, Conversation" /></p>
+<p>"As served" is how E2B serves on each card. The 1650 Ti drafts 1
+token and keeps the per-layer embedding table in system RAM; the 3050
+drafts 2 and keeps the table on the card. In one conversation per
+session, every tool result stays in context for the next question, as in
+a coding-assistant session; with one per task, each question starts from
+the system prompt on the same workspace. Replies are capped at 1,024
+tokens, and 8,192 with thinking on.</p>
+<p>No session came near the 131,072-token context: the longest
+conversation on the 1650 Ti held 71,267 tokens, with no drafter.</p>
+<hr />
+<h4 id="step-3--answers-on-both-cards">Step 3 — Answers on Both
+Cards</h4>
+<p>Tasks answered right, of 500, the same tasks on both cards:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-4.png"
+alt="Table: Setting, 1650 Ti, 3050, Sessions ahead / behind on the 1650 Ti, p" /></p>
+<p>The comparison is session by session: total right per session on each
+card, with an exact sign test over the sessions where the cards differ.
+None of the six gaps holds on that test after correction for the 11
+tests in this article.</p>
+<p>The sign test counts sessions ahead and behind and ignores by how
+much. A Wilcoxon signed-rank test on the per-session differences, which
+weighs the size, agrees on five settings and puts the 1650 Ti behind
+with no drafter: p = 0.0208 after correction. Resampling the 50 sessions
+puts its shortfall at 17 to 70 tasks in 95% of draws.</p>
+<p>The cards agree on totals more than on single tasks. As served, the
+same task ended right on one card and not the other 92 times in 500: 49
+times on the 1650 Ti only and 43 on the 3050 only. Greedy text depends
+on the card and the drafter length, so after the first few replies the
+two conversations differ.</p>
+<hr />
+<h4 id="step-4--how-the-misses-look">Step 4 — How the Misses Look</h4>
+<p>How each task ended on the 1650 Ti, of 500:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-5.png"
+alt="Table: Right, Wrong number, Gave up in prose, Out of tool calls" /></p>
+<p><strong>With thinking off, E2B gives up.</strong> The most common
+reply with no answer, as served, opens with <em>"I have searched the
+available files and found no information"</em>. The 3050 run gave up on
+217 tasks as served against 228 here.</p>
+<p><strong>A new conversation turns giving up into searching.</strong>
+As served in a new conversation, E2B gave up in prose on 73 tasks
+against 228, and ran out of its 12 tool calls on 130.</p>
+<p><strong>Thinking on submits through the tool.</strong> With thinking
+on and a new conversation per task, 426 of 500 answers went through
+<code>submit_answer</code>, against 27 as served.</p>
+<hr />
+<h4 id="step-5--one-conversation-or-a-new-one-per-task">Step 5 — One
+Conversation or a New One per Task</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-6.png"
+alt="Table: Setting, One conversation, New conversation per task, Sessions ahead / behind, p, After correction" /></p>
+<p>On the 3050 the same comparisons gave 83 against 186 and 204 against
+323. As served in one conversation, the median conversation held 29,079
+tokens by the last question of a session on the 1650 Ti, and E2B
+answered 2 of 50 last questions.</p>
+<p>Right answers by kind, of 150 port, 150 pager, 100 error and 100
+owner questions:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-7.png"
+alt="Table: Port, Pager, Error, Owner" /></p>
+<p>Port and pager questions need the manifest, then a second file. As
+served E2B answered 25 of those 300 on the 1650 Ti, and 99 with thinking
+on in one conversation; the 3050 answered 10 and 110.</p>
+<hr />
+<h4 id="step-6--the-drafter-sampling-and-thinking">Step 6 — The Drafter,
+Sampling and Thinking</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-8.png"
+alt="Table: Comparison, Right, Sessions ahead / behind, p, After correction" /></p>
+<p>Thinking on and off are compared both with Google's sampling
+settings. With thinking on, E2B thought in 1,536 of 1,647 requests in
+one conversation and in all 3,484 with a new conversation per task.</p>
+<p>All 11 tests in the article are paired by session and corrected with
+Holm: the six between cards in Step 3, the two in Step 5 and the three
+here.</p>
+<hr />
+<h4 id="step-7--time-and-memory">Step 7 — Time and Memory</h4>
+<p>Wall clock for the 500 tasks:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-9.png"
+alt="Table: Setting, 1650 Ti, 3050, 1650 Ti / 3050, Seconds per right answer, 1650 Ti" /></p>
+<p><strong>Reading sets the pace.</strong> Agent replies are short, a
+median of 20 tokens as served, and each request re-reads the tool
+results added since the last one. The 1650 Ti read new text at a median
+of 193 tokens per second as served against the 3050's 2,410, 12.5 times
+slower; it generated at 78.9 tokens per second against 154.5.</p>
+<p><strong>Thinking narrows the gap.</strong> With thinking on, replies
+grow to a median of 161 to 183 tokens, generation takes a larger share
+of each request, and the 1650 Ti's time falls to 2.03 to 2.29 times the
+3050's.</p>
+<p><strong>The drafter pays less here.</strong> It lifted generation
+1.24 times on the 1650 Ti against 1.62 on the 3050, with 0.841 of
+drafted tokens accepted.</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-10.png"
+alt="Table: 1650 Ti, 3050" /></p>
+<hr />
+<h4 id="mag_right-tip-compare-two-cards-by-sessions-not-transcripts">🔎
+Tip: Compare Two Cards by Sessions, Not Transcripts</h4>
+<p>The same greedy setting on two cards writes different text. As
+served, the first request of a task had the same length on both cards in
+51 of 500 tasks, so the conversations differ from early on, and 92 tasks
+ended right on one card only. Totals per session are what stay level.
+Pair the cards by session, test the sessions that differ, and read
+single transcripts only as examples.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/medium/img/devto-gemma4-e2b-agent-1650ti-table-11.png"
+alt="Table: 1650 Ti, 4 GB, 3050, 8 GB" /></p>
+<p><strong>Pros and cons</strong></p>
+<ul>
+<li><strong>1650 Ti.</strong> 🟢 Same answers as the 3050 in five of six
+settings, including the best, with the full context in 2,518 MiB of a 4
+GB laptop card. ❌ 2.0 to 5.7 times the 3050's time; the best setting
+took 5.16 hours for 500 tasks.</li>
+<li><strong>3050.</strong> 🟢 Reads new text 11.8 to 13.3 times faster,
+so tool results cost little. ❌ Needs a desktop with an 8 GB card for
+the same answers.</li>
+</ul>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p><strong>An E2B agent on a 4 GB card: thinking on, Google's sampling
+settings, a new conversation per task.</strong> It answered 322 of 500,
+the same as on the 3050, at 57.6 seconds per right answer.</p>
+<p><strong>With thinking off, the 1650 Ti answers 64 to 173 of
+500.</strong> Short replies are fast to generate, but each request
+re-reads the tool results at under 300 tokens per second.</p>
+<p><strong>E2B as an agent: still misses 178 of 500 at its
+best.</strong> On an 8 GB card, <a
+href="https://dev.to/gde/gemma-4-as-an-agent-on-an-8-gb-gpu-e2b-e4b-or-12b-4l8">the
+3050 study</a> found Gemma 4 12B answering 485 of 500 as served.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to find whether Gemma 4 E2B works as a
+tool-calling agent on a 4 GB laptop card as it does on an 8 GB desktop
+card. The key to the solution was the same 500 tasks on byte-identical
+workspaces on both cards, scored by code from what the model submitted
+and compared session by session. The results were:</p>
+<ul>
+<li>🟢 The 1650 Ti answered level with the 3050 in five of six settings:
+89 against 83 as served.</li>
+<li>⚠️ With no drafter it trailed, 64 against 107.</li>
+<li>🟢 Thinking on with a new conversation per task answered 322 of 500,
+against 323 on the 3050.</li>
+<li>⚠️ Thinking on lifted E2B from 91 to 189 (p = 9.85e-5); a new
+conversation per task from 89 to 173 as served.</li>
+<li>🟢 The drafter and Google's sampling changed no answers.</li>
+<li>❌ The 1650 Ti took 2.03 to 5.69 times the 3050's time, reading new
+text 11.8 to 13.3 times slower.</li>
+<li>🟢 E2B serves the full 131,072-token context in 2,326 to 2,518 MiB,
+at a median of 39.7 W.</li>
+</ul>
+<p>Scope: one GTX 1650 Ti Max-Q with 4 GB in one laptop against one RTX
+3050 OEM with 8 GB in one desktop, llama.cpp <code>7182ef7</code> on
+both, Gemma 4 E2B as exact Q4_0 repacks of Google's QAT weights, one
+request at a time, 2026-12-01 to 02 on the 1650 Ti. Each card ran its
+own serving setting: the drafter at 1 token with the per-layer table in
+system RAM on the 1650 Ti, and at 2 tokens with the table on the card on
+the 3050. One kind of workspace, generated text files with one fact per
+line, four tools and four question kinds; real repositories, longer tool
+outputs and other tool sets are untested. 50 sessions per setting, one
+run each, one seed per task for the sampled settings. Sessions 42 to 49
+of the new-conversation setting as served ran on 2026-12-02, after the
+other five settings, on the same server settings. The article reports 11
+paired tests; corrected for that number (Holm), thinking on and a new
+conversation per task hold, and the six differences between cards are
+level on the sign test; a Wilcoxon signed-rank test puts the no-drafter
+setting behind on the 1650 Ti (evidence/stat_audit.txt). "Level" means
+no gap beyond chance.</p>
+<p>The strategy for testing a small model as an agent on a constrained
+GPU was validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-agent-1650ti/evidence">This
+article's evidence: scripts and outputs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-1650ti-2b-q4_0/benchmarks/runs/2026-12-01-agent-e2b-1650ti">The
+1650 Ti run</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-11-26-agent-e2b-3050oem">The
+3050 run</a></li>
+<li><a
+href="https://dev.to/gde/gemma-4-as-an-agent-on-an-8-gb-gpu-e2b-e4b-or-12b-4l8">Gemma
+4 as an Agent on an 8 GB GPU: E2B, E4B or 12B?</a></li>
+<li><a
+href="https://dev.to/gde/benchmarking-gemma-4-e2b-with-long-contexts-1jb9">Benchmarking
+Gemma 4 E2B with Long Contexts</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 repack of Gemma 4 E2B QAT</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
