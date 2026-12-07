@@ -1,5 +1,5 @@
 ---
-title: "EmbeddingGemma 2 on a 13th-Gen Intel Laptop: Flash Attention Off Again"
+title: "EmbeddingGemma 2 on the Intel Xe GPU You Already Have"
 published: false
 description: "EmbeddingGemma 2 runs on the Iris Xe GPU of a Core i5-1340P laptop through llama.cpp's Vulkan backend. With flash attention on, a 6,898-token document came back 73% similar to the reference with no error. With it off, every embedding matches the reference as closely as the CPU does, at 1.34x to 1.76x the CPU's speed."
 tags: gemma, embeddings, vulkan, llm
