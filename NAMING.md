@@ -12,7 +12,7 @@ to new directory; each rig's plugin, MCP server and skill are named after its di
 ## The slots
 
 ```
-<platform>-<runtime>-<hardware>-<model>[-<encoding>]
+<platform>-<runtime>-<hardware>-<model>[-<encoding>][-<finetune>]
 ```
 
 ```
@@ -432,7 +432,7 @@ Five rules:
   tensors — that rig is not `-fp8`. `benchmarks/serving-report.schema.json` already draws this exact line:
   `model.quantization` and `model.kv_cache_dtype` are separate fields, and the slot tracks the first.
   Nor is tuning: `-it` is not an encoding, and neither is `pt`, `lora`, or a fine-tune name. Every rig here is
-  instruction-tuned; if a base-weights or fine-tuned rig ever lands, it needs its own answer, not this slot.
+  instruction-tuned; a fine-tuned rig takes the trailing fine-tune token below, not this slot.
 - **Two checkpoints in the same numeric format are different encodings when their stored values differ.**
   Google's `-qat-w4a16-ct` and the xbill9 `-qat-q4_0-w4a16-ct` repack are both symmetric int4 per group of 32,
   but Google's re-rounds every group and the repack keeps the trained grid, and the suite shows it (E2B +2.4
@@ -444,6 +444,22 @@ The encoding is part of the directory name, so it flows into every derived name 
 stem, zone-status cache, plugin name. That is the point rather than a side effect: a `-w4a16` rig must not
 share `~/.cache/<rig>/tpu_zones_status.md` or a `make skill-install` destination with its full-precision
 sibling.
+
+## Fine-tunes (optional trailing token)
+
+Added 2026-12-07 for `local-llamacpp-sdm850-2b-q4_0-lazy64`, the first rig serving fine-tuned weights.
+
+A rig whose weights are a fine-tune of an instruction-tuned Gemma 4 checkpoint appends **one lowercase token
+after slot 5** naming the fine-tune. Slot 5 keeps naming the encoding: the lazy-capped64 GGUF is still every
+matrix Q4_0 on the QAT grid, so it is `-q4_0-lazy64`, not `-lazy64` and not `-q4_0lazy64`. A full-precision
+fine-tune omits slot 5 as usual (`-2b-lazy64`).
+
+- **One token per published fine-tune**, read off `MODEL_NAME`: `lazy64` = `xbill9/gemma-4-E2B-it-lazy-capped64-q4_0-gguf`.
+  Name what was trained, not how (`lora`, `qlora` and the training seed are not tokens). A fine-tune with a
+  different recipe or data takes a different token (`lazy256` would be `xbill9/gemma-4-E2B-it-lazy-capped-q4_0-gguf`).
+- `tpu.env` carries it as `FINETUNE`, beside `QUANTIZATION` for slot 5, and pins `MODEL_REVISION` and
+  `MODEL_SHA256`.
+- The unmarked rig keeps its meaning: `local-llamacpp-sdm850-2b-q4_0` serves the base weights and is not renamed.
 
 ## The name is a claim about `tpu.env`
 
@@ -612,6 +628,7 @@ Three things that trip people up:
 | `~/gemma4-dev/local-llamacpp-i71360p-2b-q4_0` | **Local workstation** — no control plane, nothing provisioned | `llama-server`, driven directly, CPU-only build at `fc07d781e` | **`i71360p`** — i7-1360P (4 P + 8 E cores, AVX2 + AVX-VNNI), Lenovo Yoga 9 14IRP8, no discrete GPU | `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` | `q4_0` — added 2026-09-29, **the first rig under the local-CPU-part rule in slot 3**; code forked from `local-llamacpp-cpu-2b-q4_0`, host facts and measurements its own. **Slot 5 is the strongest `q4_0` claim in this table**: every weight matrix is Q4_0 (all of the file but 1.1 MB of F32 norms), embeddings included, where Google's GGUF is 67.7% Q6_K. `MODEL_NAME` is not a Google release — the exact rebuild of Google's GGUF on the trained grid step — and slot 5 names the encoding, not who produced it. Not an A/B twin of `local-llamacpp-cpu-2b-q4_0`: slot 3 and the weights both differ |
 | `~/gemma4-dev/local-llamacpp-i71360p-4b-q4_0` | **Local workstation** — no control plane, nothing provisioned | `llama-server`, driven directly, CPU-only build at `fc07d781e` (the E2B rig's worktree) | **`i71360p`** — same host as `local-llamacpp-i71360p-2b-q4_0` | `xbill9/gemma-4-E4B-it-qat-q4_0-exact-gguf` | `q4_0` — forked 2026-09-30 from `local-llamacpp-i71360p-2b-q4_0`; **slot 4 is the only slot that differs**. Every weight matrix Q4_0, embeddings included. Not an A/B twin of `local-llamacpp-cpu-4b-q4_0`: slot 3 names a different machine |
 | `~/gemma4-dev/local-llamacpp-sdm850-2b-q4_0` | **Local workstation** — no control plane, nothing provisioned | `llama-server`, driven directly, CPU-only build at `23b0202a1` | **`sdm850`** — Qualcomm Snapdragon 850 (4 Kryo 385 Gold + 4 Silver, NEON, **no dot product**), Lenovo Yoga C630, aarch64, fanless, 7.3 GiB | `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` | `q4_0` — added 2026-10-11, **the first aarch64 `local` rig**; code forked from `local-llamacpp-cpu-2b-q4_0`, host facts and measurements its own. Slot 3 follows the local-CPU-part rule: the vendor part number, lowercase. **The device tree says `qcom,sdm845`** because mainline Linux describes the 850 with the 845's tree (the 850 is a higher-binned 845); the part Lenovo ships is the 850, so do not rename from that string. **First light 2026-10-11**: tg128 5.00 tok/s on the 4 Gold cores, 2.18 on all 8 (Silver stragglers), pp512 9.22 on all 8 |
+| `~/gemma4-dev/local-llamacpp-sdm850-2b-q4_0-lazy64` | **Local workstation** — no control plane, nothing provisioned | `llama-server`, driven directly, the parent's CPU-only build at `23b0202a1` | **`sdm850`** — the same Yoga C630 as `local-llamacpp-sdm850-2b-q4_0` | `xbill9/gemma-4-E2B-it-lazy-capped64-q4_0-gguf` @ `5cec90f` (SHA-256 `750e7783…`) | `q4_0` + fine-tune `lazy64` — added 2026-12-07, forked from `local-llamacpp-sdm850-2b-q4_0`, **the first fine-tuned rig** (see "Fine-tunes"). Same binary and flags, only the weights differ; `PORT=8081` so both can be up. Nothing measured |
 | `~/gemma4-dev/local-llamacpp-sc7180p-2b-q4_0` | **Local workstation** — no control plane, nothing provisioned | `llama-server`, driven directly, CPU-only build at `f2cc7282c` | **`sc7180p`** — Qualcomm Snapdragon 7c Gen 2 (2 Kryo 468 Gold + 6 Silver, NEON, **dot product**), Samsung Galaxy Book Go, aarch64, fanless, 3.4 GiB | `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` | `q4_0` — added 2026-10-11, forked from `local-llamacpp-sdm850-2b-q4_0`; **slot 3 is the only slot that differs**, so the pair is a with-vs-without dot product comparison on identical weights (different commits and RAM, so not a controlled A/B). Slot 3 follows the local-CPU-part rule: the vendor part number, lowercase. **The device tree says `qcom,sc7180`** because mainline Linux describes the 7c Gen 1 (SC7180) and Gen 2 (SC7180P) with one tree; the part Samsung ships is the Gen 2, so do not rename from that string. **First light 2026-10-11**: tg128 8.33 tok/s on the 2 Gold cores, 5.17 on all 8, pp512 46.68 on all 8; the dotprod Q4_0 repack holds 1.44 GB `RssAnon` and every cell swapped |
 | `~/gemma4-dev/local-pytorch-sc7180p-2b-q4w4a16emb4` | **Local workstation** — no control plane, nothing provisioned | PyTorch / `transformers` on the CPU, `aten._weight_int4pack_mm_for_cpu` for every linear (Debian python3-torch 2.14.1) | **`sc7180p`** — the same Galaxy Book Go as `local-llamacpp-sc7180p-2b-q4_0` | `xbill9/gemma-4-E2B-it-qat-q4_0-w4a16-ct-text-emb4` | `q4w4a16emb4` — added 2026-12-06, the sister of `local-llamacpp-sc7180p-2b-q4_0`; **slots 2 and 5 differ**, both artifacts on the QAT Q4_0 grid. The first CPU `pytorch` rig. No server, MCP server or skill. First light 2026-12-06: 1.10 tok/s decode, 2.0 tok/s prefill on all 8 cores, 2.2 GiB peak RSS |
 | `~/gemma4-dev/local-llamacpp-r57530u-2b-q4_0` | **Local workstation** — no control plane, nothing provisioned | `llama-server`, driven directly, Vulkan build at `7182ef71e` (Mesa RADV) | **`r57530u`** — Radeon iGPU of a Ryzen 5 7530U (Barcelo, gfx90c, unified memory, 2 GiB carve-out), Lenovo Yoga 6 13ABR8 | `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf` | `q4_0` — added 2026-12-01, **the first integrated-GPU rig** and the first slot-3 value under the iGPU rule. Not a fork; Makefile and bench layout follow `local-llamacpp-3050oem-2b-q4_0`, no MCP server. First light 2026-12-01: tg128 32.37 tok/s and pp512 348 t/s on the iGPU, 1.26x / 3.08x the CPU of the same APU; 1,616 of 2,048 MiB carve-out while serving. GSM8K 0.9014 and BFCL simple 0.9225 without the drafter, the 3050 rig's scores |
