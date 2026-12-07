@@ -5,7 +5,8 @@ driven directly, serving
 [`xbill9/gemma-4-E2B-it-lazy-capped64-q4_0-gguf`](https://huggingface.co/xbill9/gemma-4-E2B-it-lazy-capped64-q4_0-gguf)
 on the **CPU only** of a Lenovo Yoga C630 (Snapdragon 850).
 
-**Status 2026-12-07: forked, model downloaded, nothing served or measured yet.**
+**Status 2026-12-07: serving. First light: decode 5.11 tok/s on the 4 Gold cores, prefill 9.40 on all 8**
+(`benchmarks/runs/2026-12-07-first-light-sdm850`), the base weights' speed.
 The sister of `../local-llamacpp-sdm850-2b-q4_0`: same machine, binary and flags,
 with the lazy-capped64 fine-tune in place of the exact QAT Q4_0 GGUF.
 

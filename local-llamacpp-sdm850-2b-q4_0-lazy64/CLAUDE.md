@@ -18,7 +18,11 @@ v2; this file is that GGUF after a LoRA fine-tune (`~/lazy-gemma`) trained on
 its own shortest right GSM8K answers with thinking cut at 64 tokens, rounded back
 onto the same Q4_0 grid. Same tensors, size and metadata. On the RTX 3050 OEM it
 used 454.0 tokens per correct GSM8K answer against the base's 994.9, with 1,175
-against 1,187 right (model card). None of that is measured on this host yet.
+against 1,187 right (model card). Not yet measured on this host.
+
+**Measured here 2026-12-07** (`benchmarks/runs/2026-12-07-first-light-sdm850/`,
+the parent's six llama-bench cells): per-token speed matches the base. Decode
+5.11 tok/s on 4 Gold (base 5.00), prefill 9.40 on all 8 (base 9.22).
 
 The pair makes a clean A/B on this host: identical binary, flags and hardware,
 and only the weights differ. Speed per token should match; tokens per answer is
@@ -69,8 +73,8 @@ took ~20 minutes. cmake and `hf` came from apt (`cmake`,
 
 ## Measurements (the parent rig's, base weights)
 
-Nothing has been measured with these weights. The parent's host and thread
-results below carry over, because the hardware, binary and tensor shapes are identical.
+The 2026-12-07 run reproduced every cell below within a few percent on these
+weights.
 
 `../local-llamacpp-sdm850-2b-q4_0/benchmarks/runs/2026-10-11-first-light-sdm850/`: llama-bench pp512/tg128,
 r=3, `-fa 1`, each cell gated on the hottest CPU sensor cooling to ≤55 °C first,
