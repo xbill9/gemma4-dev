@@ -31,6 +31,6 @@ advocu-devto-gemma4-e2b-agent-1650ti-cover.webp (1200x675 WebP, from cover-16x9.
 ---
 draft id: 6b16cb2affbcf903ae1d2879
 
-The draft is in app.advocu.com -> My activities -> Drafts. The API has no
+Submitted 2026-12-07 with tag AI - Gemma and the 16:9 WebP cover.
 image field and no submit: open the draft, attach the cover on step 2,
 read it back, then Submit.
