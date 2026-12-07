@@ -1,12 +1,12 @@
 ---
 title: "Agents on Constrained Deployments: Gemma 4 E2B on a 4 GB GTX 1650 Ti"
 published: false
-description: "Gemma 4 E2B on a 4 GB laptop GTX 1650 Ti answered the same tool-calling tasks as on an 8 GB RTX 3050, level in all six settings. Thinking on with a new conversation per task reached 322 of 500, against 323 on the 3050, at 2.03x the time."
+description: "Gemma 4 E2B on a 4 GB laptop GTX 1650 Ti answered the same tool-calling tasks as on an 8 GB RTX 3050, level in five of six settings. Thinking on with a new conversation per task reached 322 of 500, against 323 on the 3050, at 2.03x the time."
 tags: gemma, llm, agents, ai
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-agent-1650ti/devto-cover.a545de6c.jpg
 ---
 
-Gemma 4 E2B on a 4 GB laptop GTX 1650 Ti answers the same tool-calling tasks it answers on an 8 GB RTX 3050. As served, with its drafter and thinking off, it answered 89 of 500 lookup tasks against the 3050's 83, and none of the six settings differed between the cards beyond chance.
+Gemma 4 E2B on a 4 GB laptop GTX 1650 Ti answers the same tool-calling tasks it answers on an 8 GB RTX 3050. As served, with its drafter and thinking off, it answered 89 of 500 lookup tasks against the 3050's 83. Five of the six settings were level between the cards; with no drafter the 1650 Ti answered 64 against 107.
 
 The setting that matters is the same on both cards: thinking on, with a new conversation per task, answered 322 of 500 here and 323 on the 3050. It took 5.16 hours for the 500 tasks, 2.03 times the 3050's time, and the card used 2,326 MiB.
 
@@ -20,7 +20,7 @@ https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-agent-1650ti
 
 #### The Findings
 
-**The 4 GB card gives the same answers as the 3050.** All six settings level, session by session: 64 to 322 of 500 on the 1650 Ti, against 77 to 323 on the 3050.
+**The 4 GB card gives the same answers as the 3050.** Five of six settings level, session by session, including as served and the best setting: 322 of 500 against 323. With no drafter the 1650 Ti fell behind, 64 against 107.
 
 **Thinking on and a new conversation per task are the two levers.** Thinking on lifted E2B from 91 to 189 of 500 (p = 9.85e-5). A new conversation per task lifted it from 89 to 173 as served, and from 189 to 322 with thinking on. All three hold after correction.
 
@@ -81,7 +81,7 @@ Ten questions per session, four kinds:
 | error | What error code is in the log of service S? | log |
 | owner | What port does the service owned by P listen on? | manifest, then config |
 
-The system prompt tells the model to use the tools, submit just the answer, and not guess. A task allows 12 tool calls. Scoring is by code: the digits of the submitted answer, or the last number in a reply with no tool call, must equal the stored answer.
+The system prompt tells the model to use the tools, submit just the answer, and not guess. A task allows 12 tool calls. Scoring is by code: the digits of the submitted answer, or the last number of 3 to 6 digits in a reply with no tool call, must equal the stored answer.
 
 ---
 
@@ -115,7 +115,9 @@ Tasks answered right, of 500, the same tasks on both cards:
 | As served, new conversation | 173 | 186 | +9 / −19 | 0.0872 |
 | Thinking on, new conversation | 🥇 322 | 🥇 323 | +21 / −21 | 1 |
 
-The comparison is session by session: total right per session on each card, with an exact sign test over the sessions where the cards differ. None of the six gaps holds after correction for the 11 tests in this article.
+The comparison is session by session: total right per session on each card, with an exact sign test over the sessions where the cards differ. None of the six gaps holds on that test after correction for the 11 tests in this article.
+
+The sign test counts sessions ahead and behind and ignores by how much. A Wilcoxon signed-rank test on the per-session differences, which weighs the size, agrees on five settings and puts the 1650 Ti behind with no drafter: p = 0.0208 after correction. Resampling the 50 sessions puts its shortfall at 17 to 70 tasks in 95% of draws.
 
 The cards agree on totals more than on single tasks. As served, the same task ended right on one card and not the other 92 times in 500: 49 times on the 1650 Ti only and 43 on the 3050 only. Greedy text depends on the card and the drafter length, so after the first few replies the two conversations differ.
 
@@ -225,7 +227,7 @@ The same greedy setting on two cards writes different text. As served, the first
 
 **Pros and cons**
 
-- **1650 Ti.** 🟢 Same answers as the 3050 in every setting, with the full context in 2,518 MiB of a 4 GB laptop card. ❌ 2.0 to 5.7 times the 3050's time; the best setting took 5.16 hours for 500 tasks.
+- **1650 Ti.** 🟢 Same answers as the 3050 in five of six settings, including the best, with the full context in 2,518 MiB of a 4 GB laptop card. ❌ 2.0 to 5.7 times the 3050's time; the best setting took 5.16 hours for 500 tasks.
 - **3050.** 🟢 Reads new text 11.8 to 13.3 times faster, so tool results cost little. ❌ Needs a desktop with an 8 GB card for the same answers.
 
 ---
@@ -244,14 +246,15 @@ The same greedy setting on two cards writes different text. As served, the first
 
 The goal of this article was to find whether Gemma 4 E2B works as a tool-calling agent on a 4 GB laptop card as it does on an 8 GB desktop card. The key to the solution was the same 500 tasks on byte-identical workspaces on both cards, scored by code from what the model submitted and compared session by session. The results were:
 
-- 🟢 The 1650 Ti answered level with the 3050 in all six settings: 89 against 83 as served.
+- 🟢 The 1650 Ti answered level with the 3050 in five of six settings: 89 against 83 as served.
+- ⚠️ With no drafter it trailed, 64 against 107.
 - 🟢 Thinking on with a new conversation per task answered 322 of 500, against 323 on the 3050.
 - ⚠️ Thinking on lifted E2B from 91 to 189 (p = 9.85e-5); a new conversation per task from 89 to 173 as served.
 - 🟢 The drafter and Google's sampling changed no answers.
 - ❌ The 1650 Ti took 2.03 to 5.69 times the 3050's time, reading new text 11.8 to 13.3 times slower.
 - 🟢 E2B serves the full 131,072-token context in 2,326 to 2,518 MiB, at a median of 39.7 W.
 
-Scope: one GTX 1650 Ti Max-Q with 4 GB in one laptop against one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef7` on both, Gemma 4 E2B as exact Q4_0 repacks of Google's QAT weights, one request at a time, 2026-12-01 to 02 on the 1650 Ti. Each card ran its own serving setting: the drafter at 1 token with the per-layer table in system RAM on the 1650 Ti, and at 2 tokens with the table on the card on the 3050. One kind of workspace, generated text files with one fact per line, four tools and four question kinds; real repositories, longer tool outputs and other tool sets are untested. 50 sessions per setting, one run each, one seed per task for the sampled settings. Sessions 42 to 49 of the new-conversation setting as served ran on 2026-12-02, after the other five settings, on the same server settings. The article reports 11 paired tests; corrected for that number (Holm), thinking on and a new conversation per task hold, and the six differences between cards are level. "Level" means no gap beyond chance.
+Scope: one GTX 1650 Ti Max-Q with 4 GB in one laptop against one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef7` on both, Gemma 4 E2B as exact Q4_0 repacks of Google's QAT weights, one request at a time, 2026-12-01 to 02 on the 1650 Ti. Each card ran its own serving setting: the drafter at 1 token with the per-layer table in system RAM on the 1650 Ti, and at 2 tokens with the table on the card on the 3050. One kind of workspace, generated text files with one fact per line, four tools and four question kinds; real repositories, longer tool outputs and other tool sets are untested. 50 sessions per setting, one run each, one seed per task for the sampled settings. Sessions 42 to 49 of the new-conversation setting as served ran on 2026-12-02, after the other five settings, on the same server settings. The article reports 11 paired tests; corrected for that number (Holm), thinking on and a new conversation per task hold, and the six differences between cards are level on the sign test; a Wilcoxon signed-rank test puts the no-drafter setting behind on the 1650 Ti (evidence/stat_audit.txt). "Level" means no gap beyond chance.
 
 The strategy for testing a small model as an agent on a constrained GPU was validated with an incremental step by step approach.
 
