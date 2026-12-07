@@ -69,7 +69,7 @@ with flash attention on, then off, and after each the 19-token query compared wi
 
 - Idle median 4,487 MiB available with no server up. Other work was running on the laptop (Chrome
   and three Claude Code sessions).
-- **The served setting holds about 4.3 GiB at peak**: available fell to 168 MiB while
+- **The served setting holds about 4.2 GiB (4,319 MiB) at peak**: available fell to 168 MiB while
   `-fa off -c 8192` embedded the long text, and to 319 MiB while `prep_and_run.sh` measured the
   served setting's footprint. The system had 5.2 GiB in swap at the end of the run. Whether
   swapping slowed the 6,898-token time against the i5-1235U is unmeasured.

@@ -22,7 +22,7 @@ CPU-only build (`benchmarks/runs/2026-12-06-parity-i51340p`).
   `Fence expiration time out` for each of those servers when it was stopped. In the length test
   `-fa on` gave right answers but took 66 s at 6,898 tokens against 17.6 s off. The same as the
   i5-1235U sibling; the reverse of the Radeon sibling, where `-fa on` is required.
-- **`-fa off` fits the full context** (5,722 MiB Vulkan heap) but holds about 4.3 GiB of the
+- **`-fa off` fits the full context** (5,722 MiB Vulkan heap) but holds about 4.2 GiB (4,319 MiB) of the
   laptop's memory at peak: available fell to 168 MiB during the run, with other work open. Close
   what you can before serving, and it will not run beside an E2B server.
 - **It serves F32.** This iGPU reports no bf16; bf16 is 99.9979% similar on the CPU against

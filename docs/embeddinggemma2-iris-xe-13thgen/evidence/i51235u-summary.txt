@@ -1,0 +1,24 @@
+f32-vk            worst            63% (1-cos 3.67e-01) | 1818: 99.99905% 6.508s 279 tok/s | 6898: 73% 20.441s 337 tok/s | WRONG (1-cos > 1e-3) on texts of [6898, 27, 34, 20] tokens
+f32-cpu           worst     99.999956% (1-cos 4.41e-07) | 1818: 99.999974% 3.115s 584 tok/s | 6898: 99.999982% 24.495s 282 tok/s
+bf16-vk           worst            73% (1-cos 2.74e-01) | 1818: 99.9987% 6.123s 297 tok/s | 6898: 73% 20.839s 331 tok/s | WRONG (1-cos > 1e-3) on texts of [6898] tokens
+bf16-cpu          worst       99.9979% (1-cos 2.06e-05) | 1818: 99.99959% 6.450s 282 tok/s | 6898: 99.9979% 29.089s 237 tok/s
+f32-vk-kvf32      worst            64% (1-cos 3.58e-01) | 1818: 99.99905% 6.219s 292 tok/s | 6898: 73% 20.451s 337 tok/s | WRONG (1-cos > 1e-3) on texts of [6898, 27] tokens
+f32-vk-short-fa1  worst      99.99905% (1-cos 9.51e-06) | 1818: 99.99905% 6.380s 285 tok/s
+f32-vk-short-fa0  worst     99.999952% (1-cos 4.80e-07) | 1818: 99.999979% 3.119s 583 tok/s
+f32-vk-fa0        worst     99.999952% (1-cos 4.80e-07) | 1818: 99.999979% 2.382s 763 tok/s | 6898: 99.999988% 15.515s 445 tok/s
+fa0 vs CPU speed, 6898: 1.579 1818: 1.308
+fa0 vs fa1 (parity, wrong) 6898: 1.317 1818: 2.732
+probe   513 tokens: fa1 0.976s fa0 0.673s fa1/fa0 time 1.45x, 1-cos fa1 vs fa0 1.1e-06
+probe  1025 tokens: fa1 2.510s fa0 1.187s fa1/fa0 time 2.11x, 1-cos fa1 vs fa0 9.0e-06
+probe  1537 tokens: fa1 4.774s fa0 1.906s fa1/fa0 time 2.50x, 1-cos fa1 vs fa0 6.9e-06
+probe  2049 tokens: fa1 7.911s fa0 2.755s fa1/fa0 time 2.87x, 1-cos fa1 vs fa0 8.2e-06
+probe  2561 tokens: fa1 11.874s fa0 3.634s fa1/fa0 time 3.27x, 1-cos fa1 vs fa0 1.2e-05
+probe  3073 tokens: fa1 16.500s fa0 4.640s fa1/fa0 time 3.56x, 1-cos fa1 vs fa0 1.7e-05
+probe  4097 tokens: fa1 28.720s fa0 8.984s fa1/fa0 time 3.20x, 1-cos fa1 vs fa0 2.9e-05
+probe  5121 tokens: fa1 43.480s fa0 9.961s fa1/fa0 time 4.37x, 1-cos fa1 vs fa0 3.7e-05
+probe  6145 tokens: fa1 61.368s fa0 15.105s fa1/fa0 time 4.06x, 1-cos fa1 vs fa0 5.2e-05
+probe  6898 tokens: fa1 76.114s fa0 16.459s fa1/fa0 time 4.62x, 1-cos fa1 vs fa0 6.2e-05
+probe 6898 mean: fa1 76.067s fa0 16.880s ratio 4.51x; fa0 tok/s 409
+memavail idle median 6084 MiB; fa1 server min 3121 median 3142; fa0 server min 1098 median 1208
+held: fa1 ~2942 MiB, fa0 ~4875 MiB (median available, idle minus serving)
+Radeon f32-vk: 1818 1.508s, 6898 7.866s; Iris fa0 / Radeon time 6898 1.97x, 1818 1.58x
