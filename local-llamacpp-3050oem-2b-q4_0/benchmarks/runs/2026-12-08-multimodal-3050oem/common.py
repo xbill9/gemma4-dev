@@ -106,8 +106,11 @@ def audio_msg(wav, text=ASR):
                                          {"type": "input_audio", "input_audio": {"data": b64(wav), "format": "wav"}}]}]
 
 
-def ask(messages, max_tokens=64):
+def ask(messages, max_tokens=64, grammar=None):
     t = time.time()
-    d = post({"messages": messages, "temperature": 0, "max_tokens": max_tokens, "cache_prompt": False,
-              "chat_template_kwargs": {"enable_thinking": False}})
+    body = {"messages": messages, "temperature": 0, "max_tokens": max_tokens, "cache_prompt": False,
+            "chat_template_kwargs": {"enable_thinking": False}}
+    if grammar:
+        body["grammar"] = grammar
+    d = post(body)
     return d, time.time() - t

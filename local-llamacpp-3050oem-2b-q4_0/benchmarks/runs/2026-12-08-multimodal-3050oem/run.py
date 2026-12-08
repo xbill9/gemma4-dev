@@ -6,7 +6,9 @@ Google's QAT vision/audio files, each model's serving flags, thinking off, tempe
 Questions, fixed by seed 0:
   chartqa  500 of the ChartQA test set (250 human-written, 250 machine-made); relaxed accuracy: a number within
            5% of the answer, otherwise an exact match ignoring case
-  ai2d     500 of the AI2D test set, four options as A-D; right when the reply's first letter is the answer
+  ai2d     500 of the AI2D test set, four options as A-D; the reply is held to one letter by the server's grammar
+           (root ::= [ABCD]), right when it is the answer. Free-form replies ran past 16 and 128 tokens on E2B
+           with images (results-ai2d-16tokens.jsonl, results-ai2d-128tokens.jsonl)
   libri    every LibriSpeech test-clean clip of 30 s or less (2,611), Google's ASR prompt; scored by wer.py
 Settings (fit.jsonl measured what loads; image budget = --image-min-tokens = --image-max-tokens):
   E2B  -c 131072, drafter        images at 70, 280, 1120 tokens; audio
@@ -15,7 +17,7 @@ Settings (fit.jsonl measured what loads; image budget = --image-min-tokens = --i
        -c 16384, -ub 1280, no drafter, images at 1120 (with the drafter no context serves them)
   blind: each model as served without its vision/audio file, the same image questions with no image
 """
-import json, os, random, sys, time
+import json, os, random, re, sys, time
 from common import *
 
 OUT = sys.argv[1]
@@ -42,7 +44,7 @@ def ai2d_prompt(r):
 
 
 def relaxed(pred, golds):
-    p = pred.strip().strip(".").replace(",", "").replace("%", "").replace("$", "").strip()
+    p = pred.replace("*", "").strip().strip(".").replace(",", "").replace("%", "").replace("$", "").strip()
     for g in golds:
         g2 = g.strip().replace(",", "").replace("%", "").replace("$", "")
         try:
@@ -55,9 +57,20 @@ def relaxed(pred, golds):
     return False
 
 
+def ai2d_pick(pred, r):
+    """The option the reply chose: a bare letter, else 'answer is X' / 'X.' / '(X)' at the start, else the only
+    option text it quotes. None when it names none or several."""
+    s = pred.replace("*", "").strip()
+    m = re.fullmatch(r"\(?([A-D])[.):]?", s) or re.search(r"[Aa]nswer(?: is)?:?\s*\(?([A-D])\b", s) \
+        or re.match(r"\(?([A-D])[.):]\s", s)
+    if m:
+        return m.group(1)
+    hits = {"ABCD"[i] for i, o in enumerate(r["opts"]) if len(o) > 1 and re.search(r"\b" + re.escape(o.lower()) + r"\b", s.lower())}
+    return hits.pop() if len(hits) == 1 else None
+
+
 def ai2d_right(pred, r):
-    s = pred.strip().lstrip("(*").upper()
-    return bool(s) and s[0] == "ABCD"[int(r["a"])] and (len(s) == 1 or not s[1].isalpha())
+    return ai2d_pick(pred, r) == "ABCD"[int(r["a"])]
 
 
 SETTINGS = [  # name, model, ctx, mmproj, image tokens, ub, drafter, sets
@@ -96,11 +109,11 @@ for name, model, ctx, mm, tok, ub, drafter, sets in SETTINGS:
         elif s == "ai2d":
             img = f"{DATA}/ai2d/{r['id']}.png"
             msg = image_msg(img, ai2d_prompt(r)) if mm else [{"role": "user", "content": ai2d_prompt(r)}]
-            mt = 16
+            mt = 4  # free-form replies ran long: cut at 16 and 128 tokens (results-ai2d-{16,128}tokens.jsonl)
         else:
             msg, mt = audio_msg(f"{DATA}/libri/{r['id']}.wav"), 440
         try:
-            d, w = ask(msg, mt)
+            d, w = ask(msg, mt, grammar="root ::= [ABCD]" if s == "ai2d" else None)
             reply = d["choices"][0]["message"]["content"] or ""
             rec = {"prompt_n": d["usage"]["prompt_tokens"], "completion_n": d["usage"]["completion_tokens"],
                    "prompt_ms": d["timings"]["prompt_ms"], "predicted_ms": d["timings"]["predicted_ms"],
