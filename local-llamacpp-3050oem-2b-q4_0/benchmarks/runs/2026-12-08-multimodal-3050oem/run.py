@@ -86,6 +86,8 @@ SETTINGS = [  # name, model, ctx, mmproj, image tokens, ub, drafter, sets
     ("12B-img70", "12B", 49152, True, 70, 512, True, ["chartqa", "ai2d"]),
     ("12B-img280", "12B", 49152, True, 280, 512, True, ["chartqa", "ai2d", "libri"]),
     ("12B-img1120", "12B", 16384, True, 1120, 1280, False, ["chartqa", "ai2d"]),
+    # 12B-img280 libri ran out of CUDA memory on its 4th clip (ctx 49152, -ub 512); audio rerun here
+    ("12B-audio", "12B", 16384, True, 280, 2048, False, ["libri"]),
 ]
 only = os.environ.get("MM_ONLY")
 for name, model, ctx, mm, tok, ub, drafter, sets in SETTINGS:
