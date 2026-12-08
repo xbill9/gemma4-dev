@@ -1,0 +1,43 @@
+0.00.060.524 I srv  llama_server: initializing ...
+0.00.060.541 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.060.971 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.063.345 I srv    load_model: loading model '/home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf'
+0.01.673.814 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.745.718 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.02.337.291 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.337.935 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.372.704 W load: '</s>' is a normal token here, removing it from EOG list
+0.02.951.952 I cmn          init: llama threadpool init, n_threads = 6
+0.03.007.175 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-E2B-it-qat-assistant/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf'
+0.03.610.591 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.611.241 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.646.063 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.682.536 W llama_kv_cache: layer   3: sharing with layer 34. k = 0x7fcf6a000000, v = 0x7fcf72000000
+0.03.682.559 W llama_kv_cache: layer   0: sharing with layer 33. k = 0x7fcf87700000, v = 0x7fcf87780000
+0.03.682.560 W llama_kv_cache: layer   1: sharing with layer 33. k = 0x7fcf87700000, v = 0x7fcf87780000
+0.03.682.561 W llama_kv_cache: layer   2: sharing with layer 33. k = 0x7fcf87700000, v = 0x7fcf87780000
+0.04.101.089 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+0.04.101.204 I srv    load_model: loaded multimodal model, '/home/xbill/models/gemma-4-E2B-it-mmproj/gemma-4-E2B-it-mmproj.gguf'
+0.04.123.030 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.04.200.740 I srv  llama_server: model loaded
+0.04.200.749 I srv  llama_server: listening on http://127.0.0.1:8080
+0.05.117.330 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.117.452 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.991.310 I slot print_timing: id  0 | task 0 | prompt eval time =    1642.52 ms /  1180 tokens (    1.39 ms per token,   718.41 tokens per second)
+0.06.991.315 I slot print_timing: id  0 | task 0 |        eval time =     231.20 ms /    43 tokens (    5.50 ms per token,   181.66 tokens per second)
+0.06.991.315 I slot print_timing: id  0 | task 0 |       total time =    1873.72 ms /  1223 tokens
+0.06.991.319 I slot print_timing: id  0 | task 0 |    graphs reused =         16
+0.06.991.320 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.06.991.323 I slot print_timing: id  0 | task 0 | draft acceptance = 0.81250 (   26 accepted /    32 generated), mean len =  2.62
+0.06.991.360 I slot      release: id  0 | task 0 | stop processing: n_tokens = 1222, truncated = 0
+0.07.089.972 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 1222, t_last = 1850699258
+0.07.097.263 I slot launch_slot_: id  0 | task 21 | processing task, is_child = 0
+0.07.981.786 I slot print_timing: id  0 | task 21 | prompt eval time =     397.01 ms /   819 tokens (    0.48 ms per token,  2062.90 tokens per second)
+0.07.981.789 I slot print_timing: id  0 | task 21 |        eval time =     487.39 ms /    94 tokens (    5.24 ms per token,   190.81 tokens per second)
+0.07.981.790 I slot print_timing: id  0 | task 21 |       total time =     884.40 ms /   913 tokens
+0.07.981.791 I slot print_timing: id  0 | task 21 |    graphs reused =         51
+0.07.981.792 I slot print_timing: id  0 | task 21 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.07.981.794 I slot print_timing: id  0 | task 21 | draft acceptance = 0.79167 (   57 accepted /    72 generated), mean len =  2.58
+0.07.981.823 I slot      release: id  0 | task 21 | stop processing: n_tokens = 912, truncated = 0
+0.08.001.223 I srv    operator(): operator(): cleaning up before exit...

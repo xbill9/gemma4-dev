@@ -1,0 +1,40 @@
+0.00.059.656 I srv  llama_server: initializing ...
+0.00.059.669 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.060.086 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.062.470 I srv    load_model: loading model '/home/xbill/models/gemma-4-12B-it-qat-q4_0-exact/gemma-4-12B-it-q4_0-exact.gguf'
+0.01.590.027 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.658.773 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.658.796 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.241.554 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.242.213 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.276.999 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.614.483 I cmn          init: llama threadpool init, n_threads = 6
+0.03.696.465 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-12B-it-qat-assistant/gemma-4-12B-it-qat-assistant-q4_0-exact.gguf'
+0.04.296.069 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.296.711 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.331.840 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.403.942 W llama_kv_cache: layer   3: sharing with layer 47. k = 0x7fab57e00000, v = 0x7fab58700000
+0.04.404.183 W llama_kv_cache: layer   0: sharing with layer 46. k = 0x7fab4ef80000, v = 0x7fab4f1c0000
+0.04.404.186 W llama_kv_cache: layer   1: sharing with layer 46. k = 0x7fab4ef80000, v = 0x7fab4f1c0000
+0.04.404.187 W llama_kv_cache: layer   2: sharing with layer 46. k = 0x7fab4ef80000, v = 0x7fab4f1c0000
+0.04.564.224 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 58.59 MiB on device 0: cudaMalloc failed: out of memory
+0.04.564.230 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 61440000
+0.04.564.439 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+0.04.564.444 I srv    load_model: loaded multimodal model, '/home/xbill/models/gemma-4-12B-it-mmproj/mmproj-gemma-4-12b-it-qat-q4_0.gguf'
+0.04.615.202 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.04.672.711 I srv  llama_server: model loaded
+0.04.672.719 I srv  llama_server: listening on http://127.0.0.1:8080
+0.05.054.524 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.054.665 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.05.219.185 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 30.62 MiB on device 0: cudaMalloc failed: out of memory
+0.05.219.190 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 32104192
+0.05.219.190 E ggml_backend_sched_alloc_splits: failed to reserve graph buffers
+0.05.219.191 E clip_encode: failed to allocate compute graph
+0.05.219.196 E slot encode_mtmd_: id  0 | task 0 | failed to encode mtmd batch for chunk idx = 5, res = 1
+0.05.219.265 E slot   operator(): id  0 | task 0 | failed to process mtmd chunk, res = -1
+0.05.219.267 E srv    send_error: task id = 0, error: failed to process mtmd chunk
+0.05.219.272 I slot      release: id  0 | task 0 | stop processing: n_tokens = 5, truncated = 0
+0.05.219.313 W srv          stop: cancel task, id_task = 0
+0.05.309.756 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 5, t_last = 2133810266
+0.05.310.772 I slot launch_slot_: id  0 | task 5 | processing task, is_child = 0

@@ -1,0 +1,47 @@
+0.00.067.251 I srv  llama_server: initializing ...
+0.00.067.266 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.067.725 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.070.127 I srv    load_model: loading model '/home/xbill/models/gemma-4-12B-it-qat-q4_0-exact/gemma-4-12B-it-q4_0-exact.gguf'
+0.01.604.439 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.673.681 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.673.704 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.244.641 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.245.291 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.280.909 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.595.058 I cmn          init: llama threadpool init, n_threads = 6
+0.03.675.768 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-12B-it-qat-assistant/gemma-4-12B-it-qat-assistant-q4_0-exact.gguf'
+0.04.280.442 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.281.094 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.317.065 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.388.927 W llama_kv_cache: layer   3: sharing with layer 47. k = 0x7f17b7f00000, v = 0x7f17b8380000
+0.04.389.143 W llama_kv_cache: layer   0: sharing with layer 46. k = 0x7f17b23a0000, v = 0x7f17b2550000
+0.04.389.146 W llama_kv_cache: layer   1: sharing with layer 46. k = 0x7f17b23a0000, v = 0x7f17b2550000
+0.04.389.147 W llama_kv_cache: layer   2: sharing with layer 46. k = 0x7f17b23a0000, v = 0x7f17b2550000
+0.04.400.336 W srv    load_model: cap image_max_tokens (original=1120) to 512 (n_ubatch = 512) because model needs non-causal attention on image
+0.04.400.341 W srv    load_model: increase n_ubatch (-ub) to increase vision token budget
+0.04.533.971 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+0.04.533.977 I srv    load_model: loaded multimodal model, '/home/xbill/models/gemma-4-12B-it-mmproj/mmproj-gemma-4-12b-it-qat-q4_0.gguf'
+0.04.580.030 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 16384, kv_unified = 'false'
+0.04.612.978 I srv  llama_server: model loaded
+0.04.612.986 I srv  llama_server: listening on http://127.0.0.1:8080
+0.05.075.888 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.076.033 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+/home/xbill/llama.cpp/src/llama-context.cpp:1898: GGML_ASSERT((cparams.causal_attn || cparams.n_ubatch >= n_tokens_all) && "non-causal attention requires n_ubatch >= n_tokens") failed
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15694) [0x7f183a313694]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15b00) [0x7f183a313b00]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(ggml_abort+0x11d) [0x7f183a313cad]
+/home/xbill/llama.cpp/build/bin/libllama.so.0(_ZN13llama_context6decodeERK15llama_batch_ext+0x1ee5) [0x7f1839220af5]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(mtmd_helper_decode_image_chunk+0x5c8) [0x7f18397258d8]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZNSt17_Function_handlerIFvvEZZN19server_context_impl10pre_decodeEvENKUlR11server_slotE3_clES3_EUlvE_E9_M_invokeERKSt9_Any_data+0xd7) [0x7f183a56ce97]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN12server_queue14yield_to_queueEOSt8functionIFvvEE+0x95) [0x7f183a51a1b5]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZZN19server_context_impl10pre_decodeEvENKUlR11server_slotE3_clES1_+0x6d2) [0x7f183a58efd2]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl7iterateERSt6vectorI11server_slotSaIS1_EESt8functionIFvRS1_EE+0x51) [0x7f183a575ad1]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl10pre_decodeEv+0x3da) [0x7f183a57659a]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl12update_slotsEv+0x29a) [0x7f183a581e9a]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN12server_queue10start_loopEl+0x108) [0x7f183a51ac58]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serverR13common_paramsiPPcR12server_child+0x48c3) [0x7f183a4cccf3]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x1245) [0x7f183a4ce6e5]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x29fba) [0x7f1839e33fba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x87) [0x7f1839e340d7]
+/home/xbill/llama.cpp/build/bin/llama-server(+0x1201) [0x55ea2df16201]

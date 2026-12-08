@@ -1,0 +1,56 @@
+0.00.062.614 I srv  llama_server: initializing ...
+0.00.062.627 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.063.042 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.065.269 I srv    load_model: loading model '/home/xbill/models/gemma-4-E4B-it-qat-q4_0-exact/gemma-4-E4B-it-q4_0-exact.gguf'
+0.01.634.781 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.707.128 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.707.149 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.301.309 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.301.950 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.338.240 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.223.518 I cmn          init: llama threadpool init, n_threads = 6
+0.03.290.399 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-E4B-it-qat-assistant/gemma-4-E4B-it-qat-assistant-q4_0-exact.gguf'
+0.03.875.002 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.875.655 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.03.911.913 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.950.090 W llama_kv_cache: layer   3: sharing with layer 41. k = 0x7f5586000000, v = 0x7f5594000000
+0.03.950.113 W llama_kv_cache: layer   0: sharing with layer 40. k = 0x7f5530600000, v = 0x7f5530700000
+0.03.950.114 W llama_kv_cache: layer   1: sharing with layer 40. k = 0x7f5530600000, v = 0x7f5530700000
+0.03.950.115 W llama_kv_cache: layer   2: sharing with layer 40. k = 0x7f5530600000, v = 0x7f5530700000
+0.04.357.176 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+0.04.357.281 I srv    load_model: loaded multimodal model, '/home/xbill/models/gemma-4-E4B-it-mmproj/gemma-4-E4B-it-mmproj.gguf'
+0.04.398.272 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 114688, kv_unified = 'false'
+0.04.471.658 I srv  llama_server: model loaded
+0.04.471.667 I srv  llama_server: listening on http://127.0.0.1:8080
+0.05.112.458 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.112.535 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+/home/xbill/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:109: CUDA error
+0.05.284.386 E CUDA error: the requested functionality is not supported
+0.05.284.390 E   current device: 0, in function ggml_cuda_mul_mat_cublas_impl at /home/xbill/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:1601
+0.05.284.392 E   cublasGemmEx(cublas_h, CUBLAS_OP_T, CUBLAS_OP_N, ne01, ne11, ne10, alpha, src0_ptr, cu_data_type_a, s01, src1_ptr, cu_data_type_b, s11, beta, dst_ptr, cu_data_type, ldc, cu_compute_type, CUBLAS_GEMM_DEFAULT_TENSOR_OP)
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15694) [0x7f5620afc694]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15b00) [0x7f5620afcb00]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(ggml_abort+0x11d) [0x7f5620afccad]
+/home/xbill/llama.cpp/build/bin/libggml-cuda.so.0(+0x2a5593) [0x7f561b6a5593]
+/home/xbill/llama.cpp/build/bin/libggml-cuda.so.0(+0x2b88e0) [0x7f561b6b88e0]
+/home/xbill/llama.cpp/build/bin/libggml-cuda.so.0(+0x2bf0f6) [0x7f561b6bf0f6]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(ggml_backend_sched_graph_compute_async+0x3d6) [0x7f5620b1a876]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(ggml_backend_sched_graph_compute+0xe) [0x7f5620b1a97e]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(_Z11clip_encodeP8clip_ctxP18clip_encode_params+0x9d4) [0x7f561ff45084]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(_Z23clip_image_batch_encodeP8clip_ctxiPK20clip_image_f32_batchRSt6vectorIfSaIfEE+0x5f) [0x7f561ff51ccf]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(+0x7a8a1) [0x7f561fe868a1]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(mtmd_batch_encode+0x737) [0x7f561fe8a017]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(+0x145ccd) [0x7f5620d45ccd]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZNSt17_Function_handlerIFvvEZZN19server_context_impl10pre_decodeEvENKUlR11server_slotE3_clES3_EUlvE_E9_M_invokeERKSt9_Any_data+0x157) [0x7f5620d6cf17]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN12server_queue14yield_to_queueEOSt8functionIFvvEE+0x95) [0x7f5620d1a1b5]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZZN19server_context_impl10pre_decodeEvENKUlR11server_slotE3_clES1_+0x6d2) [0x7f5620d8efd2]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl7iterateERSt6vectorI11server_slotSaIS1_EESt8functionIFvRS1_EE+0x51) [0x7f5620d75ad1]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl10pre_decodeEv+0x3da) [0x7f5620d7659a]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl12update_slotsEv+0x29a) [0x7f5620d81e9a]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN12server_queue10start_loopEl+0x108) [0x7f5620d1ac58]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serverR13common_paramsiPPcR12server_child+0x48c3) [0x7f5620ccccf3]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x1245) [0x7f5620cce6e5]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x29fba) [0x7f5620633fba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x87) [0x7f56206340d7]
+/home/xbill/llama.cpp/build/bin/llama-server(+0x1201) [0x561d29cba201]

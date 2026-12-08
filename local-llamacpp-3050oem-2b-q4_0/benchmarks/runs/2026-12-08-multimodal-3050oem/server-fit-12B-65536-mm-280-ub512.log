@@ -1,0 +1,36 @@
+0.00.061.253 I srv  llama_server: initializing ...
+0.00.061.267 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.061.695 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.064.021 I srv    load_model: loading model '/home/xbill/models/gemma-4-12B-it-qat-q4_0-exact/gemma-4-12B-it-q4_0-exact.gguf'
+0.01.607.902 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.677.050 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.677.072 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.261.426 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.262.079 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.296.480 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.626.262 I cmn          init: llama threadpool init, n_threads = 6
+0.03.708.526 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-12B-it-qat-assistant/gemma-4-12B-it-qat-assistant-q4_0-exact.gguf'
+0.04.294.483 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.295.155 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.330.328 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.403.173 W llama_kv_cache: layer   3: sharing with layer 47. k = 0x7f917bc00000, v = 0x7f917ce00000
+0.04.403.396 W llama_kv_cache: layer   0: sharing with layer 46. k = 0x7f916a3a0000, v = 0x7f916a550000
+0.04.403.399 W llama_kv_cache: layer   1: sharing with layer 46. k = 0x7f916a3a0000, v = 0x7f916a550000
+0.04.403.399 W llama_kv_cache: layer   2: sharing with layer 46. k = 0x7f916a3a0000, v = 0x7f916a550000
+/home/xbill/llama.cpp/ggml/src/ggml-backend.cpp:328: GGML_ASSERT(buffer) failed
+0.04.496.964 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 105.95 MiB on device 0: cudaMalloc failed: out of memory
+0.04.496.970 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 111098880
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15694) [0x7f91fcaf2694]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15b00) [0x7f91fcaf2b00]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(ggml_abort+0x11d) [0x7f91fcaf2cad]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x2f6a1) [0x7f91fcb0c6a1]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(_ZN17clip_model_loader12load_tensorsER8clip_ctx+0x9c86) [0x7f91fb76c246]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(_Z9clip_initPKc19clip_context_params+0x96) [0x7f91fb743cc6]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(_ZN12mtmd_contextC2EPKcPK11llama_modelRK19mtmd_context_paramsb+0x2dd) [0x7f91fb6901cd]
+/home/xbill/llama.cpp/build/bin/libmtmd.so.0(mtmd_init_from_file+0x2d) [0x7f91fb68368d]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl10load_modelER13common_params+0x8fa) [0x7f91fc58a77a]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serverR13common_paramsiPPcR12server_child+0x42ba) [0x7f91fc4cc6ea]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x1245) [0x7f91fc4ce6e5]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x29fba) [0x7f91fbe33fba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x87) [0x7f91fbe340d7]
+/home/xbill/llama.cpp/build/bin/llama-server(+0x1201) [0x561b77804201]

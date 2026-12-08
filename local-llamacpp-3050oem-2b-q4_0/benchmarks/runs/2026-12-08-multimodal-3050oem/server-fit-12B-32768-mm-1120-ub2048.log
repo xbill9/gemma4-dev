@@ -1,0 +1,27 @@
+0.00.058.004 I srv  llama_server: initializing ...
+0.00.058.018 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.058.435 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.060.758 I srv    load_model: loading model '/home/xbill/models/gemma-4-12B-it-qat-q4_0-exact/gemma-4-12B-it-q4_0-exact.gguf'
+0.01.567.293 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.635.944 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.635.967 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.204.903 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.205.573 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.240.529 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.615.799 I cmn          init: llama threadpool init, n_threads = 6
+0.03.695.887 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-12B-it-qat-assistant/gemma-4-12B-it-qat-assistant-q4_0-exact.gguf'
+0.04.295.606 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.296.253 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.331.101 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.403.290 W llama_kv_cache: layer   3: sharing with layer 47. k = 0x7f2a1be00000, v = 0x7f2a1c700000
+0.04.403.531 W llama_kv_cache: layer   0: sharing with layer 46. k = 0x7f2a12740000, v = 0x7f2a12aa0000
+0.04.403.534 W llama_kv_cache: layer   1: sharing with layer 46. k = 0x7f2a12740000, v = 0x7f2a12aa0000
+0.04.403.535 W llama_kv_cache: layer   2: sharing with layer 46. k = 0x7f2a12740000, v = 0x7f2a12aa0000
+0.04.404.656 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 393.29 MiB on device 0: cudaMalloc failed: out of memory
+0.04.404.660 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 412393600
+0.04.404.660 E graph_reserve: failed to allocate compute buffers
+0.04.404.754 E llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers
+0.04.404.755 E common_speculative_init_result: failed to create MTP context
+0.04.404.760 E srv    load_model: failed to create MTP context
+0.04.404.766 I srv    operator(): operator(): cleaning up before exit...
+0.04.405.524 E srv  llama_server: exiting due to model loading error
