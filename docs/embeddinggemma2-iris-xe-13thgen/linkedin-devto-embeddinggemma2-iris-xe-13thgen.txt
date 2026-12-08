@@ -1,0 +1,14 @@
+EmbeddingGemma 2 on the Intel Xe GPU You Already Have
+
+EmbeddingGemma 2 runs on the Iris Xe GPU of a Core i5-1340P laptop through llama.cpp's Vulkan backend. With flash attention on, a 6,898-token document came back 73% similar to the reference with no error. With it off, every embedding matches the reference as closely as the CPU does, at 1.34x to 1.76x the CPU's speed.
+
+What is in it:
+
+- 🟢 With flash attention off, 99.999952% similar to the reference or better over 16 to 6,898 tokens, level with the CPU build.
+- 🟢 6,898 tokens in 17.6 seconds, 1.34x the CPU; 1,818 tokens in 2.4 seconds, 1.76x.
+- ❌ With flash attention on, the 6,898-token document came back 73% similar with no error, and the next three requests were wrong too, in all three settings.
+- ⚠️ In another run flash attention on was right but took 66.0 seconds, 3.75x slower.
+
+dev.to (Google Developer Experts): https://dev.to/gde/embeddinggemma-2-on-the-intel-xe-gpu-you-already-have-5e9c
+Medium: https://xbill999.medium.com/embeddinggemma-2-on-the-intel-xe-gpu-you-already-have-17722fc6f63c
+GitHub: https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-embed2
