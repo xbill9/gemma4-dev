@@ -1,0 +1,39 @@
+0.00.021.064 I srv  llama_server: initializing ...
+0.00.021.078 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.021.509 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.023.877 I srv    load_model: loading model '/home/xbill/models/gemma-4-12B-it-qat-q4_0-exact/gemma-4-12B-it-q4_0-exact.gguf'
+0.01.578.343 E llama_init_from_model: failed to initialize the context: Gemma4Assistant requires ctx_other to be set (this warning is normal during memory fitting)
+0.01.651.263 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.01.651.285 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.02.230.348 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.230.967 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.265.013 W load: '</s>' is a normal token here, removing it from EOG list
+0.03.581.652 I cmn          init: llama threadpool init, n_threads = 6
+0.03.662.699 I common_speculative_init_result: loading draft model '/home/xbill/models/gemma-4-12B-it-qat-assistant/gemma-4-12B-it-qat-assistant-q4_0-exact.gguf'
+0.04.257.768 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.258.413 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.04.293.067 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.365.009 W llama_kv_cache: layer   3: sharing with layer 47. k = 0x7f63e3e00000, v = 0x7f63e4700000
+0.04.365.215 W llama_kv_cache: layer   0: sharing with layer 46. k = 0x7f63da3a0000, v = 0x7f63da550000
+0.04.365.217 W llama_kv_cache: layer   1: sharing with layer 46. k = 0x7f63da3a0000, v = 0x7f63da550000
+0.04.365.218 W llama_kv_cache: layer   2: sharing with layer 46. k = 0x7f63da3a0000, v = 0x7f63da550000
+/home/xbill/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:109: CUDA error
+0.04.388.568 E CUDA error: out of memory
+0.04.388.575 E   current device: 0, in function ggml_cuda_graph_evaluate_and_capture at /home/xbill/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu:4659
+0.04.388.575 E   cudaGraphInstantiate(&graph->instance, graph->graph, __null, __null, 0)
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15694) [0x7f6462741694]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(+0x15b00) [0x7f6462741b00]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(ggml_abort+0x11d) [0x7f6462741cad]
+/home/xbill/llama.cpp/build/bin/libggml-cuda.so.0(+0x2a5593) [0x7f645d2a5593]
+/home/xbill/llama.cpp/build/bin/libggml-cuda.so.0(+0x2bf58c) [0x7f645d2bf58c]
+/home/xbill/llama.cpp/build/bin/libggml-base.so.0(ggml_backend_sched_graph_compute_async+0x3d6) [0x7f646275f876]
+/home/xbill/llama.cpp/build/bin/libllama.so.0(_ZN13llama_context13graph_computeEP11ggml_cgraphb+0xdb) [0x7f646161136b]
+/home/xbill/llama.cpp/build/bin/libllama.so.0(_ZN13llama_context14process_ubatchERK12llama_ubatch14llm_graph_typeP22llama_memory_context_iR11ggml_status+0xfd) [0x7f6461614f8d]
+/home/xbill/llama.cpp/build/bin/libllama.so.0(_ZN13llama_context6decodeERK15llama_batch_ext+0x47b) [0x7f646161f08b]
+/home/xbill/llama.cpp/build/bin/libllama-common.so.0(_Z25common_context_can_seq_rmP13llama_context+0x166) [0x7f6461e6c376]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_ZN19server_context_impl10load_modelER13common_params+0xab5) [0x7f646298a935]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serverR13common_paramsiPPcR12server_child+0x42ba) [0x7f64628cc6ea]
+/home/xbill/llama.cpp/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x1245) [0x7f64628ce6e5]
+/usr/lib/x86_64-linux-gnu/libc.so.6(+0x29fba) [0x7f6462233fba]
+/usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x87) [0x7f64622340d7]
+/home/xbill/llama.cpp/build/bin/llama-server(+0x1201) [0x55bb9ee75201]

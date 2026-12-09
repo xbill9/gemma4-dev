@@ -1,0 +1,106 @@
+== Part A: E2B as served + EmbeddingGemma 2 at -ub 8192, both loaded
+memory as loaded {'embeddinggemma-2-bf16.gguf': 1440, 'gemma-4-E2B-it-q4_0-exact.gguf': 3802} card 5257 | after use {'embeddinggemma-2-bf16.gguf': 1466, 'gemma-4-E2B-it-q4_0-exact.gguf': 3810} card 5291
+free of 8192 after use: 2901
+E2B generation tok/s alone 142.0-142.8, while indexing 66.6-67.3, ratio of medians 0.470
+E2B 16,404-token read s alone 5.47-5.51, while indexing 9.15-9.22, ratio 1.675
+index 439 passages s alone 10.16-10.27, while E2B generates 14.94-15.10, ratio 1.475
+generation if the two took turns instead: per round = gen alone; combined share check gen ratio + index-time ratio^-1 = 1.148
+
+== Part B: EmbeddingGemma 2 at -ub 2048 beside E2B
+memory {'gemma-4-E2B-it-q4_0-exact.gguf': 3810, 'embeddinggemma-2-bf16.gguf': 602} sum 4412 | index s 10.29-10.38, ratio to ub 8192 1.014
+embedder memory ub 8192 -> 2048: 1440 -> 602
+
+== Part C: what loads beside EmbeddingGemma 2 (generator with its drafter at 2 tokens)
+E4B as served  ctx 131072 cache f16  embed -ub 8192: loaded False  | llama_model_load: error loading model: unable to allocate CUDA0 buffer
+E4B as served  ctx 131072 cache f16  embed -ub 2048: loaded True  per process {'embeddinggemma-2-bf16.gguf': 576, 'gemma-4-E4B-it-q4_0-exact.gguf': 6624} card 7215 free 977  gen 129.2 tok/s (one reply, code prompt)  embedding 768-d True
+12B as served  ctx  81920 cache q4_0 embed -ub 2048: loaded False  | llama_model_load: error loading model: unable to allocate CUDA0 buffer
+12B            ctx  32768 cache q4_0 embed -ub 2048: loaded False  | crash, see server log
+12B            ctx  16384 cache q4_0 embed -ub 2048: loaded True  per process {'embeddinggemma-2-bf16.gguf': 576, 'gemma-4-12B-it-q4_0-exact.gguf': 7168} card 7759 free 433  gen 62.9 tok/s (one reply, code prompt)  embedding 768-d True
+12B            ctx  16384 cache q4_0 embed -ub 8192: loaded False  | llama_model_load: error loading model: unable to allocate CUDA0 buffer
+
+== RAG headline numbers
+whole document recall [52, 14, 7, 4, 11] link [21, 14, 1, 11, 3]
+e768s-16        recall [75, 71, 68, 70, 44] link [10, 2, 4, 4, 5]
+e768s-32        recall [69, 70, 72, 69, 51] link [15, 8, 9, 12, 5]
+e768s-32-think  recall [80, 75, 75, 72, 50] link [22, 10, 13, 15, 6]
+bm25s-16        recall [73, 80, 76, 80, 69] link [27, 11, 18, 3, 3]
+bm25s-32        recall [78, 78, 71, 74, 77] link [37, 40, 37, 19, 5]
+e768-32         recall [51, 46, 34, 38, 13] link [21, 3, 3, 2, 3]
+bm25-32         recall [58, 50, 39, 61, 64] link [20, 21, 31, 8, 0]
+e768s-16        recall summed over depths 328 of 400 vs whole 88
+bm25s-32        recall summed over depths 378 of 400 vs whole 88
+e768s-32-think  recall summed over depths 352 of 400 vs whole 88
+127k e768s-16: index 17.5 s once, answer 0.82 s, whole-document answer 117.2 s = 143x one answer; index+answer 18.3 s = 6.4x
+127k e768s-32: index 17.5 s once, answer 1.29 s, whole-document answer 117.2 s = 90x one answer; index+answer 18.8 s = 6.2x
+127k e768-32: index 10.3 s once, answer 4.35 s, whole-document answer 117.2 s = 27x one answer; index+answer 14.7 s = 8.0x
+(index time is EmbeddingGemma 2 embedding the passages and the question; the keyword settings rank the same passages
+ with stdlib BM25 on the CPU, not timed)
+
+== paired per fact, all depths (only first right / only second right, exact McNemar, Holm over these 6)
+bm25s-32        vs e768s-32  recall: 58/11 p=7.56e-09 Holm=3.02e-08
+bm25s-32        vs e768s-32  link  : 122/33 p=3.33e-13 Holm=1.66e-12
+e768s-32-think  vs e768s-32  recall: 25/4 p=0.000104 Holm=0.000311
+e768s-32-think  vs e768s-32  link  : 20/3 p=0.000488 Holm=0.000977
+e768s-32        vs e768-32   recall: 169/20 p=1.42e-30 Holm=8.49e-30
+e768s-32        vs e768-32   link  : 36/19 p=0.03 Holm=0.03
+
+== totals over all five lengths, of 400
+e768s-16   recall 328 link 25
+bm25s-32   recall 378 link 138
+whole      recall 88 link 50
+127k bm25s-32 answer 1.29 s, whole 117.2 s = 90x
+127k passages of >= 300 chars: 1518-1520
+127k passages of >= 1100 chars: 439-440
+thinking-on answer s, median per length: [4.8, 5.8, 4.7, 5.0, 5.1]
+e768s-32 answer s, median per length: [1.5, 1.4, 1.5, 1.6, 1.3]
+
+== against the whole document, Holm(80) < 0.05, from summary.txt: better / worse per length
+ 16384: better 3 ['bm25s-16', 'bm25s-32', 'e768s-32-think']  worse 3 ['e768-8', 'e128-8', 'e128-16']
+ 32768: better 11 ['e768-16', 'bm25-8', 'bm25-16', 'bm25-32', 'e768s-8', 'e768s-16', 'e768s-32', 'bm25s-8', 'bm25s-16', 'bm25s-32', 'e768s-32-think']  worse 0 []
+ 64000: better 15 ['e768-8', 'e768-16', 'e768-32', 'e128-16', 'e128-32', 'bm25-8', 'bm25-16', 'bm25-32', 'e768s-8', 'e768s-16', 'e768s-32', 'bm25s-8', 'bm25s-16', 'bm25s-32', 'e768s-32-think']  worse 0 []
+ 98304: better 10 ['e768-32', 'bm25-16', 'bm25-32', 'e768s-8', 'e768s-16', 'e768s-32', 'bm25s-8', 'bm25s-16', 'bm25s-32', 'e768s-32-think']  worse 0 []
+126976: better 9 ['bm25-16', 'bm25-32', 'e768s-8', 'e768s-16', 'e768s-32', 'bm25s-8', 'bm25s-16', 'bm25s-32', 'e768s-32-think']  worse 0 []
+
+== figures as quoted in the article
+read time ratio 1.67x; index time ratio 1.48x; index alone median 10.2 s
+recall at 127k: whole 11 of 80, keyword 32 short 77 of 80, EmbeddingGemma 2 16 short 44 of 80
+link best cell: 40 of 80; EmbeddingGemma 2 16 short link all lengths 25 of 400
+parity worst 1-cos 3.219e-06 -> 99.99968% similar
+
+== E4B as served + EmbeddingGemma 2 at -ub 2048
+memory E4B alone {'gemma-4-E4B-it-q4_0-exact.gguf': 6624} | both as loaded {'embeddinggemma-2-bf16.gguf': 576, 'gemma-4-E4B-it-q4_0-exact.gguf': 6624} card 7215 | after timing 7249 | during 700 answers min 7261 max 7261, free 931
+E4B generation tok/s: no embedder 97.2-97.7, embedder idle 97.3-97.5 (0.999x), embedder indexing 48.2-48.8 (0.50x)
+E4B 16,404-token read s: no embedder 8.77-8.82, embedder idle 8.80-8.87 (1.005x), embedder indexing 14.56-14.59 (1.65x the time)
+index 439 passages s: E4B idle 10.0-10.2, E4B generating 16.6-16.9 (1.68x the time)
+chat replies identical, no embedder vs embedder idle, per round: [6, 6, 6] of 6; whole-document replies at 16k identical 20 of 20
+E4B whole document recall [78, 76, 76, 69, 68] = 367 of 400 (E2B 88); link [60, 56, 44, 42, 23] = 225 of 400 (E2B 50)
+E4B e768s-16  recall [75, 72, 69, 70, 44] = 330 (E2B 328); link [11, 2, 4, 4, 5] = 26 (E2B 25)
+E4B e768s-32  recall [80, 77, 69, 74, 52] = 352 (E2B 331); link [22, 10, 13, 16, 6] = 67 (E2B 49)
+E4B bm25s-16  recall [80, 80, 80, 80, 71] = 391 (E2B 378); link [39, 23, 23, 6, 4] = 95 (E2B 62)
+E4B bm25s-32  recall [80, 80, 80, 80, 80] = 400 (E2B 378); link [75, 65, 56, 32, 7] = 235 (E2B 138)
+E4B link best cell 75 of 80; whole-document link at 16k 60
+E4B median s at 16384: whole 10.0 (E2B 6.2); 16 short 1.7; keyword 32 short 2.2
+E4B median s at 64000: whole 51.9 (E2B 39.6); 16 short 1.5; keyword 32 short 2.1
+E4B median s at 126976: whole 143.3 (E2B 117.2); 16 short 1.4; keyword 32 short 2.1
+E4B 127k: whole 143.3 s vs keyword 32 short 2.1 s = 68x; E4B keyword 32 short vs E2B 1.29 s = 1.63x the time
+E4B vs E2B paired by trial (sign test, Holm over 28), from summary-e4b.txt:
+  recall whole all          +279  +47  -0   p=1.42e-14  holm=3.98e-13
+  recall whole 127k          +57  +10  -0   p=0.00195  holm=0.043
+  recall e768s-16 all         +2  +2   -0   p=0.5  holm=1
+  recall e768s-16 127k        +0  +0   -0   p=1  holm=1
+  recall bm25s-32 all        +22  +11  -0   p=0.000977  holm=0.0225
+  recall bm25s-32 127k        +3  +3   -0   p=0.25  holm=1
+  link whole all            +175  +42  -2   p=1.13e-10  holm=3.04e-09
+  link whole 127k            +20  +7   -0   p=0.0156  holm=0.297
+  link e768s-16 all           +1  +2   -1   p=1  holm=1
+  link e768s-16 127k          +0  +0   -0   p=1  holm=1
+  link bm25s-32 all          +97  +31  -2   p=1.31e-07  holm=3.4e-06
+  link bm25s-32 127k          +2  +3   -1   p=0.625  holm=1
+
+== E4B figures as quoted in the article
+E2B generation alone median 142 tokens per second; E4B 97
+E4B whole document recall at 127k: 68 of 80
+E4B keyword 32 short recall all lengths: 400 of 400; link 235 of 400
+E4B whole document recall ahead of E2B on 47 of 50 documents
+E4B chat replies identical in each round: 6 of 6
+link at 127k, best of every E2B and E4B setting: 23 of 80
