@@ -34,3 +34,5 @@ draft id: 6b19710cb8ad88082c72e92d
 The draft is in app.advocu.com -> My activities -> Drafts. The API has no
 image field and no submit: open the draft, attach the cover on step 2,
 read it back, then Submit.
+
+Submitted 2026-12-09 with tag AI - Gemma and the 16:9 WebP cover (Activities 422 -> 423).
