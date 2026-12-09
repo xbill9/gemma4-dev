@@ -47,3 +47,33 @@ I llama_kv_cache: size =  144.00 MiB ( 32768 cells,   8 layers,  1/1 seqs), K (q
 I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 0
 I print_info: n_layer               = 48
 I print_info: n_swa                 = 1024
+
+# sliding-window cache cells vs -ub, -c 16384, f16 cache, 2026-12-09 (cells = n_swa + n_ubatch)
+== swa-12B-ub1024
+I print_info: n_swa                 = 1024
+I llama_kv_cache_iswa: creating non-SWA KV cache, size = 16384 cells
+I llama_kv_cache: size =  256.00 MiB ( 16384 cells,   8 layers,  1/1 seqs), K (f16):  128.00 MiB, V (f16):  128.00 MiB
+I llama_kv_cache_iswa: creating     SWA KV cache, size = 2048 cells
+I llama_kv_cache: size =  640.00 MiB (  2048 cells,  40 layers,  1/1 seqs), K (f16):  320.00 MiB, V (f16):  320.00 MiB
+== swa-12B-ub256
+I print_info: n_swa                 = 1024
+I llama_kv_cache_iswa: creating non-SWA KV cache, size = 16384 cells
+I llama_kv_cache: size =  256.00 MiB ( 16384 cells,   8 layers,  1/1 seqs), K (f16):  128.00 MiB, V (f16):  128.00 MiB
+I llama_kv_cache_iswa: creating     SWA KV cache, size = 1280 cells
+I llama_kv_cache: size =  400.00 MiB (  1280 cells,  40 layers,  1/1 seqs), K (f16):  200.00 MiB, V (f16):  200.00 MiB
+== swa-E2B-ub1024
+I print_info: n_swa                 = 512
+I llama_kv_cache_iswa: creating non-SWA KV cache, size = 16384 cells
+I llama_kv_cache: size =   96.00 MiB ( 16384 cells,   3 layers,  1/1 seqs), K (f16):   48.00 MiB, V (f16):   48.00 MiB
+I llama_kv_cache_iswa: creating     SWA KV cache, size = 1536 cells
+I llama_kv_cache: size =   18.00 MiB (  1536 cells,  12 layers,  1/1 seqs), K (f16):    9.00 MiB, V (f16):    9.00 MiB
+== swa-E2B-ub256
+I print_info: n_swa                 = 512
+I llama_kv_cache_iswa: creating non-SWA KV cache, size = 16384 cells
+I llama_kv_cache: size =   96.00 MiB ( 16384 cells,   3 layers,  1/1 seqs), K (f16):   48.00 MiB, V (f16):   48.00 MiB
+I llama_kv_cache_iswa: creating     SWA KV cache, size = 768 cells
+I llama_kv_cache: size =    9.00 MiB (   768 cells,  12 layers,  1/1 seqs), K (f16):    4.50 MiB, V (f16):    4.50 MiB
+12B sliding per cell 327680 B; [(1024, 320.0), (1280, 400.0), (1536, 480.0), (2048, 640.0)]
+E2B sliding per cell 12288 B; [(512, 6.0), (768, 9.0), (1024, 12.0), (1536, 18.0)]
+q4_0/f16 = 0.28125 ; 480*that = 135.0
+12B q4_0 sliding at -ub 2048 (audio/1120 setting): 270.0 MiB; at -ub 1280: 202.5
