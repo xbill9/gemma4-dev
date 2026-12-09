@@ -1,0 +1,199 @@
+== image questions: right of 500, median prompt tokens, median image read ms, median wait s, peak card MiB
+E2B-blind    chartqa  n=500 errors=0 right=23 pct=4.6 prompt_tok=35 read_ms=41 wait_s=0.10 mib=3823
+E2B-img70    chartqa  n=500 errors=0 right=234 pct=46.8 prompt_tok=98 read_ms=112 wait_s=0.17 mib=4935
+E2B-img280   chartqa  n=500 errors=0 right=290 pct=58.0 prompt_tok=332 read_ms=320 wait_s=0.40 mib=5039
+E2B-blind    ai2d     n=500 errors=0 right=239 pct=47.8 prompt_tok=52 read_ms=45 wait_s=0.07 mib=3815
+E2B-img70    ai2d     n=500 errors=0 right=256 pct=51.2 prompt_tok=121 read_ms=138 wait_s=0.18 mib=4927
+E2B-img280   ai2d     n=500 errors=0 right=235 pct=47.0 prompt_tok=350 read_ms=337 wait_s=0.41 mib=5041
+E2B-img1120  chartqa  n=500 errors=0 right=289 pct=57.8 prompt_tok=1188 read_ms=1448 wait_s=1.58 mib=5431
+E2B-img1120  ai2d     n=500 errors=0 right=218 pct=43.6 prompt_tok=1207 read_ms=1475 wait_s=1.60 mib=5435
+E4B-blind    chartqa  n=500 errors=0 right=15 pct=3.0 prompt_tok=35 read_ms=70 wait_s=0.18 mib=6647
+E4B-blind    ai2d     n=500 errors=0 right=298 pct=59.6 prompt_tok=52 read_ms=78 wait_s=0.11 mib=6647
+E4B-img70    chartqa  n=500 errors=0 right=219 pct=43.8 prompt_tok=98 read_ms=165 wait_s=0.24 mib=7331
+E4B-img70    ai2d     n=500 errors=0 right=333 pct=66.6 prompt_tok=121 read_ms=175 wait_s=0.23 mib=7331
+E4B-img280   chartqa  n=500 errors=0 right=295 pct=59.0 prompt_tok=332 read_ms=431 wait_s=0.53 mib=7433
+E4B-img280   ai2d     n=500 errors=0 right=346 pct=69.2 prompt_tok=350 read_ms=434 wait_s=0.51 mib=7437
+E4B-img1120  chartqa  n=500 errors=0 right=304 pct=60.8 prompt_tok=1188 read_ms=1717 wait_s=1.87 mib=7825
+E4B-img1120  ai2d     n=500 errors=0 right=348 pct=69.6 prompt_tok=1207 read_ms=1728 wait_s=1.86 mib=7831
+12B-blind    chartqa  n=500 errors=0 right=18 pct=3.6 prompt_tok=39 read_ms=156 wait_s=0.52 mib=7839
+12B-blind    ai2d     n=500 errors=0 right=323 pct=64.6 prompt_tok=56 read_ms=187 wait_s=0.24 mib=7839
+12B-img70    chartqa  n=500 errors=0 right=177 pct=35.4 prompt_tok=102 read_ms=293 wait_s=0.43 mib=7857
+12B-img70    ai2d     n=500 errors=0 right=359 pct=71.8 prompt_tok=125 read_ms=310 wait_s=0.39 mib=7857
+12B-img280   chartqa  n=500 errors=0 right=284 pct=56.8 prompt_tok=336 read_ms=587 wait_s=0.73 mib=7873
+12B-img280   ai2d     n=500 errors=0 right=382 pct=76.4 prompt_tok=354 read_ms=595 wait_s=0.70 mib=7873
+12B-img1120  chartqa  n=500 errors=0 right=289 pct=57.8 prompt_tok=1192 read_ms=1466 wait_s=1.80 mib=7565
+12B-img1120  ai2d     n=500 errors=0 right=408 pct=81.6 prompt_tok=1211 read_ms=1487 wait_s=1.70 mib=7565
+blind AI2D guessing level = 500/4 = 125
+
+== speech: LibriSpeech test-clean clips of 30 s or less
+Whisper large-v3-turbo clips=2611 WER=0.0198 median_wait_s=0.321 total_min=15.0 audio_hours=5.32
+E2B-img280  clips=2611 errors=0 WER=0.0357 looping=0 WER_without_looping=0.0357 ratio_to_whisper=1.80 median_wait_s=0.259 total_min=12.9 median_prompt_tok=224 mib=5087 tokens_per_audio_s=28.6
+E4B-img280  clips=2611 errors=0 WER=0.0311 looping=0 WER_without_looping=0.0311 ratio_to_whisper=1.57 median_wait_s=0.394 total_min=19.5 median_prompt_tok=224 mib=7483 tokens_per_audio_s=28.6
+12B-audio   clips=2611 errors=0 WER=0.0775 looping=26 WER_without_looping=0.0231 ratio_to_whisper=3.91 median_wait_s=1.136 total_min=63.3 median_prompt_tok=228 mib=7789 tokens_per_audio_s=28.8
+12B looping replies all cut at max tokens: True completion_n [440]
+12B audio at -c 49152 -ub 512: 2611 clips, 2608 errors, server CUDA out of memory on clip 4
+
+== fit (fit.jsonl): card MiB on load, as each model is served
+E2B  ctx=None mm=False img=None ub=None drafter=on loaded=True mib=3811 image_ok=None audio_ok=None
+E2B  ctx=131072 mm=True img=1120 ub=None drafter=on loaded=True mib=4961 image_ok=True audio_ok=True
+E4B  ctx=None mm=False img=None ub=None drafter=on loaded=True mib=6633 image_ok=None audio_ok=None
+E4B  ctx=131072 mm=True img=1120 ub=None drafter=on loaded=True mib=7787 image_ok=False audio_ok=True
+E4B  ctx=98304 mm=True img=1120 ub=None drafter=on loaded=True mib=7211 image_ok=True audio_ok=True
+12B  ctx=None mm=False img=None ub=None drafter=on loaded=True mib=7823 image_ok=None audio_ok=None
+12B  ctx=81920 mm=True img=1120 ub=None drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=65536 mm=True img=1120 ub=None drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=49152 mm=True img=1120 ub=None drafter=on loaded=True mib=7831 image_ok=False audio_ok=False
+12B  ctx=32768 mm=True img=1120 ub=None drafter=on loaded=True mib=7663 image_ok=False audio_ok=False
+12B  ctx=16384 mm=True img=1120 ub=None drafter=on loaded=True mib=7521 image_ok=False audio_ok=False
+12B  ctx=49152 mm=True img=280 ub=280 drafter=on loaded=True mib=7739 image_ok=False audio_ok=False
+12B  ctx=32768 mm=True img=280 ub=280 drafter=on loaded=True mib=7583 image_ok=False audio_ok=False
+12B  ctx=24576 mm=True img=280 ub=280 drafter=on loaded=True mib=7507 image_ok=False audio_ok=False
+12B  ctx=16384 mm=True img=280 ub=280 drafter=on loaded=True mib=7431 image_ok=False audio_ok=False
+12B  ctx=8192 mm=True img=280 ub=280 drafter=on loaded=True mib=7371 image_ok=False audio_ok=False
+12B  ctx=49152 mm=True img=560 ub=560 drafter=on loaded=True mib=7873 image_ok=False audio_ok=False
+12B  ctx=32768 mm=True img=560 ub=560 drafter=on loaded=True mib=7703 image_ok=False audio_ok=False
+12B  ctx=24576 mm=True img=560 ub=560 drafter=on loaded=True mib=7633 image_ok=False audio_ok=False
+12B  ctx=16384 mm=True img=560 ub=560 drafter=on loaded=True mib=7563 image_ok=False audio_ok=False
+12B  ctx=8192 mm=True img=560 ub=560 drafter=on loaded=True mib=7495 image_ok=False audio_ok=False
+12B  ctx=49152 mm=True img=1120 ub=1120 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=32768 mm=True img=1120 ub=1120 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=24576 mm=True img=1120 ub=1120 drafter=on loaded=True mib=7859 image_ok=False audio_ok=False
+12B  ctx=16384 mm=True img=1120 ub=1120 drafter=on loaded=True mib=7835 image_ok=False audio_ok=False
+12B  ctx=8192 mm=True img=1120 ub=1120 drafter=on loaded=True mib=7765 image_ok=False audio_ok=False
+12B  ctx=81920 mm=True img=280 ub=512 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+E4B  ctx=114688 mm=True img=1120 ub=None drafter=on loaded=True mib=7499 image_ok=False audio_ok=False
+12B  ctx=81920 mm=True img=280 ub=512 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=65536 mm=True img=280 ub=512 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=49152 mm=True img=280 ub=512 drafter=on loaded=True mib=7831 image_ok=True audio_ok=True
+12B  ctx=81920 mm=True img=560 ub=1024 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=65536 mm=True img=560 ub=1024 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=49152 mm=True img=560 ub=1024 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=32768 mm=True img=560 ub=1024 drafter=on loaded=True mib=7877 image_ok=False audio_ok=False
+12B  ctx=24576 mm=True img=560 ub=1024 drafter=on loaded=True mib=7853 image_ok=False audio_ok=False
+12B  ctx=16384 mm=True img=560 ub=1024 drafter=on loaded=True mib=7769 image_ok=True audio_ok=True
+12B  ctx=81920 mm=True img=1120 ub=2048 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=65536 mm=True img=1120 ub=2048 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=49152 mm=True img=1120 ub=2048 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=32768 mm=True img=1120 ub=2048 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=24576 mm=True img=1120 ub=2048 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=16384 mm=True img=1120 ub=2048 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+12B  ctx=8192 mm=True img=1120 ub=2048 drafter=on loaded=False mib=None image_ok=None audio_ok=None
+E4B  ctx=114688 mm=True img=1120 ub=None drafter=on loaded=True mib=7499 image_ok=False audio_ok=False
+E4B  ctx=106496 mm=True img=1120 ub=None drafter=on loaded=True mib=7355 image_ok=True audio_ok=True
+12B  ctx=16384 mm=True img=1120 ub=1280 drafter=True loaded=True mib=7845 image_ok=False audio_ok=False
+12B  ctx=8192 mm=True img=1120 ub=1280 drafter=True loaded=True mib=7829 image_ok=False audio_ok=False
+12B  ctx=16384 mm=True img=1120 ub=1280 drafter=False loaded=True mib=7469 image_ok=True audio_ok=True
+12B  ctx=16384 mm=True img=1120 ub=2048 drafter=False loaded=True mib=7745 image_ok=True audio_ok=True
+
+== paired tests (paired.txt)
+chartqa E2B-img280   vs E2B-img70    only-first  83 only-second  27 p=8.3e-08 holm=1.5e-06 *
+chartqa E2B-img1120  vs E2B-img280   only-first  30 only-second  31 p=1 holm=1 
+chartqa E2B-img70    vs E2B-blind    only-first 213 only-second   2 p=8.8e-61 holm=2.3e-59 *
+ai2d    E2B-img280   vs E2B-img70    only-first  28 only-second  49 p=0.022 holm=0.26 
+ai2d    E2B-img1120  vs E2B-img280   only-first  16 only-second  33 p=0.021 holm=0.26 
+ai2d    E2B-img70    vs E2B-blind    only-first  67 only-second  50 p=0.14 holm=1 
+chartqa E4B-img280   vs E4B-img70    only-first 102 only-second  26 p=7.8e-12 holm=1.6e-10 *
+chartqa E4B-img1120  vs E4B-img280   only-first  29 only-second  20 p=0.25 holm=1 
+chartqa E4B-img70    vs E4B-blind    only-first 209 only-second   5 p=2.8e-55 holm=6.9e-54 *
+ai2d    E4B-img280   vs E4B-img70    only-first  30 only-second  17 p=0.079 holm=0.79 
+ai2d    E4B-img1120  vs E4B-img280   only-first  25 only-second  23 p=0.89 holm=1 
+ai2d    E4B-img70    vs E4B-blind    only-first  81 only-second  46 p=0.0024 holm=0.036 *
+chartqa 12B-img280   vs 12B-img70    only-first 130 only-second  23 p=2.5e-19 holm=5.6e-18 *
+chartqa 12B-img1120  vs 12B-img280   only-first  19 only-second  14 p=0.49 holm=1 
+chartqa 12B-img70    vs 12B-blind    only-first 163 only-second   4 p=3.4e-43 holm=8.2e-42 *
+ai2d    12B-img280   vs 12B-img70    only-first  56 only-second  33 p=0.019 holm=0.25 
+ai2d    12B-img1120  vs 12B-img280   only-first  43 only-second  17 p=0.0011 holm=0.017 *
+ai2d    12B-img70    vs 12B-blind    only-first  85 only-second  49 p=0.0024 holm=0.036 *
+chartqa E4B-img280   vs E2B-img280   only-first  42 only-second  37 p=0.65 holm=1 
+chartqa 12B-img280   vs E4B-img280   only-first  66 only-second  77 p=0.4 holm=1 
+chartqa E4B-img1120  vs E2B-img1120  only-first  43 only-second  28 p=0.096 holm=0.86 
+chartqa 12B-img1120  vs E4B-img1120  only-first  63 only-second  78 p=0.24 holm=1 
+ai2d    E4B-img280   vs E2B-img280   only-first 149 only-second  38 p=9.8e-17 holm=2.1e-15 *
+ai2d    12B-img280   vs E4B-img280   only-first  73 only-second  37 p=0.00077 holm=0.013 *
+ai2d    E4B-img1120  vs E2B-img1120  only-first 165 only-second  35 p=2.2e-21 holm=5.1e-20 *
+ai2d    12B-img1120  vs E4B-img1120  only-first  88 only-second  28 p=2.1e-08 holm=4e-07 *
+
+== KV cache by layer type (kv-cache-sizes.txt)
+# llama.cpp KV cache by layer type, text only, no projector, no drafter, -fa 1, 2026-12-09
+== kve2b-131072-f16
+I llama_kv_cache: size =   12.00 MiB (  1024 cells,  12 layers,  1/1 seqs), K (f16):    6.00 MiB, V (f16):    6.00 MiB
+I llama_kv_cache: size =  768.00 MiB (131072 cells,   3 layers,  1/1 seqs), K (f16):  384.00 MiB, V (f16):  384.00 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 20
+I print_info: n_layer               = 35
+I print_info: n_swa                 = 512
+== kve2b-131072-q4_0
+I llama_kv_cache: size =  216.00 MiB (131072 cells,   3 layers,  1/1 seqs), K (q4_0):  108.00 MiB, V (q4_0):  108.00 MiB
+I llama_kv_cache: size =    3.38 MiB (  1024 cells,  12 layers,  1/1 seqs), K (q4_0):    1.69 MiB, V (q4_0):    1.69 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 20
+I print_info: n_layer               = 35
+I print_info: n_swa                 = 512
+== kve2b-16384-f16
+I llama_kv_cache: size =   12.00 MiB (  1024 cells,  12 layers,  1/1 seqs), K (f16):    6.00 MiB, V (f16):    6.00 MiB
+I llama_kv_cache: size =   96.00 MiB ( 16384 cells,   3 layers,  1/1 seqs), K (f16):   48.00 MiB, V (f16):   48.00 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 20
+I print_info: n_layer               = 35
+I print_info: n_swa                 = 512
+== kve2b-16384-q4_0
+I llama_kv_cache: size =   27.00 MiB ( 16384 cells,   3 layers,  1/1 seqs), K (q4_0):   13.50 MiB, V (q4_0):   13.50 MiB
+I llama_kv_cache: size =    3.38 MiB (  1024 cells,  12 layers,  1/1 seqs), K (q4_0):    1.69 MiB, V (q4_0):    1.69 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 20
+I print_info: n_layer               = 35
+I print_info: n_swa                 = 512
+== kv12b-16384-f16
+I llama_kv_cache: size =  256.00 MiB ( 16384 cells,   8 layers,  1/1 seqs), K (f16):  128.00 MiB, V (f16):  128.00 MiB
+I llama_kv_cache: size =  480.00 MiB (  1536 cells,  40 layers,  1/1 seqs), K (f16):  240.00 MiB, V (f16):  240.00 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 0
+I print_info: n_layer               = 48
+I print_info: n_swa                 = 1024
+== kv12b-16384-q4_0
+I llama_kv_cache: size =  135.00 MiB (  1536 cells,  40 layers,  1/1 seqs), K (q4_0):   67.50 MiB, V (q4_0):   67.50 MiB
+I llama_kv_cache: size =   72.00 MiB ( 16384 cells,   8 layers,  1/1 seqs), K (q4_0):   36.00 MiB, V (q4_0):   36.00 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 0
+I print_info: n_layer               = 48
+I print_info: n_swa                 = 1024
+== kv12b-32768-f16
+I llama_kv_cache: size =  480.00 MiB (  1536 cells,  40 layers,  1/1 seqs), K (f16):  240.00 MiB, V (f16):  240.00 MiB
+I llama_kv_cache: size =  512.00 MiB ( 32768 cells,   8 layers,  1/1 seqs), K (f16):  256.00 MiB, V (f16):  256.00 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 0
+I print_info: n_layer               = 48
+I print_info: n_swa                 = 1024
+== kv12b-32768-q4_0
+I llama_kv_cache: size =  135.00 MiB (  1536 cells,  40 layers,  1/1 seqs), K (q4_0):   67.50 MiB, V (q4_0):   67.50 MiB
+I llama_kv_cache: size =  144.00 MiB ( 32768 cells,   8 layers,  1/1 seqs), K (q4_0):   72.00 MiB, V (q4_0):   72.00 MiB
+I llama_model_loader: - kv  27:          gemma4.attention.shared_kv_layers u32              = 0
+I print_info: n_layer               = 48
+I print_info: n_swa                 = 1024
+
+== article arithmetic
+323 of 500: 12B-blind ai2d
+18 of 500: 12B-blind chartqa
+408 of 500: 12B-img1120 ai2d
+289 of 500: 12B-img1120 chartqa
+382 of 500: 12B-img280 ai2d
+284 of 500: 12B-img280 chartqa
+359 of 500: 12B-img70 ai2d
+177 of 500: 12B-img70 chartqa
+239 of 500: E2B-blind ai2d
+23 of 500: E2B-blind chartqa
+218 of 500: E2B-img1120 ai2d
+289 of 500: E2B-img1120 chartqa
+235 of 500: E2B-img280 ai2d
+290 of 500: E2B-img280 chartqa
+256 of 500: E2B-img70 ai2d
+234 of 500: E2B-img70 chartqa
+298 of 500: E4B-blind ai2d
+15 of 500: E4B-blind chartqa
+348 of 500: E4B-img1120 ai2d
+304 of 500: E4B-img1120 chartqa
+346 of 500: E4B-img280 ai2d
+295 of 500: E4B-img280 chartqa
+333 of 500: E4B-img70 ai2d
+219 of 500: E4B-img70 chartqa
+vision/audio file adds, same context: E2B 1150 MiB; E4B 1154 MiB  (about 1,150 MiB)
+free beside E2B with vision/audio: 3231 MiB
+12B KV at 16,384 q4_0: 72 + 135 = 207 MiB
+30-second clip at 28.6 audio tokens/s: 858 tokens (about 860)
+projector sizes MB: {'gemma-4-E2B-it-mmproj/gemma-4-E2B-it-mmproj.gguf': 987, 'gemma-4-E4B-it-mmproj/gemma-4-E4B-it-mmproj.gguf': 992, 'gemma-4-12B-it-mmproj/mmproj-gemma-4-12b-it-qat-q4_0.gguf': 175} (about 990 MB, 175 MB)
+12B median wait / E2B median wait (speech): over 4x -> 4.39
+12B speech clips without looping: 2611 - 26 = 2585 ; WER ratio to Whisper 1.6x (E4B) to 1.8x (E2B)
+Whisper median per clip 0.32 s; 12B 1.14 s
