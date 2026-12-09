@@ -223,7 +223,7 @@ The goal of this article was to find out what Gemma 4 E2B, E4B and 12B can see a
 - 🟢 E2B and E4B transcribe speech at 1.6 to 1.8 times Whisper's word error rate.
 - ⚠️ The 12B fits only with a smaller context: 49,152 tokens at 280-token images, 16,384 at 1,120 or for audio.
 - ⚠️ Many AI2D questions are answerable without the image: 239 to 323 of 500 with none.
-- ❌ The 12B looped on 26 of 2,611 clips, which raises its word error rate from 0.0231 to 0.0775.
+- ❌ The 12B looped on 26 clips out of 2,611, which raises its word error rate from 0.0231 to 0.0775.
 
 Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e`, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights with Google's vision and audio files, 2026-12-08. One run each at temperature 0 with thinking off. 500 ChartQA and 500 AI2D test questions fixed by seed 0, and the 2,611 LibriSpeech test-clean clips of 30 seconds or less; other datasets, photographs, video, other languages and clips over 30 seconds are untested. Audio on E2B and E4B was run with 280-token image settings. Paired tests (exact McNemar) take the question as the unit and are corrected for 26 comparisons (Holm); speech is reported without a test.
 
