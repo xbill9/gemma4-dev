@@ -150,12 +150,12 @@ The embedding server loaded first, then each generator with its serving flags an
 
 | Generator | Context | Embed batch | Loads? | Card in use | Generation |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| E4B as served | 131,072, f16 | 8,192 | ❌ | | |
-| E4B as served | 131,072, f16 | 2,048 | 🟢 | 7,215 MiB | 129.2 tok/s |
-| 12B as served | 81,920, q4_0 | 2,048 | ❌ | | |
-| 12B | 32,768, q4_0 | 2,048 | ❌ | | |
-| 12B | 16,384, q4_0 | 2,048 | 🟢 | 7,759 MiB | 62.9 tok/s |
-| 12B | 16,384, q4_0 | 8,192 | ❌ | | |
+| E4B as served | 131,072, f16 | 8,192 | ❌ no | | |
+| E4B as served | 131,072, f16 | 2,048 | 🟢 yes | 7,215 MiB | 129.2 tok/s |
+| 12B as served | 81,920, q4_0 | 2,048 | ❌ no | | |
+| 12B | 32,768, q4_0 | 2,048 | ❌ no | | |
+| 12B | 16,384, q4_0 | 2,048 | 🟢 yes | 7,759 MiB | 62.9 tok/s |
+| 12B | 16,384, q4_0 | 8,192 | ❌ no | | |
 
 Generation is one reply to a coding prompt, a check that the pair works. Each failure is the generator running out of card memory. 12B contexts between 16,384 and 32,768 tokens were not tried.
 
