@@ -6,7 +6,7 @@ tags: gemma, llm, vision, speech
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/devto-cover.81ec51f8.jpg
 ---
 
-Gemma 4 E2B answered as many chart questions as the 12B on an 8 GB RTX 3050: 290 of 500 ChartQA questions against 285, no difference beyond chance, at 0.40 s a question and with 3,231 MiB of the card left free. Size pays only on diagrams, where the 12B leads 408 to 218 of 500. E2B and E4B also transcribe speech, at 1.6 to 1.8 times Whisper's error rate.
+With thinking off, Gemma 4 E2B answered as many chart questions as the 12B on an 8 GB RTX 3050: 290 of 500 ChartQA questions against 285, no difference beyond chance, at 0.40 s a question and with 3,231 MiB of the card left free. Size pays only on diagrams, where the 12B leads 408 to 218 of 500. E2B and E4B also transcribe speech, at 1.6 to 1.8 times Whisper's error rate.
 
 Each model runs in llama.cpp with Google's vision and audio file beside it, and each answered 500 chart questions, 500 diagram questions and 2,611 speech clips with no failed request. On charts the image is what counts: without it all three got 15 to 23 right, and 280 image tokens are enough, with four times as many adding nothing beyond chance.
 
