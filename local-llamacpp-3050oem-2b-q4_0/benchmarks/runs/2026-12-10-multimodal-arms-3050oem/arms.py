@@ -9,7 +9,11 @@
   freetext the thinking pilot's control: the same 50 questions per model with thinking off, held to no letter
            and allowed the same 4,096 tokens, so thinking is compared against a reply in the same form.
 
-  MM_DATA=<data> python3 arms.py <outdir> [drafter|think|freetext]
+  full     the thinking study at full size: all 500 ChartQA and 500 AI2D questions per model at 280-token
+           images, thinking on (4,096 tokens) and its free-text control with thinking off (4,096 tokens),
+           drafter as served. Order: E2B, E4B, then the 12B, control before thinking for each.
+
+  MM_DATA=<data> python3 arms.py <outdir> [drafter|think|freetext|full]
 """
 import json, os, random, re, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../2026-12-08-multimodal-3050oem"))
@@ -57,6 +61,10 @@ THINK = [
     ("12B-img280-think", "12B", 49152, 280, 512, True, True, {"chartqa": CHART25, "ai2d": AI2D25}),
     ("12B-audio-think", "12B", 16384, 280, 2048, False, True, {"libri": LOOP26}),
 ]
+FULL = []
+for n, m, c, tk, u, d, _, s in THINK[:3]:
+    both = {"chartqa": CHART, "ai2d": AI2D}
+    FULL += [(n.replace("-think", "-freefull"), m, c, tk, u, d, False, both), (n.replace("-think", "-thinkfull"), m, c, tk, u, d, True, both)]
 FREE = [(n.replace("-think", "-free"), m, c, tk, u, d, False, s) for n, m, c, tk, u, d, _, s in THINK[:3]]
 
 
@@ -70,7 +78,7 @@ def ask2(messages, max_tokens, grammar, think):
     return d, time.time() - t
 
 
-for name, model, ctx, tok, ub, drafter, think, sets in {"drafter": DRAFTER, "think": THINK, "freetext": FREE}[ARM]:
+for name, model, ctx, tok, ub, drafter, think, sets in {"drafter": DRAFTER, "think": THINK, "freetext": FREE, "full": FULL}[ARM]:
     todo = [(s, r) for s, rs in sets.items() for r in rs if (name, s, r["id"]) not in done]
     if not todo:
         continue
@@ -86,7 +94,7 @@ for name, model, ctx, tok, ub, drafter, think, sets in {"drafter": DRAFTER, "thi
         continue
     print(f"{time.strftime('%T')} {name}: {len(todo)} to do, card {gpu_mib()} MiB", flush=True)
     bad = 0
-    long = think or ARM == "freetext"
+    long = think or ARM in ("freetext", "full")
     for n, (s, r) in enumerate(todo):
         if s == "chartqa":
             msg, mt, gr = image_msg(f"{DATA}/chartqa/{r['id']}.png", chart_prompt(r)), (4096 if long else 32), None
