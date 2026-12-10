@@ -28,6 +28,15 @@ copied here. Slot 3 names the CPU part so the two cannot be confused
 — this host has Intel Iris Xe only — and the guards stay because the rig's claim
 should not depend on which machine it is checked out on.
 
+**The Iris Xe arm is benchmark-only and lives in this rig's runs.** The iGPU rule
+in `NAMING.md` gives an iGPU rig on this host this same name, so the Vulkan
+llama-bench runs under each ACPI platform profile are filed here:
+`benchmarks/runs/2026-12-03-igpu-vulkan-i71360p/` and
+`benchmarks/runs/2026-12-10-profiles-i71360p/` (the sister of the i5-1340P run in
+`local-llamacpp-i51340p-2b-q4_0`). They use `~/llama.cpp/build-vulkan` and
+`build-cpu` at `7182ef71e`, not this rig's worktree, and nothing here serves on
+the iGPU.
+
 ## The model
 
 Google's `gemma-4-E2B-it-qat-q4_0-gguf` metadata, byte for byte, with every Q4_0
