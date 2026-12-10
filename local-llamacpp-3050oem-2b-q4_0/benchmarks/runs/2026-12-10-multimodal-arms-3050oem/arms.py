@@ -6,7 +6,10 @@
            (seed 1 out of the study's 500 + 500), and the 12B's 26 looping clips. AI2D replies are free text
            (a grammar would constrain the thinking too) and parsed with the study's ai2d_pick.
 
-  MM_DATA=<data> python3 arms.py <outdir> [drafter|think]
+  freetext the thinking pilot's control: the same 50 questions per model with thinking off, held to no letter
+           and allowed the same 4,096 tokens, so thinking is compared against a reply in the same form.
+
+  MM_DATA=<data> python3 arms.py <outdir> [drafter|think|freetext]
 """
 import json, os, random, re, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../2026-12-08-multimodal-3050oem"))
@@ -54,6 +57,7 @@ THINK = [
     ("12B-img280-think", "12B", 49152, 280, 512, True, True, {"chartqa": CHART25, "ai2d": AI2D25}),
     ("12B-audio-think", "12B", 16384, 280, 2048, False, True, {"libri": LOOP26}),
 ]
+FREE = [(n.replace("-think", "-free"), m, c, tk, u, d, False, s) for n, m, c, tk, u, d, _, s in THINK[:3]]
 
 
 def ask2(messages, max_tokens, grammar, think):
@@ -66,7 +70,7 @@ def ask2(messages, max_tokens, grammar, think):
     return d, time.time() - t
 
 
-for name, model, ctx, tok, ub, drafter, think, sets in {"drafter": DRAFTER, "think": THINK}[ARM]:
+for name, model, ctx, tok, ub, drafter, think, sets in {"drafter": DRAFTER, "think": THINK, "freetext": FREE}[ARM]:
     todo = [(s, r) for s, rs in sets.items() for r in rs if (name, s, r["id"]) not in done]
     if not todo:
         continue
@@ -82,11 +86,12 @@ for name, model, ctx, tok, ub, drafter, think, sets in {"drafter": DRAFTER, "thi
         continue
     print(f"{time.strftime('%T')} {name}: {len(todo)} to do, card {gpu_mib()} MiB", flush=True)
     bad = 0
+    long = think or ARM == "freetext"
     for n, (s, r) in enumerate(todo):
         if s == "chartqa":
-            msg, mt, gr = image_msg(f"{DATA}/chartqa/{r['id']}.png", chart_prompt(r)), (4096 if think else 32), None
+            msg, mt, gr = image_msg(f"{DATA}/chartqa/{r['id']}.png", chart_prompt(r)), (4096 if long else 32), None
         elif s == "ai2d":
-            msg, mt, gr = image_msg(f"{DATA}/ai2d/{r['id']}.png", ai2d_prompt(r)), (4096 if think else 4), (None if think else "root ::= [ABCD]")
+            msg, mt, gr = image_msg(f"{DATA}/ai2d/{r['id']}.png", ai2d_prompt(r)), (4096 if long else 4), (None if long else "root ::= [ABCD]")
         else:
             msg, mt, gr = audio_msg(f"{DATA}/libri/{r['id']}.wav"), (2048 if think else 440), None
         try:
@@ -105,7 +110,7 @@ for name, model, ctx, tok, ub, drafter, think, sets in {"drafter": DRAFTER, "thi
         rec.update({"setting": name, "model": model, "set": s, "id": r["id"], "image_tokens": tok, "ctx": ctx, "ub": ub,
                     "drafter": drafter, "thinking": think, "mib": gpu_mib(), "t": time.strftime("%F %T")})
         res.write(json.dumps(rec) + "\n"); res.flush()
-        if n % 250 == 0 or think:
+        if n % 250 == 0 or long:
             print(f"{time.strftime('%T')} {name} {s} {n}/{len(todo)} {rec.get('completion_n')} tok {rec.get('wall_s')} s "
                   f"{(rec.get('reply') or rec.get('error') or '')[:50]!r}", flush=True)
         if bad >= 5:
