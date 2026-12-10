@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>On an 8 GB GPU, Gemma 4 E2B Keeps Up With the 12B on Charts</title>
+  <meta name="description" content="Gemma 4 E2B answered as many ChartQA questions as the 12B on an 8 GB RTX 3050, 290 of 500 against 285 at 280 image tokens. Size pays on diagrams, where the 12B leads 408 to 218, and E2B and E4B transcribe speech at 1.6 to 1.8x Whisper&#x27;s error rate." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>With thinking off, Gemma 4 E2B answered as many chart questions as
+the 12B on an 8 GB RTX 3050: 290 of 500 ChartQA questions against 285,
+no difference beyond chance, at 0.40 s a question and with 3,231 MiB of
+the card left free. Size pays only on diagrams, where the 12B leads 408
+to 218 of 500. E2B and E4B also transcribe speech, at 1.6 to 1.8 times
+Whisper's error rate.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-cover.81ec51f8.jpg" alt="On an 8 GB GPU, Gemma 4 E2B Keeps Up With the 12B on Charts" /></figure>
+<p>Each model runs in llama.cpp with Google's vision and audio file
+beside it, and each answered 500 chart questions, 500 diagram questions
+and 2,611 speech clips with no failed request. On charts the image is
+what counts: without it all three got 15 to 23 right, and 280 image
+tokens are enough, with four times as many adding nothing beyond
+chance.</p>
+<p>On diagrams the 12B answered 408 of 500 AI2D questions with
+1,120-token images, against 348 for E4B and 218 for E2B. On speech E4B
+transcribed LibriSpeech at a word error rate of 0.0311 and E2B at
+0.0357, against 0.0198 for Whisper large-v3-turbo; the 12B reached
+0.0231 on 2,585 clips and looped on the other 26.</p>
+<p>This article provides a step by step guide to giving Gemma 4 eyes and
+ears on an 8 GB card with llama.cpp: which files to load, what fits
+beside each model, how to send an image and a clip, and how well each
+model reads charts, diagrams and speech.</p>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-multimodal-3050">https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-multimodal-3050</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>All three models see and hear on 8 GB.</strong> E2B with its
+vision and audio file takes 4,961 MiB at its full 131,072-token context.
+E4B fits at 106,496 tokens, 7,355 MiB. The 12B fits at 49,152 tokens
+with 280-token images and at 16,384 with 1,120-token images or
+audio.</p>
+<p><strong>Charts need the image, and 280 image tokens are
+enough.</strong> ChartQA, right of 500, at 70, 280 and 1,120 image
+tokens: E2B 235, 290, 290; E4B 219, 295, 305; the 12B 177, 285, 290.
+Going from 70 to 280 tokens gains every model 55 to 108 answers; going
+from 280 to 1,120 gains none of them anything beyond chance.</p>
+<p><strong>On charts no model is ahead beyond chance.</strong> At the
+same image size, E2B, E4B and the 12B differ by 5 to 15 of 500 ChartQA
+questions; the test cannot rule out a gap of up to 38.</p>
+<p><strong>On diagrams size pays.</strong> AI2D, right of 500 with
+1,120-token images: the 12B 408, E4B 348, E2B 218. E4B beats E2B and the
+12B beats E4B at both 280 and 1,120 tokens. Only the 12B gains from the
+larger image: 382 at 280 tokens, 408 at 1,120.</p>
+<p><strong>Many diagram questions can be answered without the
+picture.</strong> With no image E2B answered 239 of 500, E4B 298 and the
+12B 323, against 125 for guessing. The best image setting adds 17 to 85
+answers on top of that.</p>
+<p><strong>E2B and E4B transcribe speech at 1.6 to 1.8 times Whisper's
+error rate.</strong> Word error rate on 2,611 LibriSpeech clips: Whisper
+large-v3-turbo 0.0198, E4B 0.0311, E2B 0.0357. E2B takes 0.26 s a clip
+at the median, E4B 0.39 s, Whisper 0.32 s.</p>
+<p><strong>The 12B transcribes closest to Whisper and sometimes
+loops.</strong> On 2,585 clips its error rate is 0.0231. On the other 26
+it repeated an empty thinking marker until it hit the 440-token limit,
+with thinking off, which puts it at 0.0775 overall. It takes 1.14 s a
+clip at the median.</p>
+<p><strong>A bigger image costs time.</strong> A 1,120-token image takes
+1.4 to 1.7 seconds to read on any of the three, against 0.3 to 0.6
+seconds at 280 tokens.</p>
+<p><strong>The drafter speeds up speech and leaves answers
+alone.</strong> With it, E2B transcribes all 2,611 clips in 12.9 minutes
+against 16.1 without, and E4B in 19.5 against 27.9, at the same word
+error rate. On charts and diagrams no score moves beyond chance and the
+time per question moves by 0.05 s at most.</p>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<ul>
+<li><strong>Card:</strong> one NVIDIA GeForce RTX 3050 OEM, 8,192 MiB,
+driver 615.78.08, in one desktop.</li>
+<li><strong>Engine:</strong> llama.cpp <code>7182ef71e</code>, one
+request at a time, temperature 0, thinking off, prompt cache off.</li>
+<li><strong>Models:</strong> Gemma 4 E2B, E4B and 12B as exact Q4_0
+repacks of Google's QAT weights, each with its MTP drafter as served,
+except the 12B at 1,120-token images and audio, which runs without
+it.</li>
+<li><strong>Vision and audio files:</strong> from Google's QAT GGUF
+repositories. E2B's and E4B's are about 990 MB each; the 12B's is 175
+MB.</li>
+<li><strong>Charts:</strong> 500 ChartQA test questions, 250
+human-written and 250 machine-made, fixed by seed 0. A reply is right
+when it is within 5% of a numeric answer, otherwise an exact match
+ignoring case.</li>
+<li><strong>Diagrams:</strong> 500 AI2D test questions with four
+options, fixed by seed 0. The reply is held to one letter by the
+server's grammar.</li>
+<li><strong>Speech:</strong> every LibriSpeech test-clean clip of 30
+seconds or less, 2,611 clips and 5.32 hours, with Google's transcription
+prompt from the model card. Word error rate uses Whisper's English text
+normalizer on both sides.</li>
+<li><strong>Image size:</strong> 70, 280 and 1,120 image tokens, set
+with <code>--image-min-tokens</code> and <code>--image-max-tokens</code>
+to the same value. No image is the blind setting: the same questions to
+each model served without its vision file.</li>
+</ul>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An NVIDIA card with 8 GB and a CUDA build of llama.cpp.</li>
+<li>A Gemma 4 E2B, E4B or 12B GGUF and the matching vision and audio
+GGUF from Google's QAT repository.</li>
+<li>Python 3 for the test scripts in the repository.</li>
+</ul>
+<hr />
+<h4 id="step-1--load-the-vision-and-audio-file">Step 1 — Load the Vision
+and Audio File</h4>
+<p>The vision and audio file goes beside the model with
+<code>--mmproj</code>, and the image size is fixed with two flags. E2B
+as measured:</p>
+<pre class="bash"><code>llama-server -m gemma-4-E2B-it-q4_0-exact.gguf -ngl 99 -c 131072 -ctk f16 -ctv f16 -fa 1 \
+  --reasoning off -md gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf --spec-type draft-mtp -ngld all \
+  --spec-draft-n-max 2 --mmproj gemma-4-E2B-it-mmproj.gguf \
+  --image-min-tokens 280 --image-max-tokens 280</code></pre>
+<p>E2B's file carries a vision encoder of 16 layers and an audio encoder
+of 12. The 12B's file has no encoder layers: it cuts the image into
+48-pixel squares and the sound into 640-sample frames and hands those to
+the model itself.</p>
+<p>🔎 Tip: at the same context, E2B's and E4B's vision and audio file
+adds about 1,150 MiB on the card. The 12B needs a larger batch for
+images (Step 3).</p>
+<hr />
+<h4 id="step-2--what-fits-on-8-gb">Step 2 — What Fits on 8 GB</h4>
+<p>Card memory on load, from <code>nvidia-smi</code>, as each model is
+served:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-gemma4-multimodal-3050-table-1.png"
+alt="Table: Model, Text only, With vision and audio, Context with vision and audio" /></p>
+<p>E4B at 131,072 tokens loads at 7,787 MiB and audio works, but a
+1,120-token image then runs out of memory; 106,496 tokens serves both.
+The 12B serves text at 81,920 tokens; with the vision file at 65,536 or
+more it does not load.</p>
+<hr />
+<h4 id="step-3--the-12b-reads-an-image-all-at-once">Step 3 — The 12B
+Reads an Image All at Once</h4>
+<p>The 12B reads the tokens of one image together, so the batch has to
+hold the whole image. llama.cpp stops with this when it does not:</p>
+<pre><code>GGML_ASSERT((cparams.causal_attn || cparams.n_ubatch &gt;= n_tokens_all) &amp;&amp; &quot;non-causal attention requires n_ubatch &gt;= n_tokens&quot;) failed</code></pre>
+<p>An image set to 280 tokens arrives a little larger than 280, so the
+batch must be larger again: <code>-ub 512</code> for 280-token images
+and <code>-ub 1280</code> for 1,120. With the drafter loaded, no context
+size served 1,120-token images; without it, 16,384 tokens does.</p>
+<p>Audio on the 12B also needed the smaller setting. At 49,152 tokens
+with <code>-ub 512</code> the server ran out of card memory on the
+fourth clip; at 16,384 tokens with <code>-ub 2048</code> and no drafter
+it transcribed all 2,611.</p>
+<p>🔎 Tip: the 12B's KV cache is small. At 16,384 tokens with the q4_0
+cache it is 207 MiB, and only 72 MiB of it grows with context. The batch
+for the image and the drafter are what run out.</p>
+<hr />
+<h4 id="step-4--send-an-image-and-a-clip">Step 4 — Send an Image and a
+Clip</h4>
+<p>Both go through the OpenAI-style chat endpoint as base64. The image
+goes before the question, the clip after the instruction, as the model
+card lays out:</p>
+<pre class="python"><code>image = {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+    {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: &quot;data:image/png;base64,&quot; + png_b64}},
+    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: question}]}
+ 
+clip = {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: ASR_PROMPT},
+    {&quot;type&quot;: &quot;input_audio&quot;, &quot;input_audio&quot;: {&quot;data&quot;: wav_b64, &quot;format&quot;: &quot;wav&quot;}}]}</code></pre>
+<p>For a multiple-choice answer, the server's grammar holds the reply to
+one letter:</p>
+<pre class="python"><code>body = {&quot;messages&quot;: [image], &quot;temperature&quot;: 0, &quot;max_tokens&quot;: 4,
+        &quot;grammar&quot;: &quot;root ::= [ABCD]&quot;,
+        &quot;chat_template_kwargs&quot;: {&quot;enable_thinking&quot;: False}}</code></pre>
+<p>🔎 Tip: llama.cpp warns that audio input is in experimental stage.
+Every clip here worked on E2B and E4B at their served settings.</p>
+<hr />
+<h4 id="step-5--charts-chartqa-right-of-500">Step 5 — Charts: ChartQA,
+Right of 500</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-gemma4-multimodal-3050-table-2.png"
+alt="Table: Image tokens, E2B, E4B, 12B" /></p>
+<p>The image is what answers a chart question: every model gains 159 to
+212 answers from a 70-token image over none. From 70 to 280 tokens E2B
+gains 55, E4B 76 and the 12B 108, each well beyond chance. From 280 to
+1,120 tokens no change is beyond chance. Between models at the same
+image size, no difference is beyond chance either.</p>
+<hr />
+<h4 id="step-6--diagrams-ai2d-right-of-500">Step 6 — Diagrams: AI2D,
+Right of 500</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-gemma4-multimodal-3050-table-3.png"
+alt="Table: Image tokens, E2B, E4B, 12B" /></p>
+<p>Diagrams reward size. E4B is ahead of E2B by 111 at 280 tokens and
+130 at 1,120, and the 12B ahead of E4B by 36 and 60, all beyond chance.
+The 12B is the one model that gains from 1,120 tokens over 280. E2B's
+changes with image size are all within chance.</p>
+<p>The no-image row is high because many AI2D questions name their
+answer in the text. A 70-token image still adds 35 answers on E4B and 36
+on the 12B, beyond chance.</p>
+<hr />
+<h4 id="step-7--time-per-question">Step 7 — Time per Question</h4>
+<p>Median seconds from request to reply:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-gemma4-multimodal-3050-table-4.png"
+alt="Table: Image tokens, E2B, E4B, 12B" /></p>
+<p>Each range spans ChartQA and AI2D. Reading the image is most of the
+time: 1,188 to 1,211 prompt tokens at 1,120 against 332 to 354 at 280.
+The 12B's 1,120 row runs without the drafter; at 280 tokens the drafter
+moves its time by 0.03 to 0.05 s, so the image size accounts for nearly
+all of the step.</p>
+<hr />
+<h4 id="step-8--speech-librispeech-word-error-rate">Step 8 — Speech:
+LibriSpeech Word Error Rate</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-gemma4-multimodal-3050-table-5.png"
+alt="Table: Model, Word error rate, Median per clip, All 2,611 clips" /></p>
+<p>Gemma 4 reads about 28.6 audio tokens per second of speech, so a
+30-second clip takes about 860 tokens of context. E2B is the fastest of
+the four per clip.</p>
+<p>The 12B's 26 looping replies each ran to the 440-token limit with a
+repeated empty thinking marker in place of the words. E2B and E4B
+produced none. With thinking on, 21 of those 26 clips finish, at a word
+error rate of 0.0246 on the 21; the other 5 still run to the limit.</p>
+<hr />
+<h4 id="step-9--the-drafter-and-thinking">Step 9 — The Drafter and
+Thinking</h4>
+<p>The drafter is a small model that proposes the next tokens for the
+main model to check. With it off, at 280-token images:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-gemma4-multimodal-3050-table-6.png"
+alt="Table: E2B, E4B, 12B" /></p>
+<p>Chart and diagram replies are 2 to 5 tokens, too short for the
+drafter to help. A transcript is long enough: generation runs at 197
+tokens a second with it on E2B against 114, and 132 against 61 on E4B.
+The 12B with the drafter does not load at the 16,384-token audio
+setting; it runs out of card memory at startup.</p>
+<p>Thinking was tried on a sample: 25 ChartQA and 25 AI2D questions per
+model at 280-token images, up to 4,096 tokens a reply. Thinking-on
+replies are free text, so they are compared with thinking off in free
+text too:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/medium/img/devto-gemma4-multimodal-3050-table-7.png"
+alt="Table: Right of 25, thinking on / off, E2B, E4B, 12B" /></p>
+<p>E2B on diagrams and the 12B on charts gain the most, but on 25
+questions neither clears chance once the six comparisons are corrected
+(Holm p 0.07 and 0.16). The 12B thought to the 4,096-token limit without
+answering on 7 of its 50 questions, which is its loss on diagrams. At
+these rates thinking on all 1,000 questions takes about 1.0 h on E2B,
+1.1 h on E4B and 5.6 h on the 12B.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p><strong>E2B</strong> is the small one that sees well. It fits with
+its vision and audio at its full context in 4,961 MiB, leaves 3,231 MiB
+free, is within chance of the larger two on charts and transcribes in
+0.26 s a clip. On diagrams it falls to 218 to 256 of 500.</p>
+<p><strong>E4B</strong> is the all-rounder. Its chart score is within
+chance of the best, it is second on diagrams, has the lowest Gemma word
+error rate over all clips, 0.0311, and fits at 106,496 tokens.</p>
+<p><strong>The 12B</strong> is the diagram reader. It reaches 408 of 500
+on AI2D, but on 8 GB it gives up context for images: 49,152 tokens at
+280-token images and 16,384 without the drafter at 1,120. It transcribes
+closest to Whisper when it does not loop, at over four times E2B's time
+per clip.</p>
+<p><strong>Whisper large-v3-turbo</strong> remains the speech reference:
+0.0198 at 0.32 s a clip.</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<ul>
+<li>For charts, screenshots and tables: <strong>E2B with 280-token
+images</strong>. It scores with the larger two at 0.40 s a question and
+leaves the most room on the card.</li>
+<li>For diagrams and pictures that need reasoning: <strong>the 12B with
+1,120-token images</strong> at 16,384 tokens.</li>
+<li>For one model that does all three well: <strong>E4B</strong> at 280
+tokens.</li>
+<li>For transcription alone: <strong>Whisper</strong>. For transcription
+inside a Gemma conversation: <strong>E4B</strong> or
+<strong>E2B</strong>.</li>
+</ul>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to find out what Gemma 4 E2B, E4B and
+12B can see and hear on one 8 GB card with llama.cpp. The key to the
+solution was Google's vision and audio files for each model, fixed image
+sizes, and the same 500 chart questions, 500 diagram questions and 2,611
+speech clips for every setting. The results were:</p>
+<ul>
+<li>🟢 All three models read images and audio on an 8 GB RTX 3050, with
+no failed request at their served settings.</li>
+<li>🟢 On charts, 280 image tokens are enough, and E2B scores with E4B
+and the 12B.</li>
+<li>🟢 On diagrams the 12B leads with 408 of 500 at 1,120 image
+tokens.</li>
+<li>🟢 E2B and E4B transcribe speech at 1.6 to 1.8 times Whisper's word
+error rate.</li>
+<li>⚠️ The 12B fits only with a smaller context: 49,152 tokens at
+280-token images, 16,384 at 1,120 or for audio.</li>
+<li>⚠️ Many AI2D questions are answerable without the image: 239 to 323
+of 500 with none.</li>
+<li>❌ The 12B looped on 26 clips out of 2,611, which raises its word
+error rate from 0.0231 to 0.0775.</li>
+</ul>
+<p>Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp
+<code>7182ef71e</code>, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks
+of Google's QAT weights with Google's vision and audio files,
+2026-12-08. One run each at temperature 0 with thinking off, the drafter
+on where it fits; the drafter off was run at 280-token images, and
+thinking on was tried on 25 ChartQA and 25 AI2D questions per model and
+the 12B's 26 looping clips only, so its effect on accuracy is untested
+at full size. 500 ChartQA and 500 AI2D test questions fixed by seed 0,
+and the 2,611 LibriSpeech test-clean clips of 30 seconds or less; other
+datasets, photographs, video, other languages and clips over 30 seconds
+are untested. Audio on E2B and E4B was run with 280-token image
+settings. Paired tests (exact McNemar) take the question as the unit and
+are corrected for 26 comparisons (Holm). Speech is compared clip by clip
+on word errors (sign test, Holm over 5): E4B beats E2B, the 12B beats
+E4B on the 2,585 clips where it does not loop, and Whisper beats all
+three.</p>
+<p>The strategy for giving Gemma 4 eyes and ears on a small GPU was
+validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-multimodal-3050/evidence">This
+article's evidence: scripts and outputs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-12-08-multimodal-3050oem">The
+run</a></li>
+<li><a href="https://huggingface.co/google/gemma-4-E2B-it">Gemma 4 E2B
+on Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf">Gemma
+4 12B QAT GGUF on Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/datasets/HuggingFaceM4/ChartQA">ChartQA on
+Hugging Face</a></li>
+<li><a href="https://huggingface.co/datasets/lmms-lab/ai2d">AI2D on
+Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/datasets/openslr/librispeech_asr">LibriSpeech
+on Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/openai/whisper-large-v3-turbo">Whisper
+large-v3-turbo on Hugging Face</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
