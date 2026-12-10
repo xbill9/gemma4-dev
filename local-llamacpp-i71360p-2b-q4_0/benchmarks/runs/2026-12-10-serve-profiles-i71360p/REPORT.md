@@ -15,7 +15,8 @@ off, one pass each, 60 s settle after each profile change; host started and ende
 | balanced | 23.63 | 23.25 | 22.50 | 18.79 |
 | performance | 23.08 | 23.03 | 25.39 | 24.28 |
 
-All twelve replies hit the 256-token limit; for each prompt the iGPU and CPU replies open with the same text.
+All twelve replies hit the 256-token limit. Each arm gives the same reply opening under every profile; across arms the code
+replies open identically and the story replies part after 104 characters ("forty years" on the iGPU, "thirty years" on the CPU).
 
 #### Web UI
 
