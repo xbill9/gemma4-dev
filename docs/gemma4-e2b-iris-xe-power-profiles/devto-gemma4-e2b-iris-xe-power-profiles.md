@@ -6,6 +6,8 @@ tags: gemma, intel, vulkan, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-power-profiles/devto-cover.b4afa174.jpg
 ---
 
+On a Core i7-1360P laptop, Gemma 4 E2B writes its answer at about the same speed on the Iris Xe GPU as on the CPU cores: 22.38 to 26.72 tokens a second at the `balanced` and `performance` power profiles, whichever does the work. The GPU's lead is in reading the prompt. From 64 tokens up it reads 1.81x to 4.01x faster in every run, so a 2,048-token document is ready in 5.61 seconds instead of 20.51. The power profile mostly moves the CPU, except at `low-power`, where the GPU's speed drops with the clock it can hold.
+
 Linux laptops have a power setting, the ACPI platform profile, that decides how much power the processor may draw: `low-power`, `balanced` or `performance`. It changes how fast a local language model runs, on the CPU cores and on the integrated GPU. This article runs Gemma 4 E2B on both halves of one Intel Core i7-1360P under each profile, three times each, with the same llama.cpp commit and the same model file throughout.
 
 This article provides a step by step deployment guide for Gemma 4 E2B on the Iris Xe integrated GPU of a Lenovo Yoga 9 14IRP8 laptop with llama.cpp's Vulkan build, measured beside a CPU-only build under each power profile, then served through `llama-server` and its web UI. It is the sister of the same runs on a Samsung Galaxy Book3 360 with a Core i5-1340P.
