@@ -1,16 +1,16 @@
 ---
-title: "Gemma 4 Reads Charts and Transcribes Speech on an 8 GB GPU"
+title: "On an 8 GB GPU, Gemma 4 E2B Keeps Up With the 12B on Charts"
 published: false
-description: "Gemma 4 E2B, E4B and 12B read images and audio on one 8 GB RTX 3050 with llama.cpp. On charts all three score alike once the image gets 280 tokens; on diagrams the 12B leads with 408 of 500; on speech E4B comes within 1.6x of Whisper."
+description: "Gemma 4 E2B answered as many ChartQA questions as the 12B on an 8 GB RTX 3050, 290 of 500 against 285 at 280 image tokens. Size pays on diagrams, where the 12B leads 408 to 218, and E2B and E4B transcribe speech at 1.6 to 1.8x Whisper's error rate."
 tags: gemma, llm, vision, speech
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-multimodal-3050/devto-cover.81ec51f8.jpg
 ---
 
-Gemma 4 E2B, E4B and 12B read images and transcribe speech on one 8 GB graphics card. On an RTX 3050 each model runs in llama.cpp with Google's vision and audio file beside it, and each answered 500 chart questions, 500 diagram questions and 2,611 speech clips with no failed request.
+Gemma 4 E2B answered as many chart questions as the 12B on an 8 GB RTX 3050: 290 of 500 ChartQA questions against 285, no difference beyond chance, at 0.40 s a question and with 3,231 MiB of the card left free. Size pays only on diagrams, where the 12B leads 408 to 218 of 500. E2B and E4B also transcribe speech, at 1.6 to 1.8 times Whisper's error rate.
 
-On charts no model pulled ahead. With the image at 280 tokens E2B answered 290 of 500 ChartQA questions, E4B 295 and the 12B 285, and four times the image tokens added nothing beyond chance for any of them. Without the image all three got 15 to 23 right.
+Each model runs in llama.cpp with Google's vision and audio file beside it, and each answered 500 chart questions, 500 diagram questions and 2,611 speech clips with no failed request. On charts the image is what counts: without it all three got 15 to 23 right, and 280 image tokens are enough, with four times as many adding nothing beyond chance.
 
-On diagrams the larger model wins. On AI2D the 12B answered 408 of 500 with 1,120-token images, against 348 for E4B and 218 for E2B. On speech E4B transcribed LibriSpeech at a word error rate of 0.0311 and E2B at 0.0357, against 0.0198 for Whisper large-v3-turbo; the 12B reached 0.0231 on 2,585 clips and looped on the other 26.
+On diagrams the 12B answered 408 of 500 AI2D questions with 1,120-token images, against 348 for E4B and 218 for E2B. On speech E4B transcribed LibriSpeech at a word error rate of 0.0311 and E2B at 0.0357, against 0.0198 for Whisper large-v3-turbo; the 12B reached 0.0231 on 2,585 clips and looped on the other 26.
 
 This article provides a step by step guide to giving Gemma 4 eyes and ears on an 8 GB card with llama.cpp: which files to load, what fits beside each model, how to send an image and a clip, and how well each model reads charts, diagrams and speech.
 
