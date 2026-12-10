@@ -1,0 +1,29 @@
+bench low-power: iGPU tg 24.87 pp 492.32; best CPU tg 14.4 at -t 4, best CPU pp 88.2 at -t 16
+  iGPU/CPU generation 1.727x, prompt 5.58x, fa0/fa1 generation 1.40x, fa0/fa1 prompt 1.80x
+  CPU tg -t 4/8/16: 14.4 / 9.22 / 6.86; -t 16 vs -t 4 0.476x
+  GPU clock: 67 s logged, 52 busy, mean busy 1182 MHz, 18 s at 1500
+bench balanced: iGPU tg 24.94 pp 513.66; best CPU tg 25.61 at -t 4, best CPU pp 98.69 at -t 16
+  iGPU/CPU generation 0.974x, prompt 5.20x, fa0/fa1 generation 1.14x, fa0/fa1 prompt 1.39x
+  CPU tg -t 4/8/16: 25.61 / 16.95 / 8.78; -t 16 vs -t 4 0.343x
+  GPU clock: 47 s logged, 43 busy, mean busy 1473 MHz, 40 s at 1500
+bench performance: iGPU tg 25.33 pp 507.89; best CPU tg 24.48 at -t 4, best CPU pp 130.52 at -t 16
+  iGPU/CPU generation 1.035x, prompt 3.89x, fa0/fa1 generation 1.14x, fa0/fa1 prompt 1.33x
+  CPU tg -t 4/8/16: 24.48 / 23.91 / 21.63; -t 16 vs -t 4 0.884x
+  GPU clock: 44 s logged, 44 busy, mean busy 1444 MHz, 39 s at 1500
+iGPU generation range 24.87-25.33, max/min 1.018x
+best CPU generation range 14.4-25.61, max/min 1.778x
+prompt wait for 2000 tokens at low-power: iGPU 4.1 s, CPU 22.7 s (arithmetic)
+prompt wait for 2000 tokens at balanced: iGPU 3.9 s, CPU 20.3 s (arithmetic)
+prompt wait for 2000 tokens at performance: iGPU 3.9 s, CPU 15.3 s (arithmetic)
+serve low-power: iGPU mean 19.79, CPU mean 20.05, iGPU/CPU 0.987x
+serve balanced: iGPU mean 23.44, CPU mean 20.64, iGPU/CPU 1.135x
+serve performance: iGPU mean 23.05, CPU mean 24.84, iGPU/CPU 0.928x
+vs 2026-12-03 on this laptop, low-power: iGPU prompt 1.030x, iGPU generation 1.234x, best CPU generation 0.643x
+vs 2026-12-03 on this laptop, balanced: iGPU prompt 0.954x, iGPU generation 0.986x, best CPU generation 1.197x
+vs 2026-12-03 on this laptop, performance: iGPU prompt 0.944x, iGPU generation 0.968x, best CPU generation 0.924x
+vs i5-1340P at performance: iGPU generation 1.547x (25.33 / 16.37), prompt 1.451x
+i5-1340P low-power GPU clock: 100 busy s, mean busy 633 MHz, 0 s at >=1400
+i5-1340P quiet GPU clock: 82 busy s, mean busy 804 MHz, 0 s at >=1400
+i5-1340P balanced GPU clock: 72 busy s, mean busy 912 MHz, 2 s at >=1400
+i5-1340P performance GPU clock: 65 busy s, mean busy 1048 MHz, 1 s at >=1400
+web UI session GPU clock: 25 busy s, mean busy 1394 MHz, 21 s at 1500
