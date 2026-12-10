@@ -1,0 +1,92 @@
+== 1. Sample
+  ChartQA asked 500, seed-0 rebuild 500, same set: True
+  AI2D    asked 500, seed-0 rebuild 500, same set: True
+  ChartQA human_or_machine split of the asked ids: {0: 250, 1: 250}
+[VERIFIED] sample-chartqa: paper {'n': 500, 'split': [250, 250]} | computed {'n': 500, 'split': [250, 250]}
+
+== 2. Rescore: 12000 image replies rescored against Hugging Face gold; disagreements with the run: 5 {('E2B-img70', 'chartqa'): 1, ('E2B-img1120', 'chartqa'): 1, ('E4B-img1120', 'chartqa'): 1, ('12B-img280', 'chartqa'): 1, ('12B-img1120', 'chartqa'): 1}
+
+== 3. Tables, right of 500 (Wilson 95% in %)
+[VERIFIED] chartqa-blind: paper [23, 15, 18] | computed [23, 15, 18]
+      Wilson %: [(3.1, 6.8), (1.8, 4.9), (2.3, 5.6)]
+[VERIFIED] chartqa-img70: paper [235, 219, 177] | computed [235, 219, 177]
+      Wilson %: [(42.7, 51.4), (39.5, 48.2), (31.3, 39.7)]
+[VERIFIED] chartqa-img280: paper [290, 295, 285] | computed [290, 295, 285]
+      Wilson %: [(53.6, 62.2), (54.6, 63.2), (52.6, 61.3)]
+[VERIFIED] chartqa-img1120: paper [290, 305, 290] | computed [290, 305, 290]
+      Wilson %: [(53.6, 62.2), (56.7, 65.2), (53.6, 62.2)]
+[VERIFIED] ai2d-blind: paper [239, 298, 323] | computed [239, 298, 323]
+      Wilson %: [(43.5, 52.2), (55.2, 63.8), (60.3, 68.7)]
+[VERIFIED] ai2d-img70: paper [256, 333, 359] | computed [256, 333, 359]
+      Wilson %: [(46.8, 55.6), (62.4, 70.6), (67.7, 75.6)]
+[VERIFIED] ai2d-img280: paper [235, 346, 382] | computed [235, 346, 382]
+      Wilson %: [(42.7, 51.4), (65.0, 73.1), (72.5, 79.9)]
+[VERIFIED] ai2d-img1120: paper [218, 348, 408] | computed [218, 348, 408]
+      Wilson %: [(39.3, 48.0), (65.4, 73.5), (78.0, 84.8)]
+
+== 4. Paired tests: exact McNemar, Holm over the article's 26, with a 95% interval on the difference
+  chartqa E2B-img280   vs E2B-img70     82/ 27 diff  +55 [+35, +75] p=1.3e-07 Holm=2.3e-06 *
+  chartqa E2B-img1120  vs E2B-img280    31/ 31 diff   +0 [-15, +15] p=1 Holm=1
+  chartqa E2B-img70    vs E2B-blind    214/  2 diff +212 [+190, +234] p=4.5e-61 Holm=1.2e-59 *
+  ai2d    E2B-img280   vs E2B-img70     28/ 49 diff  -21 [-38, -4] p=0.022 Holm=0.26
+  ai2d    E2B-img1120  vs E2B-img280    16/ 33 diff  -17 [-31, -3] p=0.021 Holm=0.26
+  ai2d    E2B-img70    vs E2B-blind     67/ 50 diff  +17 [-4, +38] p=0.14 Holm=1
+  chartqa E4B-img280   vs E4B-img70    102/ 26 diff  +76 [+55, +97] p=7.8e-12 Holm=1.6e-10 *
+  chartqa E4B-img1120  vs E4B-img280    30/ 20 diff  +10 [-4, +24] p=0.2 Holm=1
+  chartqa E4B-img70    vs E4B-blind    209/  5 diff +204 [+182, +226] p=2.8e-55 Holm=6.9e-54 *
+  ai2d    E4B-img280   vs E4B-img70     30/ 17 diff  +13 [-0, +26] p=0.079 Holm=0.79
+  ai2d    E4B-img1120  vs E4B-img280    25/ 23 diff   +2 [-12, +16] p=0.89 Holm=1
+  ai2d    E4B-img70    vs E4B-blind     81/ 46 diff  +35 [+13, +57] p=0.0024 Holm=0.036 *
+  chartqa 12B-img280   vs 12B-img70    131/ 23 diff +108 [+86, +130] p=1.5e-19 Holm=3.3e-18 *
+  chartqa 12B-img1120  vs 12B-img280    19/ 14 diff   +5 [-6, +16] p=0.49 Holm=1
+  chartqa 12B-img70    vs 12B-blind    163/  4 diff +159 [+138, +180] p=3.4e-43 Holm=8.2e-42 *
+  ai2d    12B-img280   vs 12B-img70     56/ 33 diff  +23 [+5, +41] p=0.019 Holm=0.25
+  ai2d    12B-img1120  vs 12B-img280    43/ 17 diff  +26 [+11, +41] p=0.0011 Holm=0.017 *
+  ai2d    12B-img70    vs 12B-blind     85/ 49 diff  +36 [+14, +58] p=0.0024 Holm=0.036 *
+  chartqa E4B-img280   vs E2B-img280    42/ 37 diff   +5 [-12, +22] p=0.65 Holm=1
+  chartqa 12B-img280   vs E4B-img280    67/ 77 diff  -10 [-34, +14] p=0.45 Holm=1
+  chartqa E4B-img1120  vs E2B-img1120   43/ 28 diff  +15 [-2, +32] p=0.096 Holm=0.86
+  chartqa 12B-img1120  vs E4B-img1120   63/ 78 diff  -15 [-38, +8] p=0.24 Holm=1
+  ai2d    E4B-img280   vs E2B-img280   149/ 38 diff +111 [+86, +136] p=9.8e-17 Holm=2.1e-15 *
+  ai2d    12B-img280   vs E4B-img280    73/ 37 diff  +36 [+16, +56] p=0.00077 Holm=0.013 *
+  ai2d    E4B-img1120  vs E2B-img1120  165/ 35 diff +130 [+105, +155] p=2.2e-21 Holm=5.1e-20 *
+  ai2d    12B-img1120  vs E4B-img1120   88/ 28 diff  +60 [+40, +80] p=2.1e-08 Holm=4e-07 *
+[VERIFIED] chart-70-280: paper {'gains': [55, 76, 108], 'all_sig': True} | computed {'gains': [55, 76, 108], 'all_sig': True}
+[VERIFIED] chart-280-1120: paper {'any_sig': False} | computed {'any_sig': False}
+[VERIFIED] chart-models: paper {'any_sig': False} | computed {'any_sig': False}
+[VERIFIED] ai2d-size: paper {'all_sig': True} | computed {'all_sig': True}
+[VERIFIED] ai2d-12b-1120: paper {'sig': [False, False, True]} | computed {'sig': [False, False, True]}
+[VERIFIED] ai2d-e2b-within: paper {'any_sig': False} | computed {'any_sig': False}
+[VERIFIED] ai2d-70-blind: paper {'adds': [35, 36], 'sig': [True, True]} | computed {'adds': [35, 36], 'sig': [True, True]}
+
+== 5. Speech
+  Whisper      clips=2611 WER=0.0198 median wall 0.321 s
+  E2B-img280   clips=2611 WER=0.0357 median wall 0.259 s
+  E4B-img280   clips=2611 WER=0.0311 median wall 0.394 s
+  12B-audio    clips=2611 WER=0.0775 median wall 1.136 s
+  12B looping clips (440 tokens): 26; 12B WER without them 0.0231
+[VERIFIED] wer: paper [0.0198, 0.0311, 0.0357, 0.0775, 0.0231] | computed [0.0198, 0.0311, 0.0357, 0.0775, 0.0231]
+[VERIFIED] loops: paper {'k': 26, 'n': 2611} | computed {'k': 26, 'n': 2611}
+[VERIFIED] speech-wait: paper [0.32, 0.39, 0.26, 1.14] | computed [0.32, 0.39, 0.26, 1.14]
+  E4B vs E2B, all clips                      first fewer errors on 355, more on 204; WER 0.0311 vs 0.0357; sign p=1.7e-10 Holm(5)=1.7e-10
+  Whisper vs E4B, all clips                  first fewer errors on 538, more on 141; WER 0.0198 vs 0.0311; sign p=1.8e-55 Holm(5)=7.1e-55
+  Whisper vs E2B, all clips                  first fewer errors on 642, more on 128; WER 0.0198 vs 0.0357; sign p=4.2e-83 Holm(5)=2.1e-82
+  12B vs E4B, 2,585 non-looping clips        first fewer errors on 448, more on 216; WER 0.0231 vs 0.0310; sign p=1.3e-19 Holm(5)=4e-19
+  12B vs Whisper, 2,585 non-looping clips    first fewer errors on 174, more on 335; WER 0.0231 vs 0.0198; sign p=8.6e-13 Holm(5)=1.7e-12
+[VERIFIED] e4b-wer-same-clips: paper {'note': True} | computed {'note': True}  (E4B 0.0310 on those clips)
+  E2B minus Whisper wall s per clip: median -0.065, Wilcoxon p=2.7e-231
+[VERIFIED] ratio: paper [1.6, 1.8] | computed [1.6, 1.8]
+
+== 6. Times and memory
+[VERIFIED] time-blind: paper [[0.07, 0.1], [0.11, 0.18], [0.24, 0.52]] | computed [[0.07, 0.1], [0.11, 0.18], [0.24, 0.52]]
+[VERIFIED] time-img70: paper [[0.17, 0.18], [0.23, 0.24], [0.39, 0.43]] | computed [[0.17, 0.18], [0.23, 0.24], [0.39, 0.43]]
+[VERIFIED] time-img280: paper [[0.4, 0.41], [0.51, 0.53], [0.7, 0.73]] | computed [[0.4, 0.41], [0.51, 0.53], [0.7, 0.73]]
+[VERIFIED] time-img1120: paper [[1.58, 1.6], [1.86, 1.87], [1.7, 1.8]] | computed [[1.58, 1.6], [1.86, 1.87], [1.7, 1.8]]
+[VERIFIED] read-times: paper [1.4, 1.7, 0.3, 0.6] | computed [1.4, 1.7, 0.3, 0.6]
+  fit keys: ['ctx', 'image_tokens', 'loaded', 'mib_after', 'mib_loaded', 'mmproj', 'model', 't', 'ub']
+  note: the run's scorer marked 5 exact-match ChartQA replies wrong (commas stripped from the reply only; one bolded reply); the article now carries the rescored counts (each cell +1 at most)
+
+26 claims checked, 0 not verified: []
+  [OVERSTATED] On charts the three models are level (Findings) / score alike (description): No paired ChartQA difference between models is beyond chance, but the 95% intervals on those differences reach 38 questions of 500; 'level' is wider than the test shows
+  [HOLDS] E4B has the lowest Gemma word error rate over all clips (Compare and Contrast): 0.0311 against E2B's 0.0357; per clip E4B fewer errors on 355, more on 204, Holm p=1.7e-10
+  [HOLDS] The 12B transcribes closest to Whisper when it does not loop: on the same 2,585 clips 12B 0.0231 vs E4B 0.0310; 12B fewer errors on 448, more on 216, Holm p=4e-19

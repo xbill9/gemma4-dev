@@ -8,7 +8,7 @@ cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma
 
 Gemma 4 E2B, E4B and 12B read images and transcribe speech on one 8 GB graphics card. On an RTX 3050 each model runs in llama.cpp with Google's vision and audio file beside it, and each answered 500 chart questions, 500 diagram questions and 2,611 speech clips with no failed request.
 
-On charts the model size made no difference. With the image at 280 tokens E2B answered 290 of 500 ChartQA questions, E4B 295 and the 12B 284, and four times the image tokens added nothing for any of them. Without the image all three got 15 to 23 right.
+On charts no model pulled ahead. With the image at 280 tokens E2B answered 290 of 500 ChartQA questions, E4B 295 and the 12B 285, and four times the image tokens added nothing beyond chance for any of them. Without the image all three got 15 to 23 right.
 
 On diagrams the larger model wins. On AI2D the 12B answered 408 of 500 with 1,120-token images, against 348 for E4B and 218 for E2B. On speech E4B transcribed LibriSpeech at a word error rate of 0.0311 and E2B at 0.0357, against 0.0198 for Whisper large-v3-turbo; the 12B reached 0.0231 on 2,585 clips and looped on the other 26.
 
@@ -22,9 +22,9 @@ https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-multimodal-3050
 
 **All three models see and hear on 8 GB.** E2B with its vision and audio file takes 4,961 MiB at its full 131,072-token context. E4B fits at 106,496 tokens, 7,355 MiB. The 12B fits at 49,152 tokens with 280-token images and at 16,384 with 1,120-token images or audio.
 
-**Charts need the image, and 280 image tokens are enough.** ChartQA, right of 500, at 70, 280 and 1,120 image tokens: E2B 234, 290, 289; E4B 219, 295, 304; the 12B 177, 284, 289. Going from 70 to 280 tokens gains every model 56 to 107 answers; going from 280 to 1,120 gains none of them anything beyond chance.
+**Charts need the image, and 280 image tokens are enough.** ChartQA, right of 500, at 70, 280 and 1,120 image tokens: E2B 235, 290, 290; E4B 219, 295, 305; the 12B 177, 285, 290. Going from 70 to 280 tokens gains every model 55 to 108 answers; going from 280 to 1,120 gains none of them anything beyond chance.
 
-**On charts the three models are level.** At the same image size, E2B, E4B and the 12B differ by less than chance on ChartQA.
+**On charts no model is ahead beyond chance.** At the same image size, E2B, E4B and the 12B differ by 5 to 15 of 500 ChartQA questions; the test cannot rule out a gap of up to 38.
 
 **On diagrams size pays.** AI2D, right of 500 with 1,120-token images: the 12B 408, E4B 348, E2B 218. E4B beats E2B and the 12B beats E4B at both 280 and 1,120 tokens. Only the 12B gains from the larger image: 382 at 280 tokens, 408 at 1,120.
 
@@ -138,11 +138,11 @@ body = {"messages": [image], "temperature": 0, "max_tokens": 4,
 | Image tokens | E2B | E4B | 12B |
 |---|---|---|---|
 | No image | 23 | 15 | 18 |
-| 70 | 234 | 219 | 177 |
-| 280 | 290 | 295 | 284 |
-| 1,120 | 289 | 304 | 289 |
+| 70 | 235 | 219 | 177 |
+| 280 | 290 | 295 | 285 |
+| 1,120 | 290 | 305 | 290 |
 
-The image is what answers a chart question: every model gains 159 to 211 answers from a 70-token image over none. From 70 to 280 tokens E2B gains 56, E4B 76 and the 12B 107, each well beyond chance. From 280 to 1,120 tokens no change is beyond chance. Between models at the same image size, no difference is beyond chance either.
+The image is what answers a chart question: every model gains 159 to 212 answers from a 70-token image over none. From 70 to 280 tokens E2B gains 55, E4B 76 and the 12B 108, each well beyond chance. From 280 to 1,120 tokens no change is beyond chance. Between models at the same image size, no difference is beyond chance either.
 
 ---
 
@@ -194,9 +194,9 @@ The 12B's 26 looping replies each ran to the 440-token limit with a repeated emp
 
 #### Compare and Contrast
 
-**E2B** is the small one that sees well. It fits with its vision and audio at its full context in 4,961 MiB, leaves 3,231 MiB free, matches the larger two on charts and transcribes in 0.26 s a clip. On diagrams it falls to 218 to 256 of 500.
+**E2B** is the small one that sees well. It fits with its vision and audio at its full context in 4,961 MiB, leaves 3,231 MiB free, is within chance of the larger two on charts and transcribes in 0.26 s a clip. On diagrams it falls to 218 to 256 of 500.
 
-**E4B** is the all-rounder. Its chart score is level with the best, is second on diagrams, has the lowest Gemma word error rate over all clips, 0.0311, and fits at 106,496 tokens.
+**E4B** is the all-rounder. Its chart score is within chance of the best, it is second on diagrams, has the lowest Gemma word error rate over all clips, 0.0311, and fits at 106,496 tokens.
 
 **The 12B** is the diagram reader. It reaches 408 of 500 on AI2D, but on 8 GB it gives up context for images: 49,152 tokens at 280-token images and 16,384 without the drafter at 1,120. It transcribes closest to Whisper when it does not loop, at over four times E2B's time per clip.
 
@@ -225,7 +225,7 @@ The goal of this article was to find out what Gemma 4 E2B, E4B and 12B can see a
 - ⚠️ Many AI2D questions are answerable without the image: 239 to 323 of 500 with none.
 - ❌ The 12B looped on 26 clips out of 2,611, which raises its word error rate from 0.0231 to 0.0775.
 
-Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e`, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights with Google's vision and audio files, 2026-12-08. One run each at temperature 0 with thinking off. 500 ChartQA and 500 AI2D test questions fixed by seed 0, and the 2,611 LibriSpeech test-clean clips of 30 seconds or less; other datasets, photographs, video, other languages and clips over 30 seconds are untested. Audio on E2B and E4B was run with 280-token image settings. Paired tests (exact McNemar) take the question as the unit and are corrected for 26 comparisons (Holm); speech is reported without a test.
+Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e`, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights with Google's vision and audio files, 2026-12-08. One run each at temperature 0 with thinking off. 500 ChartQA and 500 AI2D test questions fixed by seed 0, and the 2,611 LibriSpeech test-clean clips of 30 seconds or less; other datasets, photographs, video, other languages and clips over 30 seconds are untested. Audio on E2B and E4B was run with 280-token image settings. Paired tests (exact McNemar) take the question as the unit and are corrected for 26 comparisons (Holm). Speech is compared clip by clip on word errors (sign test, Holm over 5): E4B beats E2B, the 12B beats E4B on the 2,585 clips where it does not loop, and Whisper beats all three.
 
 The strategy for giving Gemma 4 eyes and ears on a small GPU was validated with an incremental step by step approach.
 
