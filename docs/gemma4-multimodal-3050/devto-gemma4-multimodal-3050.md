@@ -36,6 +36,8 @@ https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-multimodal-3050
 
 **A bigger image costs time.** A 1,120-token image takes 1.4 to 1.7 seconds to read on any of the three, against 0.3 to 0.6 seconds at 280 tokens.
 
+**The drafter speeds up speech and leaves answers alone.** With it, E2B transcribes all 2,611 clips in 12.9 minutes against 16.1 without, and E4B in 19.5 against 27.9, at the same word error rate. On charts and diagrams no score moves beyond chance and the time per question moves by 0.05 s at most.
+
 ---
 
 #### What Was Measured
@@ -172,7 +174,7 @@ Median seconds from request to reply:
 | 280 | 0.40 to 0.41 | 0.51 to 0.53 | 0.70 to 0.73 |
 | 1,120 | 1.58 to 1.60 | 1.86 to 1.87 | 1.70 to 1.80 |
 
-Each range spans ChartQA and AI2D. Reading the image is most of the time: 1,188 to 1,211 prompt tokens at 1,120 against 332 to 354 at 280.
+Each range spans ChartQA and AI2D. Reading the image is most of the time: 1,188 to 1,211 prompt tokens at 1,120 against 332 to 354 at 280. The 12B's 1,120 row runs without the drafter; at 280 tokens the drafter moves its time by 0.03 to 0.05 s, so the image size accounts for nearly all of the step.
 
 ---
 
@@ -188,7 +190,33 @@ Each range spans ChartQA and AI2D. Reading the image is most of the time: 1,188 
 
 Gemma 4 reads about 28.6 audio tokens per second of speech, so a 30-second clip takes about 860 tokens of context. E2B is the fastest of the four per clip.
 
-The 12B's 26 looping replies each ran to the 440-token limit with a repeated empty thinking marker in place of the words. E2B and E4B produced none.
+The 12B's 26 looping replies each ran to the 440-token limit with a repeated empty thinking marker in place of the words. E2B and E4B produced none. With thinking on, 21 of those 26 clips finish, at a word error rate of 0.0246 on the 21; the other 5 still run to the limit.
+
+---
+
+#### Step 9 — The Drafter and Thinking
+
+The drafter is a small model that proposes the next tokens for the main model to check. With it off, at 280-token images:
+
+| | E2B | E4B | 12B |
+|---|---|---|---|
+| ChartQA, off / on | 293 / 290 | 295 / 295 | 286 / 285 |
+| AI2D, off / on | 235 / 235 | 346 / 346 | 382 / 382 |
+| Speech error rate, off / on | 0.0360 / 0.0357 | 0.0311 / 0.0311 | |
+| All 2,611 clips, off / on | 16.1 / 12.9 min | 27.9 / 19.5 min | |
+| Card, off / on | 4,893 / 5,087 MiB | 7,309 / 7,483 MiB | 7,437 / 7,887 MiB |
+
+Chart and diagram replies are 2 to 5 tokens, too short for the drafter to help. A transcript is long enough: generation runs at 197 tokens a second with it on E2B against 114, and 132 against 61 on E4B. The 12B with the drafter does not load at the 16,384-token audio setting; it runs out of card memory at startup.
+
+Thinking was tried on a sample: 25 ChartQA and 25 AI2D questions per model at 280-token images, up to 4,096 tokens a reply. Thinking-on replies are free text, so they are compared with thinking off in free text too:
+
+| Right of 25, thinking on / off | E2B | E4B | 12B |
+|---|---|---|---|
+| ChartQA | 15 / 14 | 16 / 15 | 18 / 12 |
+| AI2D | 20 / 11 | 22 / 19 | 18 / 22 |
+| Median per question, on | 2.5 to 2.9 s | 3.1 to 4.1 s | 8.0 to 8.3 s |
+
+E2B on diagrams and the 12B on charts gain the most, but on 25 questions neither clears chance once the six comparisons are corrected (Holm p 0.07 and 0.16). The 12B thought to the 4,096-token limit without answering on 7 of its 50 questions, which is its loss on diagrams. At these rates thinking on all 1,000 questions takes about 1.0 h on E2B, 1.1 h on E4B and 5.6 h on the 12B.
 
 ---
 
@@ -225,7 +253,7 @@ The goal of this article was to find out what Gemma 4 E2B, E4B and 12B can see a
 - ⚠️ Many AI2D questions are answerable without the image: 239 to 323 of 500 with none.
 - ❌ The 12B looped on 26 clips out of 2,611, which raises its word error rate from 0.0231 to 0.0775.
 
-Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e`, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights with Google's vision and audio files, 2026-12-08. One run each at temperature 0 with thinking off; drafter on against off and thinking on against off were not compared, and the 12B's times at 1,120-token images and on audio are without the drafter. 500 ChartQA and 500 AI2D test questions fixed by seed 0, and the 2,611 LibriSpeech test-clean clips of 30 seconds or less; other datasets, photographs, video, other languages and clips over 30 seconds are untested. Audio on E2B and E4B was run with 280-token image settings. Paired tests (exact McNemar) take the question as the unit and are corrected for 26 comparisons (Holm). Speech is compared clip by clip on word errors (sign test, Holm over 5): E4B beats E2B, the 12B beats E4B on the 2,585 clips where it does not loop, and Whisper beats all three.
+Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e`, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights with Google's vision and audio files, 2026-12-08. One run each at temperature 0 with thinking off, the drafter on where it fits; the drafter off was run at 280-token images, and thinking on was tried on 25 ChartQA and 25 AI2D questions per model and the 12B's 26 looping clips only, so its effect on accuracy is untested at full size. 500 ChartQA and 500 AI2D test questions fixed by seed 0, and the 2,611 LibriSpeech test-clean clips of 30 seconds or less; other datasets, photographs, video, other languages and clips over 30 seconds are untested. Audio on E2B and E4B was run with 280-token image settings. Paired tests (exact McNemar) take the question as the unit and are corrected for 26 comparisons (Holm). Speech is compared clip by clip on word errors (sign test, Holm over 5): E4B beats E2B, the 12B beats E4B on the 2,585 clips where it does not loop, and Whisper beats all three.
 
 The strategy for giving Gemma 4 eyes and ears on a small GPU was validated with an incremental step by step approach.
 
