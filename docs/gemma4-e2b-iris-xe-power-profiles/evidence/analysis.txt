@@ -1,0 +1,63 @@
+== llama-bench, three passes per profile
+low-power pass1: iGPU tg 24.87 pp 492.32; CPU tg t4/8/16 14.4/9.22/6.86 best 14.4; CPU pp best 88.2; iGPU/CPU tg 1.727x pp 5.58x; GPU mean busy 1182 MHz, 18 of 52 busy s at 1500; max pkg temp None
+low-power pass2: iGPU tg 20.41 pp 525.78; CPU tg t4/8/16 21.9/19.91/19.01 best 21.9; CPU pp best 86.91; iGPU/CPU tg 0.932x pp 6.05x; GPU mean busy 1103 MHz, 6 of 52 busy s at 1500; max pkg temp 73.0
+low-power pass3: iGPU tg 18.43 pp 292.56; CPU tg t4/8/16 21.61/20.22/17.24 best 21.61; CPU pp best 83.52; iGPU/CPU tg 0.853x pp 3.50x; GPU mean busy 959 MHz, 1 of 59 busy s at 1500; max pkg temp 64.0
+  low-power: iGPU tg 18.43-24.87 (mean 21.24); best CPU tg 14.40-21.90 (mean 19.30); iGPU/CPU tg 0.853x-1.727x; iGPU pp 292.56-525.78 (mean 436.89); CPU pp 83.52-88.20 (mean 86.21); iGPU/CPU pp 3.50x-6.05x; t16/t4 0.476x-0.868x; fa0/fa1 tg 1.07x-1.40x
+balanced pass1: iGPU tg 24.94 pp 513.66; CPU tg t4/8/16 25.61/16.95/8.78 best 25.61; CPU pp best 98.69; iGPU/CPU tg 0.974x pp 5.20x; GPU mean busy 1473 MHz, 40 of 43 busy s at 1500; max pkg temp None
+balanced pass2: iGPU tg 26.22 pp 525.98; CPU tg t4/8/16 26.14/24.03/21.19 best 26.14; CPU pp best 91.91; iGPU/CPU tg 1.003x pp 5.72x; GPU mean busy 1351 MHz, 25 of 43 busy s at 1500; max pkg temp 84.0
+balanced pass3: iGPU tg 26.32 pp 532.57; CPU tg t4/8/16 22.04/22.38/17.72 best 22.38; CPU pp best 79.89; iGPU/CPU tg 1.176x pp 6.67x; GPU mean busy 1468 MHz, 31 of 41 busy s at 1500; max pkg temp 82.0
+  balanced: iGPU tg 24.94-26.32 (mean 25.83); best CPU tg 22.38-26.14 (mean 24.71); iGPU/CPU tg 0.974x-1.176x; iGPU pp 513.66-532.57 (mean 524.07); CPU pp 79.89-98.69 (mean 90.16); iGPU/CPU pp 5.20x-6.67x; t16/t4 0.343x-0.811x; fa0/fa1 tg 1.14x-1.37x
+performance pass1: iGPU tg 25.33 pp 507.89; CPU tg t4/8/16 24.48/23.91/21.63 best 24.48; CPU pp best 130.52; iGPU/CPU tg 1.035x pp 3.89x; GPU mean busy 1444 MHz, 39 of 44 busy s at 1500; max pkg temp None
+performance pass2: iGPU tg 26.28 pp 530.24; CPU tg t4/8/16 26.72/25.78/25.06 best 26.72; CPU pp best 148.01; iGPU/CPU tg 0.984x pp 3.58x; GPU mean busy 1479 MHz, 41 of 42 busy s at 1500; max pkg temp 83.0
+performance pass3: iGPU tg 25.97 pp 525.96; CPU tg t4/8/16 26.63/25.49/24.92 best 26.63; CPU pp best 150.5; iGPU/CPU tg 0.975x pp 3.49x; GPU mean busy 1459 MHz, 41 of 43 busy s at 1500; max pkg temp 82.0
+  performance: iGPU tg 25.33-26.28 (mean 25.86); best CPU tg 24.48-26.72 (mean 25.94); iGPU/CPU tg 0.975x-1.035x; iGPU pp 507.89-530.24 (mean 521.36); CPU pp 130.52-150.50 (mean 143.01); iGPU/CPU pp 3.49x-3.89x; t16/t4 0.884x-0.938x; fa0/fa1 tg 1.14x-1.15x
+all nine passes: iGPU tg 18.43-26.32 (mean 24.31), max/min 1.428x; best CPU tg 14.40-26.72 (mean 23.32), max/min 1.856x
+
+== llama-server generation, 3 passes x 2 prompts per arm per profile
+low-power: iGPU 16.30-19.77 (mean 17.42) n=6; CPU 20.01-21.18 (mean 20.66) n=6; iGPU/CPU of means 0.843x; median 17.07 vs 20.80; pkg temp 55.0-61.0 C; finish {'length'}
+    igpu when igpu went first: 16.30-19.77 (mean 17.90)
+    igpu when cpu went first: 16.40-16.52 (mean 16.46)
+    cpu when igpu went first: 20.01-21.14 (mean 20.52)
+    cpu when cpu went first: 20.71-21.18 (mean 20.95)
+balanced: iGPU 15.34-23.16 (mean 19.87) n=6; CPU 19.19-23.49 (mean 21.02) n=6; iGPU/CPU of means 0.945x; median 20.78 vs 20.51; pkg temp 57.0-69.0 C; finish {'length'}
+    igpu when igpu went first: 16.85-23.16 (mean 20.77)
+    igpu when cpu went first: 15.34-20.78 (mean 18.06)
+    cpu when igpu went first: 20.18-22.26 (mean 20.87)
+    cpu when cpu went first: 19.19-23.49 (mean 21.34)
+performance: iGPU 22.55-23.41 (mean 22.77) n=6; CPU 20.77-24.95 (mean 23.10) n=6; iGPU/CPU of means 0.986x; median 22.64 vs 23.06; pkg temp 66.0-94.0 C; finish {'length'}
+    igpu when igpu went first: 22.55-23.41 (mean 22.83)
+    igpu when cpu went first: 22.60-22.67 (mean 22.64)
+    cpu when igpu went first: 20.77-24.95 (mean 23.12)
+    cpu when cpu went first: 22.75-23.37 (mean 23.06)
+
+== llama-server prompt reading, tokens a second, median of 3 (min-max)
+low-power
+     16: iGPU   39.64 (32.95-41.81)  CPU   56.07 (52.20-58.66)  iGPU/CPU 0.71x  seconds iGPU 0.40 CPU 0.29
+     32: iGPU   68.20 (60.82-76.47)  CPU   62.30 (50.37-62.40)  iGPU/CPU 1.09x  seconds iGPU 0.47 CPU 0.51
+     64: iGPU  130.29 (127.69-132.67)  CPU   61.22 (56.80-67.31)  iGPU/CPU 2.13x  seconds iGPU 0.49 CPU 1.05
+    128: iGPU  185.66 (162.27-196.44)  CPU   65.34 (61.97-68.17)  iGPU/CPU 2.84x  seconds iGPU 0.69 CPU 1.96
+    256: iGPU  238.53 (229.54-241.78)  CPU   68.42 (68.12-69.59)  iGPU/CPU 3.49x  seconds iGPU 1.07 CPU 3.74
+    512: iGPU  264.08 (250.96-278.55)  CPU   68.08 (66.68-69.25)  iGPU/CPU 3.88x  seconds iGPU 1.94 CPU 7.52
+   1024: iGPU  270.84 (245.02-278.72)  CPU   67.48 (63.68-67.62)  iGPU/CPU 4.01x  seconds iGPU 3.78 CPU 15.17
+   2048: iGPU  240.72 (236.66-266.31)  CPU   62.80 (60.94-65.41)  iGPU/CPU 3.83x  seconds iGPU 8.51 CPU 32.61
+  shortest length where every iGPU pass beats every CPU pass: 64
+balanced
+     16: iGPU   36.40 (30.80-40.49)  CPU   46.76 (37.28-58.24)  iGPU/CPU 0.78x  seconds iGPU 0.44 CPU 0.34
+     32: iGPU   64.36 (54.06-85.84)  CPU   51.88 (51.57-62.11)  iGPU/CPU 1.24x  seconds iGPU 0.50 CPU 0.62
+     64: iGPU  100.50 (97.15-112.37)  CPU   54.95 (46.97-57.25)  iGPU/CPU 1.83x  seconds iGPU 0.64 CPU 1.16
+    128: iGPU  163.60 (148.05-182.57)  CPU   54.66 (48.62-67.75)  iGPU/CPU 2.99x  seconds iGPU 0.78 CPU 2.34
+    256: iGPU  210.61 (203.42-226.79)  CPU   58.52 (56.36-68.34)  iGPU/CPU 3.60x  seconds iGPU 1.22 CPU 4.37
+    512: iGPU  229.91 (227.35-258.19)  CPU   75.06 (63.30-75.96)  iGPU/CPU 3.06x  seconds iGPU 2.23 CPU 6.82
+   1024: iGPU  255.32 (232.94-261.24)  CPU   92.28 (70.59-94.35)  iGPU/CPU 2.77x  seconds iGPU 4.01 CPU 11.10
+   2048: iGPU  261.85 (247.82-281.00)  CPU   75.09 (63.45-75.10)  iGPU/CPU 3.49x  seconds iGPU 7.82 CPU 27.27
+  shortest length where every iGPU pass beats every CPU pass: 64
+performance
+     16: iGPU   46.70 (44.37-46.90)  CPU   65.66 (63.83-81.13)  iGPU/CPU 0.71x  seconds iGPU 0.34 CPU 0.24
+     32: iGPU   88.26 (86.46-94.90)  CPU   83.20 (80.55-93.46)  iGPU/CPU 1.06x  seconds iGPU 0.36 CPU 0.38
+     64: iGPU  161.80 (155.54-174.16)  CPU   89.21 (79.57-98.03)  iGPU/CPU 1.81x  seconds iGPU 0.40 CPU 0.72
+    128: iGPU  245.02 (242.52-258.37)  CPU   99.67 (67.55-101.35)  iGPU/CPU 2.46x  seconds iGPU 0.52 CPU 1.28
+    256: iGPU  325.40 (317.52-365.42)  CPU   86.81 (77.14-104.47)  iGPU/CPU 3.75x  seconds iGPU 0.79 CPU 2.95
+    512: iGPU  362.85 (360.10-419.50)  CPU   96.44 (89.85-103.43)  iGPU/CPU 3.76x  seconds iGPU 1.41 CPU 5.31
+   1024: iGPU  363.62 (362.63-411.71)  CPU   97.69 (90.54-100.27)  iGPU/CPU 3.72x  seconds iGPU 2.82 CPU 10.48
+   2048: iGPU  365.06 (359.88-390.74)  CPU   99.87 (93.32-105.68)  iGPU/CPU 3.66x  seconds iGPU 5.61 CPU 20.51
+  shortest length where every iGPU pass beats every CPU pass: 64

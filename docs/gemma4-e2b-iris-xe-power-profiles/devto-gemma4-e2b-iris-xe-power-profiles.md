@@ -1,12 +1,12 @@
 ---
 title: "Gemma 4 E2B on an Intel Iris Xe Laptop at Every Power Profile"
 published: false
-description: "Gemma 4 E2B on the Iris Xe GPU of a Core i7-1360P laptop, through llama.cpp's Vulkan build, under the low-power, balanced and performance platform profiles. The GPU generates 24.87 to 25.33 tokens a second at all three and reads 512-token prompts 3.89x to 5.58x faster than the CPU. The CPU's best generation speed moves from 14.40 to 25.61 with the profile."
+description: "Gemma 4 E2B on the Iris Xe GPU and the CPU of a Core i7-1360P laptop, through llama.cpp, under the low-power, balanced and performance platform profiles, three passes each. The GPU reads prompts of 64 tokens or more 1.81x to 4.01x faster than the CPU; the two generate level at balanced and performance; at low-power the GPU's speed follows the clock it holds."
 tags: gemma, intel, vulkan, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-power-profiles/devto-cover.b4afa174.jpg
 ---
 
-Linux laptops have a power setting, the ACPI platform profile, that decides how much power the processor may draw: `low-power`, `balanced` or `performance`. It changes how fast a local language model runs, and it changes the CPU cores and the integrated GPU by different amounts. This article runs Gemma 4 E2B on both halves of one Intel Core i7-1360P under each profile, with the same llama.cpp commit and the same model file throughout.
+Linux laptops have a power setting, the ACPI platform profile, that decides how much power the processor may draw: `low-power`, `balanced` or `performance`. It changes how fast a local language model runs, on the CPU cores and on the integrated GPU. This article runs Gemma 4 E2B on both halves of one Intel Core i7-1360P under each profile, three times each, with the same llama.cpp commit and the same model file throughout.
 
 This article provides a step by step deployment guide for Gemma 4 E2B on the Iris Xe integrated GPU of a Lenovo Yoga 9 14IRP8 laptop with llama.cpp's Vulkan build, measured beside a CPU-only build under each power profile, then served through `llama-server` and its web UI. It is the sister of the same runs on a Samsung Galaxy Book3 360 with a Core i5-1340P.
 
@@ -16,34 +16,35 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0
 
 #### The Findings
 
-**The GPU holds its speed at every profile.** `llama-bench` generation on the Iris Xe was 24.87, 24.94 and 25.33 tokens a second at `low-power`, `balanced` and `performance`, within 1.018x of each other.
+**The GPU reads prompts of 64 tokens or more faster than the CPU, in every pass at every profile.** Through `llama-server` it reads them 1.81x to 4.01x faster (medians), and 2.77x to 4.01x from 256 tokens up. A 2,048-token prompt takes 5.61 seconds on the GPU and 20.51 on the CPU at `performance`.
 
-**The CPU follows the profile.** The best CPU generation speed was 14.40, 25.61 and 24.48 tokens a second at the same three profiles, a spread of 1.778x.
+**Short prompts favour the CPU.** At 16 tokens the GPU reads at 0.71x to 0.78x the CPU's speed. The two meet near 32 tokens, and at that length both finish in about half a second.
 
-**The GPU reads 512-token prompts 3.89x to 5.58x faster than the CPU** at every profile. A 2,000-token prompt waits about 4 seconds on the GPU and 15 to 23 seconds on the CPU (arithmetic from the prompt speeds).
+**At `balanced` and `performance` the two generate level.** Across six `llama-bench` passes the GPU generated 24.94 to 26.32 tokens a second and the best CPU setting 22.38 to 26.72, a ratio of 0.974x to 1.176x.
 
-**Generation is level at `balanced` and `performance`.** GPU against the best CPU setting: 0.974x and 1.035x in `llama-bench`, 1.135x and 0.928x through `llama-server`.
+**At `low-power` the GPU's speed follows the clock it holds.** Its three passes generated 24.87, 20.41 and 18.43 tokens a second while its clock averaged 1,182, 1,103 and 959 MHz.
 
-**`low-power` varies from run to run.** The GPU generated 1.727x the CPU in `llama-bench` and 0.987x through `llama-server`. The GPU held its 1,500 MHz top clock for 18 of 67 sampled seconds there, against 40 of 47 at `balanced`.
+**Through `llama-server` the CPU generates as fast as the GPU or faster, by the mean of six replies.** GPU against CPU: 0.843x at `low-power`, 0.945x at `balanced`, 0.986x at `performance`. The GPU server averaged 22.77 tokens a second at `performance`, below its 25.33 to 26.28 in `llama-bench`.
 
-**Short prompts go the other way.** Through `llama-server`, the CPU read the 25- and 30-token test prompts 1.50x to 2.28x faster than the GPU at every profile. At that length both finish in under a second.
+**Four CPU threads generate fastest** in eight of nine passes. At `balanced`, 16 threads ran at 0.343x to 0.811x the speed of 4.
 
-**Four CPU threads generate fastest.** At `balanced`, 16 threads ran at 0.343x the speed of 4.
-
-**This GPU generates 1.547x the i5-1340P's Iris Xe** at `performance`, 25.33 against 16.37 tokens a second. The i7-1360P's GPU averaged 1,444 MHz while busy and the i5-1340P's 1,048 MHz.
+**This laptop's GPU generates 1.547x to 1.605x the i5-1340P's** at `performance`, its clock averaging 1,444 to 1,479 MHz while busy against 1,048.
 
 **What to do with it.**
 
-- 🟢 Serve on Vulkan with flash attention off: 512-token prompts 3.89x to 5.58x the CPU, generation about 25 tokens a second at every profile, the CPU left free.
-- 🟢 At `low-power` the GPU keeps its speed and the CPU drops to as low as 14.40 tokens a second.
-- ⚠️ At `performance` the CPU generates as fast as the GPU. It still reads prompts at a quarter of the GPU's speed.
-- ❌ More CPU threads slow generation: 16 threads ran at 0.343x to 0.884x the speed of 4.
+- 🟢 Serve on Vulkan with flash attention off when prompts run past a few dozen tokens: documents, code, long chats. A 2,048-token prompt is ready 3.66x sooner than on the CPU.
+- 🟢 At `balanced` and `performance` either build generates at 22.38 to 26.72 tokens a second in `llama-bench`.
+- ⚠️ At `low-power` the GPU's generation speed varies between runs with its clock, 18.43 to 24.87 tokens a second here.
+- ⚠️ For one-line questions the CPU answers first: it reads 16-token prompts 1.28x to 1.41x faster.
+- ❌ More CPU threads slow generation at every profile, most at `balanced`, where 16 threads ran at 0.343x to 0.811x the speed of 4.
 
 ---
 
 #### What Was Measured
 
-One laptop, one model file, one llama.cpp commit, two builds. Under each platform profile, after 60 seconds to settle: `llama-bench` on the GPU with a 512-token prompt and 128 generated tokens, three repetitions, flash attention off and on, with the GPU clock sampled once a second; then the CPU build at 4, 8 and 16 threads. Then both builds serving two greedy 256-token prompts through `llama-server`, one pass each, under each profile. Then one conversation through `llama-server`'s web UI in Chrome.
+One laptop, one model file, one llama.cpp commit, two builds, on 2026-12-10. Under each platform profile, after 60 seconds to settle, three passes of `llama-bench`: the GPU with a 512-token prompt and 128 generated tokens, three repetitions, flash attention off and on, then the CPU build at 4, 8 and 16 threads. The order of profiles changed from pass to pass. The GPU clock was sampled once a second, and the CPU package temperature with it in passes 2 and 3.
+
+Then `llama-server` under each profile: three passes, the build that went first alternating by pass, each pass generating 256 tokens for two prompts and reading prompts of 16 to 2,048 tokens. Package temperature was read before and after every request. Then one conversation through `llama-server`'s web UI in Chrome.
 
 Only speed was measured. Answer quality was not run.
 
@@ -122,49 +123,44 @@ echo $orig | sudo tee /sys/firmware/acpi/platform_profile >/dev/null
 
 ---
 
-#### Step 4 — The GPU at Each Profile
+#### Step 4 — Generation at Each Profile
+
+`llama-bench`, generation on the GPU with flash attention off, three passes at `low-power` and at `performance`:
 
 ```
-| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
-# low-power
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           pp512 |       492.32 ± 13.51 |
+# low-power, passes 1, 2, 3
 | gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           tg128 |         24.87 ± 0.23 |
-# balanced
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           pp512 |       513.66 ± 13.14 |
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           tg128 |         24.94 ± 0.19 |
-# performance
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           pp512 |       507.89 ± 11.23 |
+| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           tg128 |         20.41 ± 0.84 |
+| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           tg128 |         18.43 ± 0.12 |
+# performance, passes 1, 2, 3
 | gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           tg128 |         25.33 ± 0.23 |
+| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           tg128 |         26.28 ± 0.02 |
+| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | Vulkan     |  99 |   0 |           tg128 |         25.97 ± 0.02 |
 ```
 
-Generation stays between 24.87 and 25.33 tokens a second and prompt reading between 492.32 and 513.66. The GPU clock is what the profile changes:
+All three profiles, generation in tokens a second, passes 1 / 2 / 3:
 
-| Profile | Seconds sampled | Mean clock while busy | Seconds at 1,500 MHz |
+| Profile | GPU | Best CPU | GPU / CPU |
 |---|---|---|---|
-| low-power | 67 | 1,182 MHz | 18 |
-| balanced | 47 | 1,473 MHz | 40 |
-| performance | 44 | 1,444 MHz | 39 |
+| low-power | 24.87 / 20.41 / 18.43 | 14.40 / 21.90 / 21.61 | 1.727 / 0.932 / 0.853 |
+| balanced | 24.94 / 26.22 / 26.32 | 25.61 / 26.14 / 22.38 | 0.974 / 1.003 / 1.176 |
+| performance | 25.33 / 26.28 / 25.97 | 24.48 / 26.72 / 26.63 | 1.035 / 0.984 / 0.975 |
 
-Flash attention off is faster at every profile: 1.40x on generation at `low-power` and 1.14x at the other two.
+At `balanced` and `performance` the GPU stays between 24.94 and 26.32 and the two builds are level. At `low-power` both move between passes; pass 1 was the GPU's fastest and the CPU's slowest. The GPU's clock moved with its speed:
+
+| Low-power pass | GPU generate | Mean clock while busy | Busy seconds at 1,500 MHz |
+|---|---|---|---|
+| 1 | 24.87 | 1,182 MHz | 18 of 52 |
+| 2 | 20.41 | 1,103 MHz | 6 of 52 |
+| 3 | 18.43 | 959 MHz | 1 of 59 |
+
+At `balanced` and `performance` the clock averaged 1,351 to 1,479 MHz in every pass. Package temperature peaked at 73 °C during the GPU tests at `low-power` and at 84 °C at `balanced`. Flash attention off is faster on the GPU in every pass, 1.07x to 1.40x on generation.
 
 ---
 
-#### Step 5 — The CPU at Each Profile
+#### Step 5 — The CPU's Thread Count
 
-```
-| model                          |       size |     params | backend    | threads |  fa |            test |                  t/s |
-# low-power
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | CPU        |       4 |   1 |           tg128 |         14.40 ± 2.45 |
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | CPU        |      16 |   1 |           pp512 |         88.20 ± 4.65 |
-# balanced
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | CPU        |       4 |   1 |           tg128 |         25.61 ± 0.57 |
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | CPU        |      16 |   1 |           pp512 |        98.69 ± 15.73 |
-# performance
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | CPU        |       4 |   1 |           tg128 |         24.48 ± 1.26 |
-| gemma4 E2B Q4_0                |   2.43 GiB |     4.63 B | CPU        |      16 |   1 |           pp512 |        130.52 ± 2.89 |
-```
-
-Generation at 4, 8 and 16 threads, tokens a second:
+Generation at 4, 8 and 16 threads, pass 1, tokens a second:
 
 | Profile | 4 threads | 8 threads | 16 threads |
 |---|---|---|---|
@@ -172,34 +168,53 @@ Generation at 4, 8 and 16 threads, tokens a second:
 | balanced | 25.61 | 16.95 | 8.78 |
 | performance | 24.48 | 23.91 | 21.63 |
 
-Four threads are fastest at every profile; 16 threads ran at 0.476x their speed at `low-power`, 0.343x at `balanced` and 0.884x at `performance`. Prompt reading is fastest at 16 threads and rises from 88.20 to 130.52 tokens a second between `low-power` and `performance`.
+Four threads were fastest in eight of the nine passes; the ninth (`balanced`, pass 3) had 8 threads at 22.38 against 22.04. 16 threads ran at 0.476x to 0.868x the speed of 4 at `low-power`, 0.343x to 0.811x at `balanced` and 0.884x to 0.938x at `performance`. Prompt reading is fastest at 16 threads.
 
 ---
 
-#### Step 6 — Through llama-server
+#### Step 6 — Generation Through llama-server
 
-Each build served two prompts, a Python function and a short story, greedy, 256 tokens, prompt cache off, thinking off, `-c 8192`. The GPU server at `performance`:
+Each build served two prompts, a Python function and a short story, greedy, 256 tokens, prompt cache off, thinking off, `-c 8192`, three passes per profile, a fresh server for every pass. The GPU server at `performance`, pass 1:
 
 ```
-prompt eval time =     571.42 ms /    30 tokens (   19.05 ms per token,    52.50 tokens per second)
-eval time =   11046.45 ms /   256 tokens (   43.32 ms per token,    23.08 tokens per second)
-prompt eval time =     518.83 ms /    25 tokens (   20.75 ms per token,    48.19 tokens per second)
-eval time =   11070.29 ms /   256 tokens (   43.41 ms per token,    23.03 tokens per second)
+prompt eval time =     564.17 ms /    30 tokens (   18.81 ms per token,    53.18 tokens per second)
+eval time =   11310.64 ms /   256 tokens (   44.36 ms per token,    22.55 tokens per second)
+prompt eval time =     542.66 ms /    25 tokens (   21.71 ms per token,    46.07 tokens per second)
+eval time =   10893.99 ms /   256 tokens (   42.72 ms per token,    23.41 tokens per second)
 ```
 
-| Profile | GPU, code | GPU, story | CPU, code | CPU, story |
-|---|---|---|---|---|
-| low-power | 22.50 | 17.07 | 19.48 | 20.62 |
-| balanced | 23.63 | 23.25 | 22.50 | 18.79 |
-| performance | 23.08 | 23.03 | 25.39 | 24.28 |
+Six replies per build per profile, generated tokens a second:
 
-The CPU server read these short prompts faster at every profile, 109.44 and 109.81 tokens a second at `performance` against 52.50 and 48.19 on the GPU, 1.50x to 2.28x across the three profiles. Longer prompts favour the GPU: the 118-token prompt in Step 7 read at 123.54 tokens a second, and `llama-bench`'s 512-token prompt at 507.89.
+| Profile | GPU | CPU | GPU / CPU, means |
+|---|---|---|---|
+| low-power | 16.30 to 19.77, mean 17.42 | 20.01 to 21.18, mean 20.66 | 0.843x |
+| balanced | 15.34 to 23.16, mean 19.87 | 19.19 to 23.49, mean 21.02 | 0.945x |
+| performance | 22.55 to 23.41, mean 22.77 | 20.77 to 24.95, mean 23.10 | 0.986x |
 
-Averaged over the two prompts, the GPU server generates at 0.987x the CPU server at `low-power`, 1.135x at `balanced` and 0.928x at `performance`. Each cell is one pass. Both builds open the code reply with the same text; the story replies part after 104 characters ("forty years" on the GPU, "thirty years" on the CPU).
+By the mean, the CPU server generates as fast as the GPU server or faster at every profile; by the median the GPU leads at `balanced`, 20.78 against 20.51. The GPU runs below its `llama-bench` speed. At `balanced` the GPU's replies spread from 15.34 to 23.16. Package temperature reached 94 °C during the `performance` passes. All 36 replies ran to the 256-token limit.
 
 ---
 
-#### Step 7 — The Web UI
+#### Step 7 — Prompt Reading by Length
+
+The same servers read raw prompts of 16 to 2,048 tokens cut from one fixed text, one generated token each, three times per length. Median tokens a second, GPU / CPU:
+
+| Tokens | low-power | balanced | performance |
+|---|---|---|---|
+| 16 | 39.64 / 56.07 | 36.40 / 46.76 | 46.70 / 65.66 |
+| 32 | 68.20 / 62.30 | 64.36 / 51.88 | 88.26 / 83.20 |
+| 64 | 130.29 / 61.22 | 100.50 / 54.95 | 161.80 / 89.21 |
+| 128 | 185.66 / 65.34 | 163.60 / 54.66 | 245.02 / 99.67 |
+| 256 | 238.53 / 68.42 | 210.61 / 58.52 | 325.40 / 86.81 |
+| 512 | 264.08 / 68.08 | 229.91 / 75.06 | 362.85 / 96.44 |
+| 1024 | 270.84 / 67.48 | 255.32 / 92.28 | 363.62 / 97.69 |
+| 2048 | 240.72 / 62.80 | 261.85 / 75.09 | 365.06 / 99.87 |
+
+The CPU reads 16-token prompts faster at every profile. From 64 tokens, every GPU pass beats every CPU pass. At `performance` a 2,048-token prompt takes 5.61 seconds on the GPU and 20.51 on the CPU.
+
+---
+
+#### Step 8 — The Web UI
 
 `llama-server` serves a chat page at its own address. With the GPU build at `performance`, one question typed into it in Chrome:
 
@@ -222,58 +237,58 @@ The GPU clock averaged 1,394 MHz over the 25 busy seconds and sat at 1,500 MHz f
 
 ---
 
-#### Step 8 — Against the Same Laptop a Week Earlier, and the i5-1340P
+#### Step 9 — Against the Same Laptop a Week Earlier, and the i5-1340P
 
-The same `llama-bench` cells ran on this laptop on 2026-12-03 with an older Mesa (26.2.8) and kernel. At `balanced` and `performance` the GPU generated at 0.986x and 0.968x of that run, and the best CPU at 1.197x and 0.924x. At `low-power` the GPU generated at 1.234x and the CPU at 0.643x, so the low-power result is the one that moves between runs.
+The same `llama-bench` cells ran once on this laptop on 2026-12-03 with Mesa 26.2.8 and kernel 7.4.0-rc5. Its GPU results fall inside the 2026-12-10 three-pass range at all three profiles. Its CPU results fall inside at `performance` and outside at the other two: 22.38 at `low-power`, above the 2026-12-10 range of 14.40 to 21.90, and 21.39 at `balanced`, below 22.38 to 26.14.
 
-The i5-1340P in the Galaxy Book3 360 has the same Iris Xe, rated to 1,450 MHz, and LPDDR4X at 4,267 MT/s. At `performance` its GPU generated at 16.37 tokens a second and averaged 1,048 MHz while busy, and it reached 1,400 MHz or more for at most 2 sampled seconds at any profile. This laptop's GPU generates 1.547x and reads prompts 1.451x as fast.
+The i5-1340P in the Galaxy Book3 360 has the same Iris Xe, rated to 1,450 MHz, and LPDDR4X at 4,267 MT/s. In its one pass at `performance` its GPU generated 16.37 tokens a second and averaged 1,048 MHz while busy, and it reached 1,400 MHz or more for at most 2 sampled seconds at any profile. This laptop's GPU generates 1.547x to 1.605x as fast.
 
 ---
 
-#### 🔎 Tip: Read the Profile Before You Measure
+#### 🔎 Tip: Read the Profile, and Run It Three Times
 
 ```
 cat /sys/firmware/acpi/platform_profile
 ```
 
-The CPU's generation speed changed by 1.778x across the three profiles here, and the GPU's by 1.018x. Record it beside every CPU number.
+Record it beside every number. At `low-power` one pass on this laptop put the GPU 1.727x ahead of the CPU and the next two put it 0.932x and 0.853x behind. Three passes with the order of profiles rotated show which results hold.
 
 ---
 
 #### Compare and Contrast
 
-The two builds at each profile, `llama-bench` generation and prompt reading in tokens a second:
+The two builds through `llama-server` at `performance`: generation as the mean of six replies, prompt times as the median of three:
 
-| Build | low-power | balanced | performance | Prompt, best profile |
-|---|---|---|---|---|
-| 🥇 GPU, Vulkan | 24.87 | 24.94 | 25.33 | 513.66 |
-| 🥈 CPU, 4 threads | 14.40 | 25.61 | 24.48 | 130.52 (16 threads) |
+| Build | Generate | 16-token prompt | 2,048-token prompt |
+|---|---|---|---|
+| 🥇 GPU, Vulkan | 22.77 | 0.34 s | 5.61 s |
+| 🥈 CPU, 4 threads | 23.10 | 0.24 s | 20.51 s |
 
-- **GPU through Vulkan.** 🟢 About 25 tokens a second at every profile, 512-token prompts read 3.89x to 5.58x the CPU, the CPU cores left to the desktop. ⚠️ Flash attention must be off for its best speed.
-- **CPU at 4 threads.** 🟢 Level with the GPU on generation at `balanced` and `performance`. ⚠️ Drops to 14.40 tokens a second at `low-power` in `llama-bench`. ❌ A 2,000-token prompt waits 15 to 23 seconds.
+- **GPU through Vulkan.** 🟢 Reads prompts of 64 tokens or more 1.81x to 4.01x faster, leaves the CPU cores to the desktop. ⚠️ Generation speed follows its clock at `low-power`. ⚠️ Flash attention must be off for its best speed.
+- **CPU at 4 threads.** 🟢 Through the server, generates at the GPU's mean speed or faster at every profile. 🟢 Answers one-line questions first. ❌ A 2,048-token prompt waits 20.51 seconds at `performance` and 32.61 at `low-power`.
 
 ---
 
 #### So, Which One?
 
-Serve on the GPU through Vulkan with flash attention off. It reads long prompts about five times faster than the CPU at every profile, generates at about 25 tokens a second whichever profile the laptop is in, and leaves the CPU cores free.
+Serve on the GPU through Vulkan with flash attention off. Generation is level at `balanced` and `performance`, the GPU server averages 0.843x the CPU's at `low-power`, and the GPU reads anything longer than a short question 1.81x to 4.01x faster, so pasted documents, code and long conversations come back sooner, and the CPU stays free for the desktop.
 
-The CPU build generates as fast as the GPU at `balanced` and `performance`, at 4 threads. The GPU still reads 512-token prompts 3.89x to 5.20x faster at those profiles, and the CPU's generation speed depends on a setting the desktop can change.
+The CPU build is the better choice for short one-line exchanges on an otherwise idle laptop, where it reads the prompt first and generates as fast.
 
 ---
 
 #### Summary
 
-The goal of this article was to find how the laptop's power profile changes Gemma 4 E2B's speed on the Iris Xe GPU and the CPU of a Core i7-1360P. The key to the solution was running the same `llama-bench` and `llama-server` tests under each platform profile with the GPU clock sampled once a second. The results were:
+The goal of this article was to find how the laptop's power profile changes Gemma 4 E2B's speed on the Iris Xe GPU and the CPU of a Core i7-1360P. The key to the solution was running the same `llama-bench` and `llama-server` tests under each platform profile three times, in rotated order, with the GPU clock and the CPU temperature recorded. The results were:
 
-- 🟢 The GPU generates at 24.87 to 25.33 tokens a second at all three profiles.
-- 🟢 The GPU reads 512-token prompts 3.89x to 5.58x faster than the CPU; the CPU reads 25- to 30-token prompts 1.50x to 2.28x faster.
-- ⚠️ The CPU's best generation speed moves from 14.40 to 25.61 tokens a second with the profile.
-- ⚠️ At `low-power` the GPU and CPU results vary between runs; through `llama-server` they were level (0.987x).
-- ❌ 16 CPU threads generate at 0.343x to 0.884x the speed of 4.
-- 🟢 This laptop's GPU generates 1.547x the i5-1340P's, holding a higher clock.
+- 🟢 The GPU reads prompts of 64 tokens or more 1.81x to 4.01x faster than the CPU, in every pass at every profile.
+- ⚠️ The CPU reads 16-token prompts faster, 0.71x to 0.78x for the GPU.
+- 🟢 At `balanced` and `performance` the two generate level, 0.974x to 1.176x in `llama-bench`.
+- ⚠️ At `low-power` the GPU generated 24.87, 20.41 and 18.43 tokens a second in three passes, following its clock.
+- ⚠️ Through `llama-server` the GPU generates at 0.843x to 0.986x the CPU.
+- 🟢 This laptop's GPU generates 1.547x to 1.605x the i5-1340P's.
 
-Scope: one Lenovo Yoga 9 14IRP8 with a Core i7-1360P (Iris Xe to 1,500 MHz, LPDDR5 at 5,200 MT/s, Mesa 26.3.2 ANV), Debian sid, kernel 7.4.0-rc6, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf`, CPU governor `powersave`, mains power, Chrome open, all on 2026-12-10. `llama-bench` cells are three repetitions each; `llama-server` cells are one pass each, one request at a time, thinking off. The 2026-12-03 comparison ran on the same laptop with Mesa 26.2.8 and kernel 7.4.0-rc5; the i5-1340P ran on 2026-12-03 with kernel 7.4.0-rc4 and Mesa 26.2.8. Prompt waits are arithmetic from the `llama-bench` prompt speeds. Answer quality, battery power, long contexts, several requests at once and sustained heat were not measured.
+Scope: one Lenovo Yoga 9 14IRP8 with a Core i7-1360P (Iris Xe to 1,500 MHz, LPDDR5 at 5,200 MT/s, Mesa 26.3.2 ANV), Debian sid, kernel 7.4.0-rc6, llama.cpp `7182ef71e`, `xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf`, CPU governor `powersave`, mains power, Chrome open, all on 2026-12-10. `llama-bench`: three passes per profile, three repetitions per cell. `llama-server`: three passes per profile, two generation prompts and eight prompt lengths per pass, one request at a time, thinking off; prompt-reading figures are medians of three. Package temperature was not recorded in the first `llama-bench` pass. The 2026-12-03 run on this laptop and the i5-1340P run are one pass each, with Mesa 26.2.8 and kernels 7.4.0-rc5 and rc4. Answer quality, battery power, several requests at once and contexts past 2,048 tokens were not measured.
 
 The strategy for serving Gemma 4 E2B on an Intel Iris Xe laptop under each power profile was validated with an incremental step by step approach.
 
@@ -284,6 +299,7 @@ The strategy for serving Gemma 4 E2B on an Intel Iris Xe laptop under each power
 - [gemma4-dev on GitHub](https://github.com/xbill9/gemma4-dev)
 - [The i7-1360P rig: local-llamacpp-i71360p-2b-q4_0](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0)
 - [The llama-bench profile runs](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0/benchmarks/runs/2026-12-10-profiles-i71360p)
+- [The repeat runs: three passes, prompt lengths, temperature](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0/benchmarks/runs/2026-12-10-repeats-i71360p)
 - [The llama-server profile runs](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0/benchmarks/runs/2026-12-10-serve-profiles-i71360p)
 - [The i5-1340P profile runs](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0/benchmarks/runs/2026-12-03-profiles-i51340p)
 - [This article's evidence](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-iris-xe-power-profiles/evidence)
