@@ -51,3 +51,7 @@ for p in ['low-power', 'quiet', 'balanced', 'performance']:
     print(f"i5-1340P {p} GPU clock: {nb} busy s, mean busy {mean} MHz, {sum(1 for l in open(f'i51340p-{p}-freq.log') if len(l.split())==2 and int(l.split()[1])>=1400)} s at >=1400")
 n, nb, mean, top = clock('ui-freq.log')
 print(f"web UI session GPU clock: {nb} busy s, mean busy {mean} MHz, {top} s at 1500")
+for p in P:
+    s = {(r['arm'], r['prompt']): r['prompt_tps'] for r in rows if r['profile'] == p}
+    rs = [s[('cpu', k)] / s[('igpu', k)] for k in ('code', 'story')]
+    print(f"serve short prompts (25-30 tokens) {p}: CPU/iGPU prompt reading {min(rs):.2f}x to {max(rs):.2f}x")

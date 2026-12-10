@@ -1,7 +1,7 @@
 ---
 title: "Gemma 4 E2B on an Intel Iris Xe Laptop at Every Power Profile"
 published: false
-description: "Gemma 4 E2B on the Iris Xe GPU of a Core i7-1360P laptop, through llama.cpp's Vulkan build, under the low-power, balanced and performance platform profiles. The GPU generates 24.87 to 25.33 tokens a second at all three and reads prompts 3.89x to 5.58x faster than the CPU. The CPU's best generation speed moves from 14.40 to 25.61 with the profile."
+description: "Gemma 4 E2B on the Iris Xe GPU of a Core i7-1360P laptop, through llama.cpp's Vulkan build, under the low-power, balanced and performance platform profiles. The GPU generates 24.87 to 25.33 tokens a second at all three and reads 512-token prompts 3.89x to 5.58x faster than the CPU. The CPU's best generation speed moves from 14.40 to 25.61 with the profile."
 tags: gemma, intel, vulkan, llm
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-power-profiles/devto-cover.b4afa174.jpg
 ---
@@ -20,11 +20,13 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0
 
 **The CPU follows the profile.** The best CPU generation speed was 14.40, 25.61 and 24.48 tokens a second at the same three profiles, a spread of 1.778x.
 
-**The GPU reads prompts 3.89x to 5.58x faster than the CPU** at every profile. A 2,000-token prompt waits about 4 seconds on the GPU and 15 to 23 seconds on the CPU (arithmetic from the prompt speeds).
+**The GPU reads 512-token prompts 3.89x to 5.58x faster than the CPU** at every profile. A 2,000-token prompt waits about 4 seconds on the GPU and 15 to 23 seconds on the CPU (arithmetic from the prompt speeds).
 
 **Generation is level at `balanced` and `performance`.** GPU against the best CPU setting: 0.974x and 1.035x in `llama-bench`, 1.135x and 0.928x through `llama-server`.
 
 **`low-power` varies from run to run.** The GPU generated 1.727x the CPU in `llama-bench` and 0.987x through `llama-server`. The GPU held its 1,500 MHz top clock for 18 of 67 sampled seconds there, against 40 of 47 at `balanced`.
+
+**Short prompts go the other way.** Through `llama-server`, the CPU read the 25- and 30-token test prompts 1.50x to 2.28x faster than the GPU at every profile. At that length both finish in under a second.
 
 **Four CPU threads generate fastest.** At `balanced`, 16 threads ran at 0.343x the speed of 4.
 
@@ -32,8 +34,8 @@ https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i71360p-2b-q4_0
 
 **What to do with it.**
 
-- 🟢 Serve on Vulkan with flash attention off: prompts 3.89x to 5.58x the CPU, generation about 25 tokens a second at every profile, the CPU left free.
-- 🟢 On battery or at `low-power`, the GPU keeps its speed and the CPU drops to as low as 14.40 tokens a second.
+- 🟢 Serve on Vulkan with flash attention off: 512-token prompts 3.89x to 5.58x the CPU, generation about 25 tokens a second at every profile, the CPU left free.
+- 🟢 At `low-power` the GPU keeps its speed and the CPU drops to as low as 14.40 tokens a second.
 - ⚠️ At `performance` the CPU generates as fast as the GPU. It still reads prompts at a quarter of the GPU's speed.
 - ❌ More CPU threads slow generation: 16 threads ran at 0.343x to 0.884x the speed of 4.
 
@@ -191,7 +193,9 @@ eval time =   11070.29 ms /   256 tokens (   43.41 ms per token,    23.03 tokens
 | balanced | 23.63 | 23.25 | 22.50 | 18.79 |
 | performance | 23.08 | 23.03 | 25.39 | 24.28 |
 
-Averaged over the two prompts, the GPU server runs at 0.987x the CPU server at `low-power`, 1.135x at `balanced` and 0.928x at `performance`. Each cell is one pass. Both builds open the code reply with the same text; the story replies part after 104 characters ("forty years" on the GPU, "thirty years" on the CPU).
+The CPU server read these short prompts faster at every profile, 109.44 and 109.81 tokens a second at `performance` against 52.50 and 48.19 on the GPU, 1.50x to 2.28x across the three profiles. Longer prompts favour the GPU: the 118-token prompt in Step 7 read at 123.54 tokens a second, and `llama-bench`'s 512-token prompt at 507.89.
+
+Averaged over the two prompts, the GPU server generates at 0.987x the CPU server at `low-power`, 1.135x at `balanced` and 0.928x at `performance`. Each cell is one pass. Both builds open the code reply with the same text; the story replies part after 104 characters ("forty years" on the GPU, "thirty years" on the CPU).
 
 ---
 
@@ -245,16 +249,16 @@ The two builds at each profile, `llama-bench` generation and prompt reading in t
 | 🥇 GPU, Vulkan | 24.87 | 24.94 | 25.33 | 513.66 |
 | 🥈 CPU, 4 threads | 14.40 | 25.61 | 24.48 | 130.52 (16 threads) |
 
-- **GPU through Vulkan.** 🟢 About 25 tokens a second at every profile, prompts read 3.89x to 5.58x the CPU, the CPU cores left to the desktop. ⚠️ Flash attention must be off for its best speed.
+- **GPU through Vulkan.** 🟢 About 25 tokens a second at every profile, 512-token prompts read 3.89x to 5.58x the CPU, the CPU cores left to the desktop. ⚠️ Flash attention must be off for its best speed.
 - **CPU at 4 threads.** 🟢 Level with the GPU on generation at `balanced` and `performance`. ⚠️ Drops to 14.40 tokens a second at `low-power` in `llama-bench`. ❌ A 2,000-token prompt waits 15 to 23 seconds.
 
 ---
 
 #### So, Which One?
 
-Serve on the GPU through Vulkan with flash attention off. It reads prompts about five times faster than the CPU at every profile, generates at about 25 tokens a second whichever profile the laptop is in, and leaves the CPU cores free.
+Serve on the GPU through Vulkan with flash attention off. It reads long prompts about five times faster than the CPU at every profile, generates at about 25 tokens a second whichever profile the laptop is in, and leaves the CPU cores free.
 
-The CPU build generates as fast as the GPU at `balanced` and `performance`, at 4 threads. The GPU still reads prompts 3.89x to 5.20x faster at those profiles, and the CPU's generation speed depends on a setting the desktop can change.
+The CPU build generates as fast as the GPU at `balanced` and `performance`, at 4 threads. The GPU still reads 512-token prompts 3.89x to 5.20x faster at those profiles, and the CPU's generation speed depends on a setting the desktop can change.
 
 ---
 
@@ -263,7 +267,7 @@ The CPU build generates as fast as the GPU at `balanced` and `performance`, at 4
 The goal of this article was to find how the laptop's power profile changes Gemma 4 E2B's speed on the Iris Xe GPU and the CPU of a Core i7-1360P. The key to the solution was running the same `llama-bench` and `llama-server` tests under each platform profile with the GPU clock sampled once a second. The results were:
 
 - 🟢 The GPU generates at 24.87 to 25.33 tokens a second at all three profiles.
-- 🟢 The GPU reads prompts 3.89x to 5.58x faster than the CPU.
+- 🟢 The GPU reads 512-token prompts 3.89x to 5.58x faster than the CPU; the CPU reads 25- to 30-token prompts 1.50x to 2.28x faster.
 - ⚠️ The CPU's best generation speed moves from 14.40 to 25.61 tokens a second with the profile.
 - ⚠️ At `low-power` the GPU and CPU results vary between runs; through `llama-server` they were level (0.987x).
 - ❌ 16 CPU threads generate at 0.343x to 0.884x the speed of 4.
