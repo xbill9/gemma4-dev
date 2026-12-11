@@ -126,7 +126,7 @@ Thinking off answered 49 of those 106 correctly. On the 394 questions the 12B fi
 
 On ChartQA the same happened 25 times, and thinking off got 6 of those right.
 
-🔎 Tip: llama.cpp's `--reasoning-budget` caps the thinking tokens. It was not run here, so whether a cap rescues the 12B's diagram score is untested.
+🔎 Tip: llama.cpp's `--reasoning-budget` caps the thinking tokens. Every run here thought without a cap, so whether a cap rescues the 12B's diagram score is untested.
 
 ---
 

@@ -200,3 +200,9 @@ for s in SETS:
     L = [r for r in S[("12B", s, "think")].values() if r["finish"] == "length"]
     rep = sum(Counter(x.strip() for x in r["reasoning"].split("\n") if x.strip()).most_common(1)[0][1] >= 10 for r in L if r["reasoning"].strip())
     print(f"  {s:7} {len(L)} at the limit; {rep} repeat one line of reasoning 10 or more times; no reasoning text {sum(not r['reasoning'].strip() for r in L)}")
+
+print("\n== Right of 500, as quoted")
+for s in SETS:
+    for k in ("letter", "free", "think"):
+        for m in MODELS:
+            print(f"  {s} {k} {m}: {sum(map(ok, S[(m, s, k)].values()))} of 500")
