@@ -1,0 +1,70 @@
+rows: 6000 in the thinking run, errors 0
+
+== Right of 500 (Wilson 95% in %)
+  chartqa letter E2B 290 (53.6, 62.2)  E4B 295 (54.6, 63.2)  12B 285 (52.6, 61.3)
+  chartqa free   E2B 290 (53.6, 62.2)  E4B 295 (54.6, 63.2)  12B 285 (52.6, 61.3)
+  chartqa think  E2B 302 (56.0, 64.6)  E4B 303 (56.3, 64.8)  12B 318 (59.3, 67.7)
+  ai2d    letter E2B 235 (42.7, 51.4)  E4B 346 (65.0, 73.1)  12B 382 (72.5, 79.9)
+  ai2d    free   E2B 199 (35.6, 44.2)  E4B 345 (64.8, 72.9)  12B 382 (72.5, 79.9)
+  ai2d    think  E2B 348 (65.4, 73.5)  E4B 382 (72.5, 79.9)  12B 344 (64.6, 72.7)
+
+== thinking on vs the published thinking off (letter): right on / off, only-on / only-off, exact McNemar, Holm over 6
+  E2B chartqa n=500 302 vs 290 (+12); 69 / 57; p=0.33 Holm=0.65
+  E2B ai2d    n=500 348 vs 235 (+113); 155 / 42; p=2e-16 Holm=1.2e-15
+  E4B chartqa n=500 303 vs 295 (+8); 61 / 53; p=0.51 Holm=0.65
+  E4B ai2d    n=500 382 vs 346 (+36); 63 / 27; p=0.00019 Holm=0.00075
+  12B chartqa n=500 318 vs 285 (+33); 49 / 16; p=5.1e-05 Holm=0.00025
+  12B ai2d    n=500 344 vs 382 (-38); 34 / 72; p=0.00028 Holm=0.00085
+
+== thinking on vs thinking off in free text: right on / off, only-on / only-off, exact McNemar, Holm over 6
+  E2B chartqa n=500 302 vs 290 (+12); 69 / 57; p=0.33 Holm=0.65
+  E2B ai2d    n=500 348 vs 199 (+149); 164 / 15; p=7.4e-33 Holm=4.5e-32
+  E4B chartqa n=500 303 vs 295 (+8); 61 / 53; p=0.51 Holm=0.65
+  E4B ai2d    n=500 382 vs 345 (+37); 63 / 26; p=0.00011 Holm=0.00044
+  12B chartqa n=500 318 vs 285 (+33); 49 / 16; p=5.1e-05 Holm=0.00025
+  12B ai2d    n=500 344 vs 382 (-38); 37 / 75; p=0.00042 Holm=0.0013
+
+== thinking off: free text vs letter: right on / off, only-on / only-off, exact McNemar, Holm over 6
+  E2B chartqa n=500 290 vs 290 (+0); 0 / 0; p=1 Holm=1
+  E2B ai2d    n=500 199 vs 235 (-36); 54 / 90; p=0.0034 Holm=0.02
+  E4B chartqa n=500 295 vs 295 (+0); 0 / 0; p=1 Holm=1
+  E4B ai2d    n=500 345 vs 346 (-1); 0 / 1; p=1 Holm=1
+  12B chartqa n=500 285 vs 285 (+0); 0 / 0; p=1 Holm=1
+  12B ai2d    n=500 382 vs 382 (+0); 7 / 7; p=1 Holm=1
+
+== Between models, both thinking on: exact McNemar, Holm over 6
+  E4B vs E2B chartqa 303 vs 302; 33 / 32; p=1 Holm=1
+  E4B vs E2B ai2d    382 vs 348; 63 / 29; p=0.00051 Holm=0.0031
+  12B vs E4B chartqa 318 vs 303; 45 / 30; p=0.11 Holm=0.42
+  12B vs E4B ai2d    344 vs 382; 42 / 80; p=0.00074 Holm=0.0037
+  12B vs E2B chartqa 318 vs 302; 54 / 38; p=0.12 Holm=0.42
+  12B vs E2B ai2d    344 vs 348; 68 / 72; p=0.8 Holm=1
+  E2B thinking vs E4B thinking off (letter), AI2D: 348 vs 346; 51 / 49; p=0.92
+  E2B thinking vs 12B thinking off (letter), AI2D: 348 vs 382; 44 / 78; p=0.0027
+  E4B thinking vs 12B thinking off (letter), AI2D: 382 vs 382; 56 / 56; p=1
+
+== Time, tokens, limit, card (thinking on unless marked)
+  E2B chartqa median s on 2.28, free text off 0.40, letter off 0.40; median reply tokens on 366; longest 2215; at the 4,096 limit 0; generation tok/s 190; total 22 min
+  E2B ai2d    median s on 3.12, free text off 1.62, letter off 0.41; median reply tokens on 476; longest 4096; at the 4,096 limit 3; generation tok/s 171; total 34 min
+  E2B thinking on, all 1,000: 0.94 h, peak card 5041 MiB
+  E4B chartqa median s on 3.05, free text off 0.52, letter off 0.53; median reply tokens on 334; longest 2457; at the 4,096 limit 0; generation tok/s 129; total 28 min
+  E4B ai2d    median s on 4.36, free text off 0.51, letter off 0.51; median reply tokens on 456; longest 2306; at the 4,096 limit 0; generation tok/s 117; total 44 min
+  E4B thinking on, all 1,000: 1.20 h, peak card 7437 MiB
+  12B chartqa median s on 8.09, free text off 0.73, letter off 0.73; median reply tokens on 446; longest 4096; at the 4,096 limit 25; generation tok/s 60; total 116 min
+  12B ai2d    median s on 10.43, free text off 0.70, letter off 0.70; median reply tokens on 554; longest 4096; at the 4,096 limit 106; generation tok/s 57; total 214 min
+  12B thinking on, all 1,000: 5.51 h, peak card 7873 MiB
+
+== The 12B at the limit
+  chartqa at limit 25, right among them 0, empty reply 25; thinking off (letter) on those same questions 6; finished 475, right 318 vs thinking off (letter) on the same 279
+  ai2d    at limit 106, right among them 0, empty reply 105; thinking off (letter) on those same questions 49; finished 394, right 344 vs thinking off (letter) on the same 333
+  E2B at the limit: chartqa 0, ai2d 3
+  E4B at the limit: chartqa 0, ai2d 0
+
+== Free text, thinking off, AI2D: replies naming no single option
+  E2B unread 206 of 500; thinking on unread 11
+  E4B unread 3 of 500; thinking on unread 0
+  12B unread 16 of 500; thinking on unread 29
+
+== What the 12B's limit replies hold
+  chartqa 25 at the limit; 9 repeat one line of reasoning 10 or more times; no reasoning text 0
+  ai2d    106 at the limit; 72 repeat one line of reasoning 10 or more times; no reasoning text 0
