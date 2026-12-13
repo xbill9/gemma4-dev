@@ -5,7 +5,7 @@
 BASE_DIR is a Hugging Face Gemma 4 E2B checkpoint (google/gemma-4-E2B-it or ...-qat-q4_0-unquantized).
 Linear layers of the language model load as 4-bit NF4 (bitsandbytes, bf16 compute) on the card; the per-layer
 embedding table (2.35B parameters), the vision and audio towers stay in bf16 in system RAM. LoRA r=16, alpha=32,
-dropout 0.05 on q/k/v/o/gate/up/down of every decoder layer. Each trajectory is rendered with the checkpoint's
+no dropout, on q/k/v/o/gate/up/down of every decoder layer. Each trajectory is rendered with the checkpoint's
 own chat template and the exact tool definitions ADK sends (adk-request.json), the same text llama-server renders.
 Loss only on the assistant turns (tool calls and final replies); next-token scores are computed only at those
 positions, so the 262k-token vocabulary never costs a full sequence of logits. Batch 1, 8-step accumulation,
@@ -13,6 +13,8 @@ AdamW lr 1e-4 cosine, gradient checkpointing, seed 0. Saves only the final adapt
 """
 
 import argparse, json, math, os, random, time
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import torch
 import torch.nn.functional as F
 from transformers import AutoTokenizer, BitsAndBytesConfig, Gemma4ForConditionalGeneration
@@ -36,9 +38,23 @@ tok = AutoTokenizer.from_pretrained(a.base)
 
 
 def encode(msgs):
-    """Token ids and labels: -100 everywhere except the assistant turns."""
-    msgs = [dict(m, tool_calls=[dict(t, function=dict(t["function"], arguments=json.loads(t["function"]["arguments"])))
-                                for t in m["tool_calls"]]) if m.get("tool_calls") else m for m in msgs]
+    """Token ids and labels: -100 everywhere except the assistant turns.
+
+    Text that came with a tool call is dropped: the Gemma 4 template renders it after the tool's response,
+    so that turn would not be one contiguous span. Tool calls and final replies are trained."""
+    msgs = [
+        dict(
+            m,
+            content="",
+            tool_calls=[
+                dict(t, function=dict(t["function"], arguments=json.loads(t["function"]["arguments"])))
+                for t in m["tool_calls"]
+            ],
+        )
+        if m.get("tool_calls")
+        else m
+        for m in msgs
+    ]
     full = tok.apply_chat_template(msgs, tools=TOOLS, tokenize=False)
     spans = []
     for i, m in enumerate(msgs):
@@ -97,13 +113,32 @@ q = BitsAndBytesConfig(
     llm_int8_skip_modules=CPU + ["lm_head"],
 )
 model = Gemma4ForConditionalGeneration.from_pretrained(
-    a.base, quantization_config=q, device_map=dmap, dtype=torch.bfloat16
+    a.base, quantization_config=q, device_map=dmap, dtype=torch.bfloat16, attn_implementation="sdpa"
 )
 model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+
+# The per-layer table (2.35B parameters) is looked up in system RAM: accelerate's offload hook would copy all of
+# it to the card on every forward pass. Only the looked-up rows move to the GPU. Frozen, so no gradient is lost.
+from accelerate.hooks import remove_hook_from_module
+
+ple = model.model.language_model.embed_tokens_per_layer
+remove_hook_from_module(ple)
+ple.to("cpu", torch.bfloat16)
+_ple_forward = ple.forward
+
+
+def ple_forward(input_ids):
+    with torch.no_grad():
+        return _ple_forward(input_ids.to("cpu")).to("cuda:0")
+
+
+ple.forward = ple_forward
+# The tied input/output embedding stays bf16 on the card (prepare_model_for_kbit_training made it fp32, 1.6 GB).
+model.model.language_model.embed_tokens.to(torch.bfloat16)
 lcfg = LoraConfig(
     r=16,
     lora_alpha=32,
-    lora_dropout=0.05,
+    lora_dropout=0.0,
     bias="none",
     task_type="CAUSAL_LM",
     target_modules=r".*language_model\.layers\.\d+\.(self_attn\.(q|k|v|o)_proj|mlp\.(gate|up|down)_proj)",
