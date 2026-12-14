@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>With Thinking On, Gemma 4 E2B Reads Diagrams Like E4B on an 8 GB GPU</title>
+  <meta name="description" content="With thinking on, Gemma 4 E2B answered 348 of 500 AI2D diagram questions on an 8 GB RTX 3050, against 235 with it off and level with E4B&#x27;s 346. The 12B gains on charts, 318 against 285, but on diagrams it thought until the limit on 106 questions." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>With thinking on, Gemma 4 E2B answered 348 of 500 AI2D diagram
+questions on an 8 GB RTX 3050, against 235 with thinking off. That puts
+the smallest Gemma 4 level with E4B without thinking, 346, at 3.12 s a
+question at the median.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-thinking-images-3050/medium/img/devto-cover.483990d8.jpg" alt="With Thinking On, Gemma 4 E2B Reads Diagrams Like E4B on an 8 GB GPU" /></figure>
+<p>Thinking helps each model where it was weakest. E4B gains 36 on
+diagrams, 382 against 346. The 12B gains 33 on charts, 318 against 285.
+On charts E2B and E4B move by 8 to 12 answers, within chance.</p>
+<p>The 12B pays for thinking on diagrams. On 106 of its 500 AI2D
+questions it was still thinking at the 4,096-token limit and gave no
+answer, so it scores 344 against 382 with thinking off. On the 394 it
+finished it got 344 right, against 333 on the same questions with
+thinking off.</p>
+<p>This article provides a step by step guide to turning on Gemma 4's
+thinking for images in llama.cpp on an 8 GB card: the server and request
+settings, how to read the answer out of a free-text reply, and what
+thinking does to each model's chart and diagram scores, time per
+question and failures.</p>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-thinking-images-3050">https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-thinking-images-3050</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>Thinking lifts E2B on diagrams by 113 answers.</strong> AI2D,
+right of 500 at 280-token images: 348 with thinking on, 235 with it off.
+Thinking gets 155 questions right that the letter-only answer missed and
+loses 42.</p>
+<p><strong>E2B with thinking reads diagrams as well as E4B without
+it.</strong> 348 against 346, with 51 questions only E2B got and 49 only
+E4B got. The 12B without thinking stays ahead of both at 382.</p>
+<p><strong>E4B with thinking reaches the 12B without it.</strong> E4B
+answers 382 AI2D questions with thinking on, the same count as the 12B
+with it off.</p>
+<p><strong>On charts thinking pays only for the 12B.</strong> ChartQA,
+right of 500: E2B 302 against 290, E4B 303 against 295, both within
+chance; the 12B 318 against 285.</p>
+<p><strong>With thinking on, the three models are still within chance of
+each other on charts.</strong> E2B 302, E4B 303, the 12B 318. The 12B's
+lead over E2B, 54 questions against 38, has a chance probability of
+0.12.</p>
+<p><strong>The 12B loops on diagrams.</strong> It ran to the 4,096-token
+limit on 106 AI2D questions and 25 ChartQA questions, with an empty
+answer on all but one. In 72 of the 106 its reasoning repeats one line
+10 or more times. E2B hit the limit 3 times, E4B never.</p>
+<p><strong>Thinking costs time.</strong> The median question takes 2.28
+to 3.12 s on E2B, 3.05 to 4.36 s on E4B and 8.09 to 10.43 s on the 12B,
+against 0.40 to 0.73 s with thinking off. All 1,000 questions took 0.94
+hours on E2B, 1.20 on E4B and 5.51 on the 12B.</p>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<ul>
+<li><strong>Card:</strong> one NVIDIA GeForce RTX 3050 OEM, 8,192 MiB,
+in one desktop.</li>
+<li><strong>Engine:</strong> llama.cpp <code>7182ef71e</code>, one
+request at a time, temperature 0, prompt cache off.</li>
+<li><strong>Models:</strong> Gemma 4 E2B, E4B and 12B as exact Q4_0
+repacks of Google's QAT weights, each with its MTP drafter and Google's
+vision file, at 280-token images.</li>
+<li><strong>Questions:</strong> the 500 ChartQA and 500 AI2D test
+questions of the earlier multimodal study, fixed by seed 0. ChartQA is
+right when a number is within 5% of the answer, otherwise an exact match
+ignoring case.</li>
+<li><strong>Thinking on:</strong> server started with
+<code>--reasoning on</code>, each request with
+<code>enable_thinking</code> true, up to 4,096 tokens a reply. The AI2D
+letter is read from the free-text answer.</li>
+<li><strong>Thinking off:</strong> the published study's answers, AI2D
+held to one letter by the server's grammar. The same questions were also
+asked with thinking off and the reply left as free text up to 4,096
+tokens.</li>
+</ul>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An NVIDIA card with 8 GB and a CUDA build of llama.cpp.</li>
+<li>A Gemma 4 E2B, E4B or 12B GGUF and the matching vision file from
+Google's QAT repository.</li>
+<li>The serving setup from the earlier article, <a
+href="https://dev.to/gde/on-an-8-gb-gpu-gemma-4-e2b-keeps-up-with-the-12b-on-charts-3gh4">On
+an 8 GB GPU, Gemma 4 E2B Keeps Up With the 12B on Charts</a>.</li>
+</ul>
+<hr />
+<h4 id="step-1--turn-thinking-on">Step 1 — Turn Thinking On</h4>
+<p>The server needs <code>--reasoning on</code>; everything else is as
+served. E2B:</p>
+<pre class="bash"><code>llama-server -m gemma-4-E2B-it-q4_0-exact.gguf -ngl 99 -c 131072 -ctk f16 -ctv f16 -fa 1 \
+  --reasoning on -md gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf --spec-type draft-mtp -ngld all \
+  --spec-draft-n-max 2 --mmproj gemma-4-E2B-it-mmproj.gguf \
+  --image-min-tokens 280 --image-max-tokens 280</code></pre>
+<p>Each request asks for it, and gets room to think:</p>
+<pre class="python"><code>body = {&quot;messages&quot;: [image], &quot;temperature&quot;: 0, &quot;max_tokens&quot;: 4096,
+        &quot;chat_template_kwargs&quot;: {&quot;enable_thinking&quot;: True}}</code></pre>
+<p>The thinking comes back in <code>reasoning_content</code> and the
+answer in <code>content</code>. With thinking on the card peaked at
+5,041 MiB on E2B, 7,437 on E4B and 7,873 on the 12B.</p>
+<hr />
+<h4 id="step-2--read-the-answer-from-free-text">Step 2 — Read the Answer
+From Free Text</h4>
+<p>A one-letter grammar would hold the thinking to one letter too, so
+with thinking on the AI2D reply is free text. The letter is read the
+same way for every model: a bare letter, <code>answer is X</code>,
+<code>X.</code> at the start, or the one option it quotes.</p>
+<p>With thinking on this reads all but 11 of E2B's finished answers,
+none missing on E4B and 29 on the 12B.</p>
+<p>🔎 Tip: keep the grammar when thinking is off. E2B in free text
+without thinking named no single option on 206 of 500 AI2D questions and
+scored 199 against 235 with the letter held. E4B and the 12B score the
+same either way.</p>
+<hr />
+<h4 id="step-3--charts-chartqa-right-of-500">Step 3 — Charts: ChartQA,
+Right of 500</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-thinking-images-3050/medium/img/devto-gemma4-thinking-images-3050-table-1.png"
+alt="Table: Thinking, E2B, E4B, 12B" /></p>
+<p>Only the 12B's gain is beyond chance: 49 questions only thinking got
+right and 16 only the plain answer got. For E2B the split is 69 and 57,
+for E4B 61 and 53.</p>
+<hr />
+<h4 id="step-4--diagrams-ai2d-right-of-500">Step 4 — Diagrams: AI2D,
+Right of 500</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-thinking-images-3050/medium/img/devto-gemma4-thinking-images-3050-table-2.png"
+alt="Table: Thinking, E2B, E4B, 12B" /></p>
+<p>E2B gains 113 and E4B 36, both beyond chance. The 12B loses 38: 34
+questions only thinking got right, 72 only the plain answer got.</p>
+<p>With thinking on, E4B leads E2B by 34 and the 12B by 38, and E2B and
+the 12B are level, 348 against 344.</p>
+<hr />
+<h4 id="step-5--the-12b-thinks-until-the-limit">Step 5 — The 12B Thinks
+Until the Limit</h4>
+<p>On 106 AI2D questions the 12B was still reasoning when it reached
+4,096 tokens. Most of those runs circle back to the same check. One
+food-web question ends:</p>
+<pre class="text"><code>*   Wait, let me look at the arrow from Mayflies to Stoneflies again. Is it possible it&#39;s pointing UP?
+*   No, the arrowhead is definitely at the bottom.
+*   Let me re-read the question. &quot;Mayflies are prey for what animal?&quot;
+*   Maybe the question is &quot;Mayflies are prey</code></pre>
+<p>Thinking off answered 49 of those 106 correctly. On the 394 questions
+the 12B finished, thinking got 344 right against 333 with thinking off,
+so the loss comes from the questions it never answered.</p>
+<p>On ChartQA the same happened 25 times, and thinking off got 6 of
+those right.</p>
+<p>🔎 Tip: llama.cpp's <code>--reasoning-budget</code> caps the thinking
+tokens. Every run here thought without a cap, so whether a cap rescues
+the 12B's diagram score is untested.</p>
+<hr />
+<h4 id="step-6--time-per-question">Step 6 — Time per Question</h4>
+<p>Median seconds from request to reply, thinking on, across ChartQA and
+AI2D:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-thinking-images-3050/medium/img/devto-gemma4-thinking-images-3050-table-3.png"
+alt="Table: Model, Thinking on, Thinking off, Median reply tokens on, All 1,000 on" /></p>
+<p>The replies are about the same length on every model; the 12B is
+slower because it generates 57 to 60 tokens a second against 171 to 190
+on E2B.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p><strong>E2B</strong> gains the most. Thinking takes it from last on
+diagrams to level with E4B without thinking, and it loops almost never:
+3 times in 1,000 questions. The price is 3.12 s a diagram question
+against 0.41.</p>
+<p><strong>E4B</strong> with thinking is the best diagram reader here,
+382 of 500, matching the 12B without thinking at 4.36 s a question. On
+charts thinking moves it by 8, within chance.</p>
+<p><strong>The 12B</strong> gains on charts, 318 of 500, the best chart
+score in either study at 280-token images. On diagrams thinking costs it
+38 answers through the 106 questions it never finished, and each
+question takes 8 to 10 s.</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<ul>
+<li>For diagrams and pictures that need reasoning on the smallest
+footprint: <strong>E2B with thinking on</strong>, 348 of 500 at about 3
+s a question in 5,041 MiB.</li>
+<li>For the best diagram score: <strong>E4B with thinking on</strong>,
+or <strong>the 12B with thinking off</strong>, both 382 of 500. The 12B
+answers in 0.70 s; E4B takes 4.36 s.</li>
+<li>For charts: <strong>thinking off on any of the three</strong>, or
+<strong>the 12B with thinking on</strong> if 8 s a question is
+acceptable.</li>
+<li>Avoid <strong>the 12B with thinking on for diagrams</strong> without
+a cap on its thinking.</li>
+</ul>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to find out what thinking does for Gemma
+4 E2B, E4B and 12B reading charts and diagrams on one 8 GB card with
+llama.cpp. The key to the solution was the same 500 chart and 500
+diagram questions with thinking on and off, room for 4,096 tokens, and
+one way of reading the answer for every model. The results were:</p>
+<ul>
+<li>🟢 Thinking lifts E2B on diagrams from 235 to 348 of 500, level with
+E4B without thinking.</li>
+<li>🟢 Thinking lifts E4B on diagrams from 346 to 382, level with the
+12B without thinking.</li>
+<li>🟢 Thinking lifts the 12B on charts from 285 to 318.</li>
+<li>⚠️ On charts thinking moves E2B and E4B by 8 to 12 answers, within
+chance.</li>
+<li>⚠️ A question takes 2.28 to 10.43 s with thinking on, against 0.40
+to 0.73 s with it off.</li>
+<li>❌ The 12B thought until the 4,096-token limit on 106 diagram
+questions and 25 chart questions, and its diagram score falls from 382
+to 344.</li>
+</ul>
+<p>Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp
+<code>7182ef71e</code>, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks
+of Google's QAT weights with their MTP drafters and Google's vision
+files, 280-token images, 2026-12-10. One run each at temperature 0. 500
+ChartQA and 500 AI2D test questions fixed by seed 0; other image sizes,
+other datasets, photographs, speech with thinking and caps on thinking
+are untested. Thinking-on AI2D answers are read from free text,
+thinking-off answers are held to one letter; free text without thinking
+scores the same as the letter on E4B and the 12B and lower on E2B.
+Paired tests (exact McNemar) take the question as the unit and are
+corrected within each set of six comparisons (Holm).</p>
+<p>The strategy for turning on Gemma 4's thinking for images on a small
+GPU was validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-thinking-images-3050/evidence">This
+article's evidence: scripts and outputs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-12-10-multimodal-thinking-3050oem">The
+run</a></li>
+<li><a
+href="https://dev.to/gde/on-an-8-gb-gpu-gemma-4-e2b-keeps-up-with-the-12b-on-charts-3gh4">The
+earlier study: On an 8 GB GPU, Gemma 4 E2B Keeps Up With the 12B on
+Charts</a></li>
+<li><a href="https://huggingface.co/google/gemma-4-E2B-it">Gemma 4 E2B
+on Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf">Gemma
+4 12B QAT GGUF on Hugging Face</a></li>
+<li><a
+href="https://huggingface.co/datasets/HuggingFaceM4/ChartQA">ChartQA on
+Hugging Face</a></li>
+<li><a href="https://huggingface.co/datasets/lmms-lab/ai2d">AI2D on
+Hugging Face</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
