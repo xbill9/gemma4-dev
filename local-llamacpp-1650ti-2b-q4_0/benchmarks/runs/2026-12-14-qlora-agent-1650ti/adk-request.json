@@ -1,0 +1,103 @@
+{
+ "model": "gemma",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are an operations assistant. You can only learn about the systems through the tools, which read a workspace of plain-text files. Use the tools to find each answer, then call submit_answer with just the answer. Do not guess.\n\nYou are an agent. Your internal name is \"ops\"."
+  },
+  {
+   "role": "user",
+   "content": "What port does service billing listen on?"
+  }
+ ],
+ "temperature": 0.0,
+ "max_completion_tokens": 1024,
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "list_files",
+    "description": "List the files in a directory of the workspace.\n\nArgs:\n    dir: Directory, e.g. '.' or 'configs'",
+    "parameters": {
+     "properties": {
+      "dir": {
+       "title": "Dir",
+       "type": "string"
+      }
+     },
+     "required": [
+      "dir"
+     ],
+     "title": "list_filesParams",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "read_file",
+    "description": "Read up to 60 lines of a file, starting at start_line (1-based).\n\nArgs:\n    path: Path of the file.\n    start_line: First line to read, default 1",
+    "parameters": {
+     "properties": {
+      "path": {
+       "title": "Path",
+       "type": "string"
+      },
+      "start_line": {
+       "default": 1,
+       "title": "Start Line",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "path"
+     ],
+     "title": "read_fileParams",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "search",
+    "description": "Find lines containing the text in any file. Returns up to 15 matches as path:line: text.\n\nArgs:\n    text: Text to find.",
+    "parameters": {
+     "properties": {
+      "text": {
+       "title": "Text",
+       "type": "string"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "title": "searchParams",
+     "type": "object"
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "submit_answer",
+    "description": "Submit the final answer to the current question.\n\nArgs:\n    answer: The answer.",
+    "parameters": {
+     "properties": {
+      "answer": {
+       "title": "Answer",
+       "type": "string"
+      }
+     },
+     "required": [
+      "answer"
+     ],
+     "title": "submit_answerParams",
+     "type": "object"
+    }
+   }
+  }
+ ],
+ "extra_body": {}
+}
