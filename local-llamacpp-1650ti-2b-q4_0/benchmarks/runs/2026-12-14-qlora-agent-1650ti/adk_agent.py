@@ -61,7 +61,7 @@ def start():
     subprocess.run(["pkill", "-x", "llama-server"])
     while subprocess.run(["pgrep", "-x", "llama-server"], capture_output=True).returncode == 0:
         time.sleep(1)
-    while float(gpu().split(",")[0]) > 45:
+    while float(gpu().split(",")[0]) > float(os.environ.get("COOL_C", "45")):
         time.sleep(5)
     cmd = [
         e["LLAMA_SERVER_BIN"],

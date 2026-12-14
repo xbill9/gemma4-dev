@@ -3,6 +3,7 @@
 # GTX 1650 Ti. Commits and pushes the run when both arms end.
 cd "$(dirname "$0")"
 export CTX=131072
+export COOL_C=50   # the laptop card idles at 41-46 C; each server start waits until it is at or below this
 A=$HOME/models/qlora/gemma-4-E2B-it-agent-lora-qat-f16.gguf
 LORA=$A python3 -u adk_agent.py . e2b-lora-qat-1650ti 0 50 >> driver.log 2>&1
 python3 -u adk_agent.py . e2b-1650ti 0 50 >> driver.log 2>&1
