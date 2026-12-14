@@ -1,0 +1,27 @@
+== scores on the 500 test tasks (seeds 0-49)
+e2b             500 tasks  right 177  via {None: 107, 'prose': 162, 'tool': 231}  mean tool calls 7.30  mean wall 3.6 s
+e4b             500 tasks  right 206  via {'prose': 134, 'tool': 203, None: 163}  mean tool calls 8.53  mean wall 6.2 s
+12b             500 tasks  right 422  via {'tool': 421, None: 78, 'prose': 1}  mean tool calls 7.99  mean wall 11.4 s
+e2b-lora-qat    500 tasks  right 480  via {'tool': 499, None: 1}  mean tool calls 6.95  mean wall 3.3 s
+e2b-lora-bf16   500 tasks  right 411  via {'tool': 452, None: 48}  mean tool calls 7.83  mean wall 4.0 s
+
+== right by task kind
+kind          n            e2b            e4b            12b   e2b-lora-qat  e2b-lora-bf16
+error       100             76             82            100            100            100
+owner       100             62             31             91             99             91
+pager       150             28             46            104            135             81
+port        150             11             47            127            146            139
+
+== train/test overlap
+test tasks whose (question, answer) pair appears in training: 0 of 500
+test tasks whose question text appears in training: 90 of 500
+test tasks whose answer string appears anywhere as a training answer: 18 of 500
+
+== paired exact tests (two-sided McNemar): only-A right, only-B right, p
+e2b-lora-qat    vs e2b             n 500  309 /   6  p 3.95e-83
+e2b-lora-bf16   vs e2b             n 500  255 /  21  p 2.92e-52
+e2b-lora-qat    vs e2b-lora-bf16   n 500   77 /   8  p 2.77e-15
+e2b-lora-qat    vs 12b             n 500   64 /   6  p 2.44e-13
+e2b-lora-bf16   vs 12b             n 500   39 /  50  p 0.289
+12b             vs e2b             n 500  262 /  17  p 1.41e-57
+e4b             vs e2b             n 500  106 /  77  p 0.0382
