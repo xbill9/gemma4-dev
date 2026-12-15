@@ -1,0 +1,17 @@
+== 500 test tasks per arm, seeds 0-49, same task design on both cards
+3050 e2b-lora-qat: right 480 of 500; submitted 499, text 0, no answer 1; median s per task 3.39, mean 3.29; all 500 0.46 h
+1650 Ti e2b-lora-qat-1650ti: right 473 of 500; submitted 497, text 0, no answer 3; median s per task 16.74, mean 16.51; all 500 2.29 h
+  1650 Ti / 3050 median time per task: 4.94x; total task time 5.01x
+  tasks with the same question and answer on both cards: 22
+3050 e2b: right 177 of 500; submitted 231, text 162, no answer 107; median s per task 2.71, mean 3.61; all 500 0.50 h
+1650 Ti e2b-1650ti: right 180 of 500; submitted 231, text 165, no answer 104; median s per task 14.75, mean 19.10; all 500 2.65 h
+  1650 Ti / 3050 median time per task: 5.44x; total task time 5.29x
+  tasks with the same question and answer on both cards: 22
+
+== across cards the workspaces differ (filler text comes from each host's NVIDIA driver README),
+   so the cards are compared unpaired: Fisher exact, two-sided, right/wrong of 500 each
+1650 Ti e2b-lora-qat-1650ti 473/500 vs 3050 e2b-lora-qat 480/500: p 0.37
+1650 Ti e2b-1650ti 180/500 vs 3050 e2b 177/500: p 0.89
+
+== paired exact test on the 1650 Ti (same host, same tasks): only first right / only second right, p
+1650 Ti adapter vs 1650 Ti plain E2B: 500 pairs, 299 / 6, p 3.3e-80

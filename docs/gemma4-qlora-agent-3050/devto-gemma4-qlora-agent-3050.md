@@ -1,7 +1,7 @@
 ---
 title: "QLoRA on an 8 GB GPU: Gemma 4 E2B Beats the 12B It Learned From as an ADK Agent"
 published: false
-description: "A QLoRA adapter trained on one 8 GB RTX 3050 takes Gemma 4 E2B from 177 to 480 of 500 agent tasks under Google ADK, ahead of the 12B whose runs it learned from (422). Trained on the QAT weights it beats the same adapter trained on the bf16 weights, 480 against 411."
+description: "A QLoRA adapter trained on one 8 GB RTX 3050 takes Gemma 4 E2B from 177 to 480 of 500 agent tasks under Google ADK, ahead of the 12B whose runs it learned from (422). Trained on the QAT weights it beats the same adapter trained on the bf16 weights, 480 against 411. The same adapter on a 4 GB GTX 1650 Ti laptop scores 473 of 500."
 tags: gemma, llm, finetuning, agents
 cover_image: https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-qlora-agent-3050/devto-cover.36742216.jpg
 ---
@@ -11,6 +11,8 @@ A QLoRA adapter trained on one 8 GB RTX 3050 takes Gemma 4 E2B from 177 to 480 o
 The adapter adds 54 MiB to the card when served with llama.cpp over the exact Q4_0 file of E2B, and a task takes 3.39 s at the median against 10.07 s on the 12B. Training took 4.9 hours and peaked at 6,653 MiB.
 
 The weights it is trained on matter. Trained on Google's QAT weights, the ones the served Q4_0 file is made from, the adapter scores 480. The same training on the bf16 weights scores 411, level with the 12B.
+
+The same adapter file also runs on a 4 GB GTX 1650 Ti laptop GPU, where it answers 473 of 500, level with the 3050, at 16.74 s a task.
 
 This article provides a step by step guide to fine-tuning Gemma 4 E2B as a tool-using agent on an 8 GB card: the agent in ADK, collecting a bigger model's runs, fitting QLoRA in 8 GB, serving the adapter with llama.cpp, and what it changes on each kind of question.
 
@@ -30,11 +32,13 @@ https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-qlora-agent-3050
 
 **The adapter costs almost nothing to serve.** 3,865 MiB on the card against 3,811 without it, 3.39 s a task at the median against 2.71, and the whole 500 in 27.4 minutes against 95.0 on the 12B.
 
+**The adapter carries over to a 4 GB laptop GPU.** On a GTX 1650 Ti it answers 473 of 500 against 480 on the 3050, and plain E2B 180 of 500 against 177 of 500; both pairs are within chance. Each task takes about 5 times as long, 16.74 s at the median.
+
 ---
 
 #### What Was Measured
 
-- **Card:** one NVIDIA GeForce RTX 3050 OEM, 8,192 MiB, in one desktop.
+- **Card:** one NVIDIA GeForce RTX 3050 OEM, 8,192 MiB, in one desktop. For Step 9, one GeForce GTX 1650 Ti with Max-Q Design, 4,096 MiB, in a laptop.
 - **Serving:** llama.cpp `7182ef71e`, one request at a time, temperature 0, each model with its MTP drafter. Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights.
 - **Agent:** Google ADK 2.16.1 through LiteLLM 1.113.3 to llama.cpp's OpenAI endpoint. Four tools, at most 12 tool calls per task, a new session per task.
 - **Task:** a generated workspace of plain-text files (configs, a deploy manifest, a people roster, logs) and one question about it: a service's port, its owner, the owner's pager number, or an error code in a log. Ten questions per workspace.
@@ -239,6 +243,23 @@ Across the 500 tasks the adapter makes 6.95 tool calls on average against 7.30 f
 
 ---
 
+#### Step 9 — The Same Adapter on a 4 GB Laptop GPU
+
+The GGUF adapter from Hugging Face, byte for byte the one served on the 3050, runs on a GeForce GTX 1650 Ti with Max-Q Design (4 GB) in a laptop. The server is the same llama.cpp build `7182ef7` with the same `--lora` flag, a 131,072-token context and the E2B drafter at one token per step. Plain E2B runs on the same card for comparison.
+
+| Card | Model | Right | Sent through `submit_answer` | No answer | Median s per task |
+|---|---|---|---|---|---|
+| RTX 3050, 8 GB | E2B | 177 | 231 | 107 | 2.71 |
+| GTX 1650 Ti, 4 GB | E2B | 180 | 231 | 104 | 14.75 |
+| RTX 3050, 8 GB | E2B + QAT adapter | 480 | 499 | 1 | 3.39 |
+| GTX 1650 Ti, 4 GB | E2B + QAT adapter | 473 | 497 | 3 | 16.74 |
+
+The 500 tasks follow the same design on both cards, workspaces 0 to 49. The workspaces' filler text is read from the NVIDIA driver's README, which differs between the two machines' drivers, so the generated workspaces differ and the cards are compared as two samples (Fisher exact test): the chance probability is 0.37 for 473 against 480, and 0.89 for 180 against 177.
+
+On the laptop itself, over the same 500 tasks, the adapter is right on 299 that plain E2B missed and misses 6 that plain E2B got (exact McNemar, chance probability 3.3e-80). The whole 500 took 2.29 hours of task time against 0.46 on the 3050.
+
+---
+
 #### Compare and Contrast
 
 **E2B with the QAT adapter** is the best agent here: 480 of 500, an answer on 499, at E2B's speed and memory. It is trained on one task family and four tools; other tools and other tasks were not measured.
@@ -246,6 +267,8 @@ Across the 500 tasks the adapter makes 6.95 tool calls on average against 7.30 f
 **E2B with the bf16 adapter** reaches the 12B, 411 against 422 within chance, and still stops at the call limit on 48 tasks. It is the same training applied to weights it never saw: the served file is the Q4_0 of the QAT weights.
 
 **The 12B** is the strongest model without training, 422 of 500, at 10.07 s a task and 7,823 MiB on the card. Its misses are mostly runs that used all 12 calls.
+
+**E2B with the QAT adapter on a 4 GB GTX 1650 Ti** keeps its score, 473 of 500, at about 5 times the time per task.
 
 **Plain E2B and E4B** answer under half the tasks, 177 and 206, and often answer in text or run out of calls.
 
@@ -255,6 +278,7 @@ Across the 500 tasks the adapter makes 6.95 tool calls on average against 7.30 f
 
 - For an agent with a fixed set of tools on an 8 GB card: **E2B with a QLoRA adapter trained on the QAT weights**, served with `--lora` over the Q4_0 file.
 - To train it: **the 12B's successful runs** on the same tools, one epoch, about 5 hours on the same card.
+- On a 4 GB laptop GPU: **the same adapter**, 473 of 500 at 16.74 s a task.
 - For an agent with no training: **the 12B**, at 10.07 s a task.
 - Avoid **training on the bf16 weights** when serving the QAT Q4_0 file.
 
@@ -268,10 +292,11 @@ The goal of this article was to find out whether a QLoRA adapter trained on an 8
 - 🟢 It beats the 12B whose runs it learned from, 480 against 422.
 - 🟢 It costs 54 MiB of card memory and stays at E2B's speed, 3.39 s a task at the median.
 - 🟢 Training fits in 8 GB: 4.9 hours, 6,653 MiB at the peak.
+- 🟢 The same adapter answers 473 of 500 on a 4 GB GTX 1650 Ti, level with the 3050.
 - ⚠️ Trained on the bf16 weights, the same adapter scores 411, level with the 12B.
 - ❌ Without the adapter E2B stops at the call limit on 107 of 500 tasks.
 
-Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e` for serving and `d1044bc82` for the adapter conversion, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights, 2026-12-12 to 2026-12-14. One synthetic workspace task with four tools, 500 test tasks on workspaces apart from the 150 used for training, one run each at temperature 0, one training run per base with seed 0. General chat, other tools, other tasks and other benchmarks were not measured with the adapter. Paired tests (exact McNemar) take the task as the unit.
+Scope: one RTX 3050 OEM with 8 GB in one desktop, llama.cpp `7182ef71e` for serving and `d1044bc82` for the adapter conversion, Gemma 4 E2B, E4B and 12B as exact Q4_0 repacks of Google's QAT weights, 2026-12-12 to 2026-12-14. One synthetic workspace task with four tools, 500 test tasks on workspaces apart from the 150 used for training, one run each at temperature 0, one training run per base with seed 0. General chat, other tools, other tasks and other benchmarks were not measured with the adapter. For Step 9, one GTX 1650 Ti with Max-Q Design (4 GB) in a laptop, the same llama.cpp build and adapter file, 2026-12-14, on workspaces generated from a different driver README. Paired tests (exact McNemar) take the task as the unit and compare runs on the same card; the two cards are compared with Fisher's exact test.
 
 The strategy for fine-tuning Gemma 4 E2B as an ADK agent on a small GPU was validated with an incremental step by step approach.
 
@@ -282,6 +307,7 @@ The strategy for fine-tuning Gemma 4 E2B as an ADK agent on a small GPU was vali
 - [gemma4-dev on GitHub](https://github.com/xbill9/gemma4-dev)
 - [This article's evidence: scripts and outputs](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-qlora-agent-3050/evidence)
 - [The run: agent, trainer, every task](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-12-12-qlora-agent-e2b-3050oem)
+- [The 1650 Ti run: every task](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-1650ti-2b-q4_0/benchmarks/runs/2026-12-14-qlora-agent-1650ti)
 - [The adapters on Hugging Face](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-agent-lora)
 - [The training runs on Hugging Face](https://huggingface.co/datasets/xbill9/gemma-4-agent-trajectories-12b)
 - [The earlier study: Gemma 4 as an Agent on an 8 GB GPU](https://dev.to/gde/gemma-4-as-an-agent-on-an-8-gb-gpu-e2b-e4b-or-12b-4l8)
