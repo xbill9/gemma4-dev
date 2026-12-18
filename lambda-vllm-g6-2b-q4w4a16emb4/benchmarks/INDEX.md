@@ -17,3 +17,4 @@ Cross-rig comparison lives in the monorepo root `benchmarks/ROLLUP.md`.
 |---|---:|---:|---:|---|
 | `2026-11-18-drafter-lambda` | 5 | 2 | 0 | **no** |
 | `2026-11-18-first-light-lambda` | 5 | 3 | 0 | **no** |
+| `2026-11-19-engines-lambda` | 3 | 0 | 0 | yes |

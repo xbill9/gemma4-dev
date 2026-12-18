@@ -21,3 +21,4 @@ Cross-rig comparison lives in the monorepo root `benchmarks/ROLLUP.md`.
 | `2026-09-30-paired-sweep-1650ti` | 14 | 0 | 0 | yes |
 | `2026-09-30-suite-e2b-vs-e4b-1650ti` | 8 | 0 | 0 | **no** |
 | `2026-10-14-repeatability-1650ti` | 18 | 0 | 0 | yes |
+| `2026-11-25-thinking-e4b-1650ti` | 53 | 2 | 0 | **no** |

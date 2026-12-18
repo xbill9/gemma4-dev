@@ -19,3 +19,6 @@ Cross-rig comparison lives in the monorepo root `benchmarks/ROLLUP.md`.
 | `2026-10-13-quality-e2b-vs-e4b-3050oem` | 52 | 1 | 0 | yes |
 | `2026-10-13-spec-mtp-3050oem` | 13 | 0 | 0 | yes |
 | `2026-11-17-thinking-e4b-3050oem` | 52 | 2 | 0 | **no** |
+| `2026-11-23-functions-e2b-e4b-12b-3050oem` | 80 | 0 | 0 | **no** |
+| `2026-11-27-agent-4b-3050oem` | 16 | 0 | 0 | **no** |
+| `2026-12-04-sharing-rag-e4b-embed2-3050oem` | 21 | 1 | 0 | **no** |

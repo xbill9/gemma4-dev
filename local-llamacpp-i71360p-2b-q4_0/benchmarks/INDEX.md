@@ -17,3 +17,7 @@ Cross-rig comparison lives in the monorepo root `benchmarks/ROLLUP.md`.
 |---|---:|---:|---:|---|
 | `2026-09-29-exact-gguf-i71360p` | 17 | 1 | 0 | yes |
 | `2026-09-29-exact-gguf-v2-i71360p` | 9 | 1 | 0 | yes |
+| `2026-12-03-igpu-vulkan-i71360p` | 22 | 0 | 0 | yes |
+| `2026-12-10-profiles-i71360p` | 24 | 0 | 0 | yes |
+| `2026-12-10-repeats-i71360p` | 82 | 0 | 0 | yes |
+| `2026-12-10-serve-profiles-i71360p` | 17 | 0 | 0 | yes |

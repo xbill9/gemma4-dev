@@ -38,3 +38,11 @@ Cross-rig comparison lives in the monorepo root `benchmarks/ROLLUP.md`.
 | `2026-11-03-drafters-3050oem` | 6 | 0 | 0 | **no** |
 | `2026-11-04-fullcard-3050oem` | 51 | 0 | 0 | yes |
 | `2026-11-16-thinking-e2b-3050oem` | 52 | 2 | 0 | **no** |
+| `2026-11-25-longctx-e2b-3050oem` | 15 | 0 | 0 | **no** |
+| `2026-11-26-agent-e2b-3050oem` | 14 | 0 | 0 | **no** |
+| `2026-12-01-rag-e2b-3050oem` | 12 | 0 | 0 | **no** |
+| `2026-12-01-sharing-e2b-embed2-3050oem` | 21 | 0 | 0 | **no** |
+| `2026-12-08-multimodal-3050oem` | 83 | 0 | 0 | **no** |
+| `2026-12-10-multimodal-arms-3050oem` | 17 | 1 | 0 | **no** |
+| `2026-12-10-multimodal-thinking-3050oem` | 9 | 0 | 0 | **no** |
+| `2026-12-12-qlora-agent-e2b-3050oem` | 27 | 1 | 0 | **no** |

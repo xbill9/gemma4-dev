@@ -35,3 +35,7 @@ Cross-rig comparison lives in the monorepo root `benchmarks/ROLLUP.md`.
 | `2026-10-14-drafter-formats-1650ti` | 28 | 0 | 0 | yes |
 | `2026-10-14-drafter-gaps-1650ti` | 46 | 0 | 0 | yes |
 | `2026-10-15-drafter-load-1650ti` | 124 | 0 | 0 | yes |
+| `2026-11-23-thinking-e2b-1650ti` | 51 | 2 | 0 | **no** |
+| `2026-11-27-longctx-e2b-1650ti` | 22 | 0 | 0 | **no** |
+| `2026-12-01-agent-e2b-1650ti` | 17 | 0 | 0 | **no** |
+| `2026-12-14-qlora-agent-1650ti` | 10 | 1 | 0 | **no** |

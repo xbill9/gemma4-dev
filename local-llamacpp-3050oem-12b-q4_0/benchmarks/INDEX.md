@@ -20,4 +20,9 @@ Cross-rig comparison lives in the monorepo root `benchmarks/ROLLUP.md`.
 | `2026-10-16-exact-gguf-12b-3050oem` | 27 | 1 | 0 | yes |
 | `2026-10-16-first-light-3050oem` | 22 | 0 | 0 | yes |
 | `2026-10-17-kvcache-12b-3050oem` | 74 | 0 | 0 | yes |
-| `2026-11-17-thinking-12b-3050oem` | 11 | 0 | 0 | **no** |
+| `2026-11-17-thinking-12b-3050oem` | 16 | 0 | 0 | **no** |
+| `2026-11-20-thinking-loops-12b-3050oem` | 10 | 0 | 0 | **no** |
+| `2026-11-21-drafter-sampling-12b-3050oem` | 19 | 0 | 0 | **no** |
+| `2026-11-22-sampling-e2b-e4b-12b-3050oem` | 27 | 0 | 0 | **no** |
+| `2026-11-27-agent-12b-3050oem` | 13 | 0 | 0 | **no** |
+| `2026-12-04-sharing-rag-12b-embed2-3050oem` | 40 | 1 | 0 | **no** |
