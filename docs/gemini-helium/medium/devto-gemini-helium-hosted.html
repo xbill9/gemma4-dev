@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Gemini 4 Helium Against Neon, Hydrogen, Carbon, Argon, Flash and Gemma: Same Scores, Smallest Bill</title>
+  <meta name="description" content="Gemini 4 Helium through the Gemini API on GSM8K, BFCL and all 30 AIME 2025 problems, beside the seven Gemini and Gemma models measured before. It scores level with every Gemini 4 model, costs a quarter of Neon on short problems and a third on hard ones, and answers hard problems faster than Neon on every one." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>This article provides a step by step measurement of Gemini 4 Helium
+through the Gemini API, with the seven models measured here before kept
+in the tables for reference: Gemma 4 26B and 31B, Gemini 3.5 Flash-Lite
+and 3.8 Flash, and Gemini 4 Hydrogen, Carbon, Argon and Neon. Every
+model answers the same questions through the same endpoint with the same
+scoring.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-cover.18d70813.jpg" alt="Gemini 4 Helium Against Neon, Hydrogen, Carbon, Argon, Flash and Gemma: Same Scores, Smallest Bill" /></figure>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemini-helium">https://github.com/xbill9/gemma4-dev/tree/main/docs/gemini-helium</a></p>
+<p>The short version: Helium scores level with every Gemini 4 model and
+costs the least of them. On hard problems it is faster than Neon and as
+fast as Hydrogen.</p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>Accuracy.</strong> On GSM8K Helium scored 0.9818, the same as
+Neon, and level with Hydrogen, Carbon, Argon and 3.8 Flash. On BFCL it
+scored 0.9650, level with every Gemini 4 model. On the 30 AIME 2025
+problems it solved 29 at its lowest setting and 30 at high.</p>
+<p><strong>Cost.</strong> GSM8K and BFCL together cost $2.55 on Helium,
+against $5.02 on Hydrogen and $10.06 on Neon. On hard problems at the
+lowest setting Helium cost $0.0166 a problem, against $0.0256 for
+Hydrogen and $0.0512 for Neon in the same run. Helium was cheaper than
+both on all 30 problems.</p>
+<p><strong>Speed.</strong> With Helium, Hydrogen and Neon started at the
+same moment, Helium took a median 9.2 s per hard problem, Hydrogen 12.3
+s and Neon 30.7 s. Helium was faster than Neon on all 30 problems and
+faster than Hydrogen on 15 of 30, so against Hydrogen speed is a
+tie.</p>
+<p><strong>Thinking.</strong> Helium has the same list price as Hydrogen
+and thinks less. At the lowest setting it thought on 368 of 1,319 GSM8K
+problems, where Hydrogen and Neon thought on every one. On AIME 2025 I,
+<code>medium</code> was the lowest of its five levels to solve all
+15.</p>
+<p><strong>What to do with it.</strong></p>
+<ul>
+<li>🟢 Use Helium at its lowest setting as the default Gemini 4 model:
+level scores, lowest cost.</li>
+<li>🟢 Use Helium at <code>high</code> in place of Neon at its lowest
+setting: 30 of 30 for 0.83 times the cost.</li>
+<li>⚠️ Send Hydrogen, Carbon, Argon and Neon <code>low</code>. They now
+reject <code>none</code> with HTTP 400.</li>
+<li>⚠️ Keep 3.8 Flash for the cheapest short math until its price
+doubles on 2027-01-01.</li>
+</ul>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-1.png"
+alt="Table: Model, Price in / out, per 1M tokens, 2026-12-18, Lowest setting used" /></p>
+<p>Output prices include thinking tokens. 3.8 Flash goes to $1.50 /
+$7.50 on 2027-01-01. Argon has no section on the pricing page on
+2026-12-18 and is shown at its 2026-12-01 price. The API lists Helium as
+both <code>gemini-4-helium</code> and <code>gemini-helium</code>; the
+pricing page uses <code>gemini-helium</code>. Helium has a free tier;
+Carbon and Neon do not.</p>
+<p>Three tests, each scored in code, temperature 0:</p>
+<ul>
+<li><strong>GSM8K</strong>, 1,319 short math word problems, and
+<strong>BFCL simple</strong>, 400 function calls, at the lowest setting.
+Seven models ran together on 2026-11-14, Neon alone on 2026-11-19 and
+Helium alone on 2026-12-18, all with the same settings.</li>
+<li><strong>AIME 2025 I and II</strong>, 30 competition problems,
+32,768-token limit. Helium at <code>none</code> and <code>high</code>,
+Hydrogen and Neon at <code>low</code>, all four started at the same
+moment on 2026-12-18. The other models' rows are from 2026-11-15 and
+2026-11-19.</li>
+<li><strong>AIME 2025 I</strong> again for Helium at each of its five
+thinking levels, 2026-12-18.</li>
+</ul>
+<p>Costs are the tokens each reply reported times the list price.</p>
+<hr />
+<h4 id="step-1--short-problems-level-scores-lowest-gemini-4-bill">Step 1
+— Short Problems: Level Scores, Lowest Gemini 4 Bill</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-2.png"
+alt="Table: Model, GSM8K, BFCL, Both tasks, Thinks on, GSM8K" /></p>
+<p>Carbon and Argon are priced at $4 / $20, their price since
+2026-12-01.</p>
+<p>Helium's GSM8K score is ahead of both Gemma 4 models and Flash-Lite,
+and level with 3.8 Flash and every Gemini 4 model. Its BFCL score is
+ahead of Flash-Lite and level with the rest. Each comparison is an exact
+paired test by question (McNemar), and "ahead" means p &lt; 0.05:
+against Gemma 4 31B p = 0.0074 and Gemma 4 26B p = 0.0309 on GSM8K,
+against Flash-Lite p = 0.0290 on BFCL. The closest call is BFCL against
+3.8 Flash, 17 questions to 7, p = 0.0639.</p>
+<p>Helium cost 0.25 times Neon, 0.32 times Carbon, 0.37 times Argon and
+0.51 times Hydrogen for both tasks.</p>
+<hr />
+<h4 id="step-2--hard-problems-29-and-30-of-30">Step 2 — Hard Problems:
+29 and 30 of 30</h4>
+<p>AIME 2025 I and II together, 30 problems:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-3.png"
+alt="Table: Model, Lowest setting, High setting, Cost per problem, lowest" /></p>
+<p>Hydrogen and Neon are the 2026-12-18 rows at <code>low</code>. Carbon
+and Argon are their 2026-11 rows at 2026-12-01 prices.</p>
+<p>Helium at its lowest setting missed one problem, AIME I-09, that
+Hydrogen and Neon solved; on 30 problems one miss could be chance (p =
+1.000). At <code>high</code> it solved all 30.</p>
+<hr />
+<h4 id="step-3--thinking-levels-low-or-medium-is-enough">Step 3 —
+Thinking Levels: Low or Medium Is Enough</h4>
+<p>Helium on AIME 2025 I at each of its five levels:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-4.png"
+alt="Table: Level, Right, Thinking per problem, Median s, Cost" /></p>
+<p><code>minimal</code> missed I-07, I-09, I-14 and I-15;
+<code>low</code> missed I-14. One problem separates <code>low</code>
+from <code>medium</code>, which could be chance (p = 1.000), so on these
+15 problems <code>low</code> and <code>medium</code> are level. Above
+<code>medium</code> the score stays at 15 of 15 and the cost rises:
+<code>xhigh</code> cost 4.90 times <code>low</code>.</p>
+<p>On all 30 problems <code>high</code> added one right answer over
+<code>none</code> (+1 / −0) for 2.54 times the cost.</p>
+<hr />
+<h4 id="step-4--speed-faster-than-neon-level-with-hydrogen">Step 4 —
+Speed: Faster Than Neon, Level With Hydrogen</h4>
+<p>Median seconds per AIME 2025 problem, the four settings started at
+the same moment:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-5.png"
+alt="Table: Model, setting, Median s, Thinking per problem, Cost per problem" /></p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-6.png"
+alt="Table: Helium none against, Cost, Median time, Faster on" /></p>
+<p>Helium was cheaper than both on every problem. It was faster than
+Neon on every problem; against Hydrogen it was faster on half, so the
+speed difference there could be chance. Helium at <code>high</code>
+still cost 0.83 times Neon at <code>low</code> and was faster on 23 of
+30.</p>
+<hr />
+<h4 id="mag_right-tip-send-low-not-none-to-the-other-gemini-4-models">🔎
+Tip: Send <code>low</code>, Not <code>none</code>, to the Other Gemini 4
+Models</h4>
+<p>On 2026-12-18 the endpoint answers
+<code>reasoning_effort: none</code> for Hydrogen, Carbon, Argon and Neon
+with:</p>
+<pre><code>HTTP 400: Thinking level MINIMAL is not supported for this model. Please retry with other thinking level.</code></pre>
+<p>On 2026-11-19 the same request was accepted and ran as
+<code>low</code>. Helium accepts <code>none</code>,
+<code>minimal</code>, <code>low</code>, <code>medium</code>,
+<code>high</code> and <code>xhigh</code>. Code that sends
+<code>none</code> to every model now fails on four of the five Gemini 4
+models, so send <code>low</code> as the lowest setting there.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-7.png"
+alt="Table: Helium, Hydrogen, Argon, Carbon, Neon, 3.8 Flash" /></p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemini-helium/medium/img/devto-gemini-helium-table-8.png"
+alt="Table: Work, Use, Why, measured" /></p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to place Gemini 4 Helium beside the
+Gemini and Gemma models already measured, by score, cost and speed. The
+key to the solution was one scoring script, one endpoint and the same
+questions for every model, with Helium, Hydrogen and Neon started
+together for the speed check. The results were:</p>
+<ul>
+<li>🟢 Helium scored level with every Gemini 4 model on GSM8K, BFCL and
+AIME 2025.</li>
+<li>🟢 Helium cost 0.25 times Neon and 0.51 times Hydrogen on GSM8K and
+BFCL.</li>
+<li>🟢 On hard problems Helium cost $0.0166 each, cheaper than Hydrogen
+and Neon on all 30.</li>
+<li>🟢 Helium answered hard problems in a median 9.2 s, faster than Neon
+on all 30.</li>
+<li>🟢 <code>medium</code> was the lowest Helium level to solve all 15
+AIME I problems.</li>
+<li>⚠️ Against Hydrogen, Helium's speed advantage could be chance
+(faster on 15 of 30).</li>
+<li>⚠️ Hydrogen, Carbon, Argon and Neon now reject <code>none</code>;
+send <code>low</code>.</li>
+<li>❌ These problems cannot rank the Gemini 4 models on accuracy.</li>
+</ul>
+<p>Scope: one run per model and setting, temperature 0, through the
+Gemini API's OpenAI-compatible endpoint, at list prices on 2026-12-18
+(Argon at its 2026-12-01 price). Helium's GSM8K and BFCL ran alone on
+2026-12-18; the other models' ran on 2026-11-14 and 2026-11-19, so times
+on those tasks do not compare. AIME times compare only among Helium,
+Hydrogen and Neon, which ran together; Hydrogen and Neon ran at
+<code>low</code> because <code>none</code> is no longer accepted. Long
+agent work, coding, and tests harder than AIME 2025 were not
+measured.</p>
+<p>The strategy for placing a new Gemini model by measured score, cost
+and speed was validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemini-helium/evidence">Evidence
+for this article</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/blob/main/docs/gemini-helium/evidence/audit_stats.txt">Statistical
+audit of every comparison</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/gemini-api-google-helium4">Helium
+benchmark runs</a></li>
+<li><a href="https://aistudio.google.com/docs/pricing">Gemini API
+pricing</a></li>
+<li><a
+href="https://dev.to/gde/which-gemini-model-should-you-use-neon-argon-hydrogen-carbon-flash-or-gemma-it-depends-ano">Which
+Gemini Model Should You Use? Neon, Argon, Hydrogen, Carbon, Flash or
+Gemma. It Depends.</a></li>
+<li><a href="https://huggingface.co/datasets/opencompass/AIME2025">AIME
+2025 problems (opencompass/AIME2025)</a></li>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
