@@ -145,6 +145,8 @@ to a complete run if you only read the directory name, so completeness is counte
 | gemini-api-google-flash38 | `2026-11-14-accuracy-api` | 7 | 0 | 0 | **no** | **no** |
 | gemini-api-google-flashlite35 | `2026-11-13-accuracy-gemini` | 12 | 0 | 0 | **no** | **no** |
 | gemini-api-google-flashlite35 | `2026-11-14-accuracy-api` | 7 | 0 | 0 | **no** | **no** |
+| gemini-api-google-helium4 | `2026-12-18-accuracy-api` | 11 | 0 | 0 | **no** | **no** |
+| gemini-api-google-helium4 | `2026-12-18-thinking-levels` | 12 | 1 | 0 | **no** | **no** |
 | gemini-api-google-hydrogen4 | `2026-11-13-accuracy-gemini` | 12 | 0 | 0 | **no** | **no** |
 | gemini-api-google-hydrogen4 | `2026-11-14-accuracy-api` | 7 | 0 | 0 | **no** | **no** |
 | gemini-api-google-neon4 | `2026-11-19-accuracy-api` | 10 | 0 | 0 | **no** | **no** |
@@ -266,9 +268,13 @@ to a complete run if you only read the directory name, so completeness is counte
 | gpu-vllm-t4-embed2 | `2026-10-08-beir-retrieval-t4` | 10 | 0 | 0 | **no** | **no** |
 | gpu-vllm-t4-embed2 | `2026-10-08-embed-sweep-t4` | 6 | 0 | 0 | **no** | **no** |
 | gpu-vllm-t4-embed2 | `2026-10-08-jev-tasks-t4` | 6 | 0 | 0 | **no** | **no** |
+| lambda-jax-g6-2b | `2026-11-19-lambda` | 4 | 0 | 0 | **no** | **no** |
 | lambda-llamacpp-g6-2b-q4_0 | `2026-11-19-lambda` | 4 | 0 | 0 | **no** | **no** |
+| lambda-pytorch-g6-2b-q4w4a16 | `2026-11-19-lambda` | 4 | 0 | 0 | **no** | **no** |
+| lambda-sglang-g6-2b-q4w4a16emb4 | `2026-11-19-lambda` | 4 | 0 | 0 | **no** | **no** |
 | lambda-vllm-g6-2b-q4w4a16emb4 | `2026-11-18-drafter-lambda` | 5 | 2 | 0 | **no** | **no** |
 | lambda-vllm-g6-2b-q4w4a16emb4 | `2026-11-18-first-light-lambda` | 5 | 3 | 0 | **no** | **no** |
+| lambda-vllm-g6-2b-q4w4a16emb4 | `2026-11-19-engines-lambda` | 3 | 0 | 0 | yes | **no** |
 | local-jax-cpu-2b | `2026-09-04-first-light-jax-cpu` | 2 | 0 | 0 | yes | **no** |
 | local-litertlm-3050oem-2b-int248 | `2026-11-02-context-3050oem` | 9 | 0 | 0 | yes | **no** |
 | local-litertlm-3050oem-2b-int248 | `2026-11-02-first-light-3050oem` | 21 | 4 | 0 | yes | **no** |
@@ -293,17 +299,27 @@ to a complete run if you only read the directory name, so completeness is counte
 | local-llamacpp-1650ti-2b-q4_0 | `2026-10-14-drafter-formats-1650ti` | 28 | 0 | 0 | yes | **no** |
 | local-llamacpp-1650ti-2b-q4_0 | `2026-10-14-drafter-gaps-1650ti` | 46 | 0 | 0 | yes | **no** |
 | local-llamacpp-1650ti-2b-q4_0 | `2026-10-15-drafter-load-1650ti` | 124 | 0 | 0 | yes | **no** |
+| local-llamacpp-1650ti-2b-q4_0 | `2026-11-23-thinking-e2b-1650ti` | 51 | 2 | 0 | **no** | **no** |
+| local-llamacpp-1650ti-2b-q4_0 | `2026-11-27-longctx-e2b-1650ti` | 22 | 0 | 0 | **no** | **no** |
+| local-llamacpp-1650ti-2b-q4_0 | `2026-12-01-agent-e2b-1650ti` | 17 | 0 | 0 | **no** | **no** |
+| local-llamacpp-1650ti-2b-q4_0 | `2026-12-14-qlora-agent-1650ti` | 10 | 1 | 0 | **no** | **no** |
 | local-llamacpp-1650ti-4b-q4_0 | `2026-09-30-concurrency-1650ti` | 38 | 0 | 0 | yes | **no** |
 | local-llamacpp-1650ti-4b-q4_0 | `2026-09-30-exact-gguf-e4b-1650ti` | 18 | 1 | 0 | yes | **no** |
 | local-llamacpp-1650ti-4b-q4_0 | `2026-09-30-paired-sweep-1650ti` | 14 | 0 | 0 | yes | **no** |
 | local-llamacpp-1650ti-4b-q4_0 | `2026-09-30-suite-e2b-vs-e4b-1650ti` | 8 | 0 | 0 | **no** | **no** |
 | local-llamacpp-1650ti-4b-q4_0 | `2026-10-14-repeatability-1650ti` | 18 | 0 | 0 | yes | **no** |
+| local-llamacpp-1650ti-4b-q4_0 | `2026-11-25-thinking-e4b-1650ti` | 53 | 2 | 0 | **no** | **no** |
 | local-llamacpp-3050oem-12b-q4_0 | `2026-10-16-accuracy-12b-3050oem` | 18 | 0 | 0 | yes | **no** |
 | local-llamacpp-3050oem-12b-q4_0 | `2026-10-16-drafter-q4exact-12b-3050oem` | 24 | 1 | 0 | yes | **no** |
 | local-llamacpp-3050oem-12b-q4_0 | `2026-10-16-exact-gguf-12b-3050oem` | 27 | 1 | 0 | yes | **no** |
 | local-llamacpp-3050oem-12b-q4_0 | `2026-10-16-first-light-3050oem` | 22 | 0 | 0 | yes | **no** |
 | local-llamacpp-3050oem-12b-q4_0 | `2026-10-17-kvcache-12b-3050oem` | 74 | 0 | 0 | yes | **no** |
-| local-llamacpp-3050oem-12b-q4_0 | `2026-11-17-thinking-12b-3050oem` | 11 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-12b-q4_0 | `2026-11-17-thinking-12b-3050oem` | 16 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-12b-q4_0 | `2026-11-20-thinking-loops-12b-3050oem` | 10 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-12b-q4_0 | `2026-11-21-drafter-sampling-12b-3050oem` | 19 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-12b-q4_0 | `2026-11-22-sampling-e2b-e4b-12b-3050oem` | 27 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-12b-q4_0 | `2026-11-27-agent-12b-3050oem` | 13 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-12b-q4_0 | `2026-12-04-sharing-rag-12b-embed2-3050oem` | 40 | 1 | 0 | **no** | **no** |
 | local-llamacpp-3050oem-26b-q4_0 | `2026-10-18-accuracy-26b-3050oem` | 18 | 0 | 0 | yes | **no** |
 | local-llamacpp-3050oem-26b-q4_0 | `2026-10-18-first-light-3050oem` | 96 | 2 | 0 | yes | **no** |
 | local-llamacpp-3050oem-2b-q4_0 | `2026-10-13-concurrency-3050oem` | 15 | 0 | 0 | yes | **no** |
@@ -329,22 +345,57 @@ to a complete run if you only read the directory name, so completeness is counte
 | local-llamacpp-3050oem-2b-q4_0 | `2026-11-03-drafters-3050oem` | 6 | 0 | 0 | **no** | **no** |
 | local-llamacpp-3050oem-2b-q4_0 | `2026-11-04-fullcard-3050oem` | 51 | 0 | 0 | yes | **no** |
 | local-llamacpp-3050oem-2b-q4_0 | `2026-11-16-thinking-e2b-3050oem` | 52 | 2 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-11-25-longctx-e2b-3050oem` | 15 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-11-26-agent-e2b-3050oem` | 14 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-12-01-rag-e2b-3050oem` | 12 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-12-01-sharing-e2b-embed2-3050oem` | 21 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-12-08-multimodal-3050oem` | 83 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-12-10-multimodal-arms-3050oem` | 17 | 1 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-12-10-multimodal-thinking-3050oem` | 9 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-2b-q4_0 | `2026-12-12-qlora-agent-e2b-3050oem` | 27 | 1 | 0 | **no** | **no** |
 | local-llamacpp-3050oem-31b-q4_0 | `2026-10-18-first-light-3050oem` | 50 | 3 | 0 | yes | **no** |
 | local-llamacpp-3050oem-31b-q4_0 | `2026-10-19-accuracy-31b-3050oem` | 24 | 0 | 0 | yes | **no** |
 | local-llamacpp-3050oem-4b-q4_0 | `2026-10-13-first-light-3050oem` | 7 | 0 | 0 | yes | **no** |
 | local-llamacpp-3050oem-4b-q4_0 | `2026-10-13-quality-e2b-vs-e4b-3050oem` | 52 | 1 | 0 | yes | **no** |
 | local-llamacpp-3050oem-4b-q4_0 | `2026-10-13-spec-mtp-3050oem` | 13 | 0 | 0 | yes | **no** |
 | local-llamacpp-3050oem-4b-q4_0 | `2026-11-17-thinking-e4b-3050oem` | 52 | 2 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-4b-q4_0 | `2026-11-23-functions-e2b-e4b-12b-3050oem` | 80 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-4b-q4_0 | `2026-11-27-agent-4b-3050oem` | 16 | 0 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-4b-q4_0 | `2026-12-04-sharing-rag-e4b-embed2-3050oem` | 21 | 1 | 0 | **no** | **no** |
+| local-llamacpp-3050oem-embed2 | `2026-12-01-first-light-3050oem` | 5 | 0 | 0 | **no** | **no** |
 | local-llamacpp-cpu-2b-q4_0 | `2026-09-16-paired-sweep-cpu` | 4 | 1 | 0 | yes | **no** |
 | local-llamacpp-cpu-2b-q4_0 | `2026-09-16-thread-sweep-cpu` | 7 | 4 | 0 | yes | **no** |
 | local-llamacpp-cpu-2b-q4_0 | `2026-09-22-paired-sweep-cpu` | 12 | 0 | 0 | yes | **no** |
 | local-llamacpp-cpu-2b-q4_0 | `2026-09-29-google-vs-v2-cpu` | 5 | 0 | 0 | yes | **no** |
 | local-llamacpp-cpu-2b-q4_0 | `2026-09-29-paired-sweep-cpu` | 13 | 0 | 0 | yes | **no** |
 | local-llamacpp-cpu-4b-q4_0 | `2026-09-30-paired-sweep-cpu` | 10 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51235u-2b-q4_0 | `2026-12-02-accuracy-i51235u` | 24 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51235u-2b-q4_0 | `2026-12-02-drafter-i51235u` | 14 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51235u-2b-q4_0 | `2026-12-02-first-light-i51235u` | 15 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51235u-2b-q4_0 | `2026-12-03-slowprompt-i51235u` | 15 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51235u-embed2 | `2026-12-02-parity-i51235u` | 50 | 31 | 0 | yes | **no** |
+| local-llamacpp-i51335u-2b-q4_0 | `2026-12-02-first-light-i51335u` | 12 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51335u-2b-q4_0 | `2026-12-03-profiles-i51335u` | 17 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51340p-2b-q4_0 | `2026-12-03-profiles-i51340p` | 29 | 0 | 0 | yes | **no** |
+| local-llamacpp-i51340p-embed2 | `2026-12-06-parity-i51340p` | 61 | 40 | 0 | yes | **no** |
 | local-llamacpp-i71360p-2b-q4_0 | `2026-09-29-exact-gguf-i71360p` | 17 | 1 | 0 | yes | **no** |
 | local-llamacpp-i71360p-2b-q4_0 | `2026-09-29-exact-gguf-v2-i71360p` | 9 | 1 | 0 | yes | **no** |
+| local-llamacpp-i71360p-2b-q4_0 | `2026-12-03-igpu-vulkan-i71360p` | 22 | 0 | 0 | yes | **no** |
+| local-llamacpp-i71360p-2b-q4_0 | `2026-12-10-profiles-i71360p` | 24 | 0 | 0 | yes | **no** |
+| local-llamacpp-i71360p-2b-q4_0 | `2026-12-10-repeats-i71360p` | 82 | 0 | 0 | yes | **no** |
+| local-llamacpp-i71360p-2b-q4_0 | `2026-12-10-serve-profiles-i71360p` | 17 | 0 | 0 | yes | **no** |
+| local-llamacpp-r57530u-2b-q4_0 | `2026-12-01-accuracy-r57530u` | 16 | 0 | 0 | yes | **no** |
+| local-llamacpp-r57530u-2b-q4_0 | `2026-12-01-drafter-r57530u` | 13 | 0 | 0 | yes | **no** |
+| local-llamacpp-r57530u-2b-q4_0 | `2026-12-01-first-light-r57530u` | 20 | 14 | 0 | yes | **no** |
+| local-llamacpp-r57530u-2b-q4_0 | `2026-12-02-rocm-r57530u` | 26 | 11 | 0 | yes | **no** |
+| local-llamacpp-r57530u-2b-q4_0 | `2026-12-04-placement-r57530u` | 35 | 0 | 0 | yes | **no** |
+| local-llamacpp-r57530u-embed2 | `2026-12-01-parity-r57530u` | 31 | 23 | 0 | yes | **no** |
+| local-llamacpp-r57530u-embed2 | `2026-12-02-rocm-r57530u` | 27 | 21 | 0 | yes | **no** |
 | local-llamacpp-sc7180p-2b-q4_0 | `2026-10-11-first-light-sc7180p` | 21 | 19 | 0 | yes | **no** |
 | local-llamacpp-sdm850-2b-q4_0 | `2026-10-11-first-light-sdm850` | 15 | 13 | 0 | yes | **no** |
+| local-llamacpp-sdm850-2b-q4_0-lazy64 | `2026-12-07-first-light-sdm850` | 15 | 13 | 0 | yes | **no** |
+| local-llamacppopenvino-i51335u-2b-q4_0 | `2026-12-02-first-light-openvino-i51335u` | 15 | 0 | 0 | yes | **no** |
+| local-llamacppsycl-i51335u-2b-q4_0 | `2026-12-02-first-light-sycl-i51335u` | 9 | 0 | 0 | yes | **no** |
 | local-mistralrs-3050oem-2b-q4_0 | `2026-11-03-build-3050oem` | 1 | 0 | 0 | **no** | **no** |
 | local-mistralrs-3050oem-2b-q4_0 | `2026-11-04-accuracy-3050oem` | 15 | 0 | 0 | yes | **no** |
 | local-mistralrs-3050oem-2b-q4_0 | `2026-11-04-concurrency-3050oem` | 14 | 0 | 0 | yes | **no** |
@@ -368,11 +419,13 @@ to a complete run if you only read the directory name, so completeness is counte
 | local-pytorch-3050oem-2b-q4w4a16 | `2026-10-31-accuracy-3050oem` | 9 | 0 | 0 | yes | **no** |
 | local-pytorch-3050oem-2b-q4w4a16 | `2026-10-31-first-light-3050oem` | 28 | 3 | 0 | yes | **no** |
 | local-pytorch-cpu-2b | `2026-09-04-first-light-pytorch-cpu` | 2 | 1 | 0 | yes | **no** |
+| local-pytorch-sc7180p-2b-q4w4a16emb4 | `2026-12-06-first-light-sc7180p` | 4 | 2 | 0 | yes | **no** |
 | local-sglang-3050oem-2b-q4w4a16emb4 | `2026-11-04-accuracy-3050oem` | 11 | 0 | 0 | yes | **no** |
 | local-sglang-3050oem-2b-q4w4a16emb4 | `2026-11-04-accuracy-drafter-3050oem` | 11 | 0 | 0 | yes | **no** |
 | local-sglang-3050oem-2b-q4w4a16emb4 | `2026-11-04-concurrency-3050oem` | 14 | 0 | 0 | yes | **no** |
 | local-sglang-3050oem-2b-q4w4a16emb4 | `2026-11-04-concurrency-drafters-3050oem` | 37 | 0 | 0 | yes | **no** |
 | local-sglang-3050oem-2b-q4w4a16emb4 | `2026-11-04-engines-3050oem` | 12 | 0 | 0 | yes | **no** |
+| local-unsloth-i71360p-2b-q4_0 | `2026-12-10-first-light-i71360p` | 17 | 0 | 0 | yes | **no** |
 | local-vllm-3050oem-2b-q4w4a16emb4 | `2026-11-03-accuracy-3050oem` | 12 | 0 | 0 | yes | **no** |
 | local-vllm-3050oem-2b-q4w4a16emb4 | `2026-11-03-accuracy-drafter-3050oem` | 12 | 0 | 0 | yes | **no** |
 | local-vllm-3050oem-2b-q4w4a16emb4 | `2026-11-03-concurrency-3050oem` | 18 | 0 | 0 | yes | **no** |
@@ -576,6 +629,7 @@ to a complete run if you only read the directory name, so completeness is counte
 | gemini-api-google-carbon4 | 0 | 2 |
 | gemini-api-google-flash38 | 0 | 2 |
 | gemini-api-google-flashlite35 | 0 | 2 |
+| gemini-api-google-helium4 | 0 | 2 |
 | gemini-api-google-hydrogen4 | 0 | 2 |
 | gemini-api-google-neon4 | 0 | 2 |
 | gke-vllm-v6e1-2b | 1 | 1 |
@@ -663,26 +717,40 @@ to a complete run if you only read the directory name, so completeness is counte
 | gpu-vllm-t4-2b-w4a16 | 1 | 5 |
 | gpu-vllm-t4-4b-q4w4a16emb4 | 1 | 1 |
 | gpu-vllm-t4-embed2 | 1 | 4 |
+| lambda-jax-g6-2b | 0 | 1 |
 | lambda-llamacpp-g6-2b-q4_0 | 0 | 1 |
-| lambda-vllm-g6-2b-q4w4a16emb4 | 0 | 2 |
+| lambda-pytorch-g6-2b-q4w4a16 | 0 | 1 |
+| lambda-sglang-g6-2b-q4w4a16emb4 | 0 | 1 |
+| lambda-vllm-g6-2b-q4w4a16emb4 | 0 | 3 |
 | local-jax-cpu-2b | 0 | 1 |
 | local-litertlm-3050oem-2b-int248 | 0 | 3 |
 | local-litertlm-3050oem-2b-q4w4a16emb4 | 0 | 2 |
 | local-litertlm-i71360p-2b-q4wi4b32 | 0 | 1 |
 | local-llamacpp-1650ti-12b-q4_0 | 0 | 2 |
-| local-llamacpp-1650ti-2b-q4_0 | 6 | 15 |
-| local-llamacpp-1650ti-4b-q4_0 | 2 | 5 |
-| local-llamacpp-3050oem-12b-q4_0 | 0 | 6 |
+| local-llamacpp-1650ti-2b-q4_0 | 6 | 19 |
+| local-llamacpp-1650ti-4b-q4_0 | 2 | 6 |
+| local-llamacpp-3050oem-12b-q4_0 | 0 | 11 |
 | local-llamacpp-3050oem-26b-q4_0 | 0 | 2 |
-| local-llamacpp-3050oem-2b-q4_0 | 0 | 23 |
+| local-llamacpp-3050oem-2b-q4_0 | 0 | 31 |
 | local-llamacpp-3050oem-31b-q4_0 | 0 | 2 |
-| local-llamacpp-3050oem-4b-q4_0 | 0 | 4 |
+| local-llamacpp-3050oem-4b-q4_0 | 0 | 7 |
+| local-llamacpp-3050oem-embed2 | 0 | 1 |
 | local-llamacpp-cpu-2b-q4_0 | 3 | 5 |
 | local-llamacpp-cpu-4b-q4_0 | 1 | 1 |
-| local-llamacpp-i71360p-2b-q4_0 | 0 | 2 |
+| local-llamacpp-i51235u-2b-q4_0 | 0 | 4 |
+| local-llamacpp-i51235u-embed2 | 0 | 1 |
+| local-llamacpp-i51335u-2b-q4_0 | 0 | 2 |
+| local-llamacpp-i51340p-2b-q4_0 | 0 | 1 |
+| local-llamacpp-i51340p-embed2 | 0 | 1 |
+| local-llamacpp-i71360p-2b-q4_0 | 0 | 6 |
 | local-llamacpp-i71360p-4b-q4_0 | 0 | 0 |
+| local-llamacpp-r57530u-2b-q4_0 | 0 | 5 |
+| local-llamacpp-r57530u-embed2 | 0 | 2 |
 | local-llamacpp-sc7180p-2b-q4_0 | 0 | 1 |
 | local-llamacpp-sdm850-2b-q4_0 | 0 | 1 |
+| local-llamacpp-sdm850-2b-q4_0-lazy64 | 0 | 1 |
+| local-llamacppopenvino-i51335u-2b-q4_0 | 0 | 1 |
+| local-llamacppsycl-i51335u-2b-q4_0 | 0 | 1 |
 | local-mistralrs-3050oem-2b-q4_0 | 0 | 5 |
 | local-ollama-1650ti-2b-q4_0 | 2 | 2 |
 | local-pytorch-1650ti-2b-q4w4a16 | 0 | 6 |
@@ -690,7 +758,9 @@ to a complete run if you only read the directory name, so completeness is counte
 | local-pytorch-3050oem-12b-q4w4a16 | 0 | 2 |
 | local-pytorch-3050oem-2b-q4w4a16 | 0 | 2 |
 | local-pytorch-cpu-2b | 0 | 1 |
+| local-pytorch-sc7180p-2b-q4w4a16emb4 | 0 | 1 |
 | local-sglang-3050oem-2b-q4w4a16emb4 | 0 | 5 |
+| local-unsloth-i71360p-2b-q4_0 | 0 | 1 |
 | local-vllm-3050oem-2b-q4w4a16emb4 | 0 | 6 |
 | local-vllm-cpu-2b | 0 | 0 |
 | tokenlab-sglang-amd-31b | 0 | 1 |
