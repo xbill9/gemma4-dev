@@ -1,0 +1,43 @@
+== 1. GSM8K / BFCL, Helium minus each model, exact McNemar on discordant questions
+   Helium gsm8k: 1295/1319 = 0.9818  Wilson [0.9731, 0.9877]
+   gsm8k        vs gemma-4-31b-it         +13 / - 2  McNemar p=0.0074  article: ahead  test: ahead   HOLDS
+   gsm8k        vs gemma-4-26b-a4b-it     +14 / - 4  McNemar p=0.0309  article: ahead  test: ahead   HOLDS
+   gsm8k        vs gemini-3.5-flash-lite  +27 / - 2  McNemar p=0.0000  article: ahead  test: ahead   HOLDS
+   gsm8k        vs gemini-3.8-flash       + 9 / - 5  McNemar p=0.4240  article: level  test: level   HOLDS
+   gsm8k        vs gemini-4-hydrogen      + 6 / - 4  McNemar p=0.7539  article: level  test: level   HOLDS
+   gsm8k        vs gemini-4-carbon        + 6 / - 4  McNemar p=0.7539  article: level  test: level   HOLDS
+   gsm8k        vs gemini-4-argon         + 4 / - 7  McNemar p=0.5488  article: level  test: level   HOLDS
+   gsm8k        vs gemini-4-neon          + 4 / - 4  McNemar p=1.0000  article: level  test: level   HOLDS
+   Helium bfcl_simple: 386/400 = 0.9650  Wilson [0.9421, 0.9790]
+   bfcl_simple  vs gemma-4-31b-it         + 7 / - 8  McNemar p=1.0000  article: level  test: level   HOLDS
+   bfcl_simple  vs gemma-4-26b-a4b-it     +11 / - 8  McNemar p=0.6476  article: level  test: level   HOLDS
+   bfcl_simple  vs gemini-3.5-flash-lite  +19 / - 7  McNemar p=0.0290  article: ahead  test: ahead   HOLDS
+   bfcl_simple  vs gemini-3.8-flash       +17 / - 7  McNemar p=0.0639  article: level  test: level   HOLDS
+   bfcl_simple  vs gemini-4-hydrogen      + 8 / - 4  McNemar p=0.3877  article: level  test: level   HOLDS
+   bfcl_simple  vs gemini-4-carbon        + 8 / - 6  McNemar p=0.7905  article: level  test: level   HOLDS
+   bfcl_simple  vs gemini-4-argon         + 4 / - 5  McNemar p=1.0000  article: level  test: level   HOLDS
+   bfcl_simple  vs gemini-4-neon          + 3 / - 7  McNemar p=0.3438  article: level  test: level   HOLDS
+
+== 2. AIME 2025 I + II, 2026-12-18 run (Helium, Hydrogen, Neon started together)
+   helium-4-low    29/30  Wilson [0.833, 0.994]
+   helium-4-high   30/30  Wilson [0.886, 1.000]
+   hydrogen-4-low  30/30  Wilson [0.886, 1.000]
+   neon-4-low      30/30  Wilson [0.886, 1.000]
+   helium none vs hydrogen low: +0 / -1  McNemar p=1.000  (article: one miss could be chance, p = 1.000)
+   helium high vs none: +1 / -0  McNemar p=1.000
+
+== 3. Paired cost and time, 30 problems: sign test and Wilcoxon signed-rank
+   helium-4-low vs hydrogen-4-low: cheaper on 30/30 sign p=1.9e-09 Wilcoxon p=1.9e-09; faster on 15/30 sign p=1 Wilcoxon p=0.28; median time 9.2 vs 12.3 s   [article: cheaper on all 30; speed a tie (faster on 15 of 30)]
+   helium-4-low vs neon-4-low: cheaper on 30/30 sign p=1.9e-09 Wilcoxon p=1.9e-09; faster on 30/30 sign p=1.9e-09 Wilcoxon p=1.9e-09; median time 9.2 vs 30.7 s   [article: cheaper on all 30; faster on all 30]
+   helium-4-high vs neon-4-low: cheaper on 26/30 sign p=5.9e-05 Wilcoxon p=1.2e-05; faster on 23/30 sign p=0.0052 Wilcoxon p=0.0035; median time 22.7 vs 30.7 s   [article: 0.83x cost; faster on 23 of 30]
+
+== 4. Helium five levels, AIME 2025 I (rig run 2026-12-18)
+   minimal  11/15 Wilson [0.480, 0.891]   vs low +0 / -3  McNemar p=0.250
+   low      14/15 Wilson [0.702, 0.988]   vs low +0 / -0  McNemar p=1.000
+   medium   15/15 Wilson [0.796, 1.000]   vs low +1 / -0  McNemar p=1.000
+   high     15/15 Wilson [0.796, 1.000]   vs low +1 / -0  McNemar p=1.000
+   xhigh    15/15 Wilson [0.796, 1.000]   vs low +1 / -0  McNemar p=1.000
+
+== 5. Smallest gap detectable on 30 paired problems
+   a one-sided split needs at least 6 discordant problems, all one way, for p < 0.05 (two-sided exact McNemar)
+   30/30 Wilson [0.886, 1.000]; 29/30 Wilson (0.833, 0.994)

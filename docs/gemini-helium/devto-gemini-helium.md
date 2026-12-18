@@ -74,7 +74,7 @@ Costs are the tokens each reply reported times the list price.
 
 Carbon and Argon are priced at $4 / $20, their price since 2026-12-01.
 
-Helium's GSM8K score is ahead of both Gemma 4 models and Flash-Lite, and level with 3.8 Flash and every Gemini 4 model. Its BFCL score is ahead of Flash-Lite and level with the rest. Each comparison is paired by question with a bootstrap 95% range, and "ahead" means the range sits above zero.
+Helium's GSM8K score is ahead of both Gemma 4 models and Flash-Lite, and level with 3.8 Flash and every Gemini 4 model. Its BFCL score is ahead of Flash-Lite and level with the rest. Each comparison is an exact paired test by question (McNemar), and "ahead" means p < 0.05: against Gemma 4 31B p = 0.0074 and Gemma 4 26B p = 0.0309 on GSM8K, against Flash-Lite p = 0.0290 on BFCL. The closest call is BFCL against 3.8 Flash, 17 questions to 7, p = 0.0639.
 
 Helium cost 0.25 times Neon, 0.32 times Carbon, 0.37 times Argon and 0.51 times Hydrogen for both tasks.
 
@@ -102,7 +102,7 @@ Helium at its lowest setting missed one problem, AIME I-09, that Hydrogen and Ne
 
 ---
 
-#### Step 3 — Thinking Levels: Medium Is Enough
+#### Step 3 — Thinking Levels: Low or Medium Is Enough
 
 Helium on AIME 2025 I at each of its five levels:
 
@@ -114,7 +114,7 @@ Helium on AIME 2025 I at each of its five levels:
 | `high` | 🥇 15 / 15 | 5,014 | 21.9 | $0.6652 |
 | `xhigh` | 🥇 15 / 15 | 12,002 | 89.1 | $1.3834 |
 
-`minimal` missed I-07, I-09, I-14 and I-15; `low` missed I-14. Above `medium` the score stays at 15 of 15 and the cost rises: `xhigh` cost 4.90 times `low`.
+`minimal` missed I-07, I-09, I-14 and I-15; `low` missed I-14. One problem separates `low` from `medium`, which could be chance (p = 1.000), so on these 15 problems `low` and `medium` are level. Above `medium` the score stays at 15 of 15 and the cost rises: `xhigh` cost 4.90 times `low`.
 
 On all 30 problems `high` added one right answer over `none` (+1 / −0) for 2.54 times the cost.
 
@@ -200,6 +200,7 @@ The strategy for placing a new Gemini model by measured score, cost and speed wa
 #### References
 
 - [Evidence for this article](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemini-helium/evidence)
+- [Statistical audit of every comparison](https://github.com/xbill9/gemma4-dev/blob/main/docs/gemini-helium/evidence/audit_stats.txt)
 - [Helium benchmark runs](https://github.com/xbill9/gemma4-dev/tree/main/gemini-api-google-helium4)
 - [Gemini API pricing](https://aistudio.google.com/docs/pricing)
 - [Which Gemini Model Should You Use? Neon, Argon, Hydrogen, Carbon, Flash or Gemma. It Depends.](https://dev.to/gde/which-gemini-model-should-you-use-neon-argon-hydrogen-carbon-flash-or-gemma-it-depends-ano)
