@@ -25,6 +25,7 @@ ap.add_argument("--max-steps", type=int, default=0)
 ap.add_argument("--batch-tokens", type=int, default=3072)
 ap.add_argument("--lr", type=float, default=2e-4)
 ap.add_argument("--rows-per-step", type=int, default=16)
+ap.add_argument("--no-gc", action="store_true", help="no gradient checkpointing")
 ap.add_argument("--longest", action="store_true", help="longest rows first, for the memory check")
 a = ap.parse_args()
 random.seed(0)
@@ -92,7 +93,7 @@ q = BitsAndBytesConfig(
 model = Gemma4ForConditionalGeneration.from_pretrained(
     a.base, quantization_config=q, device_map=dmap, dtype=torch.bfloat16, attn_implementation="sdpa"
 )
-model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=not a.no_gc)
 
 # The per-layer table (2.35B parameters) is looked up in system RAM: accelerate's offload hook would copy all of
 # it to the card on every forward pass. Only the looked-up rows move to the GPU. Frozen, so no gradient is lost.
