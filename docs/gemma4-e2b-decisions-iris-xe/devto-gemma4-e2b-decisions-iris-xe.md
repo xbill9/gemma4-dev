@@ -178,7 +178,7 @@ Accuracy is level, 124 of 144 answers for both. The adapter moves the doubtful a
 
 #### Step 7 — Add an Agent to the Same Server
 
-The agent adapter comes from a separate QLoRA run, where E2B learned a four-tool lookup task from Gemma 4 12B's successful runs. The server loads it without applying it:
+The agent adapter comes from [a separate QLoRA run](https://dev.to/gde/qlora-on-an-8-gb-gpu-gemma-4-e2b-beats-the-12b-it-learned-from-as-an-adk-agent-ja1), where E2B learned a four-tool lookup task from Gemma 4 12B's successful runs. The server loads it without applying it:
 
 ```bash
 llama-server ... -c 16384 --lora gemma-4-E2B-it-agent-lora-qat-f16.gguf --lora-init-without-apply
@@ -250,6 +250,7 @@ The strategy for running Gemma 4 E2B as a local decision model was validated wit
 - [The public-data and decision-adapter run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0/benchmarks/runs/2026-12-19-decide-suite-i51340p)
 - [How the decision adapter was trained](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-12-18-decision-lora-e2b-3050oem)
 - [This article's evidence](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-decisions-iris-xe/evidence)
+- [QLoRA on an 8 GB GPU: how the agent adapter was trained](https://dev.to/gde/qlora-on-an-8-gb-gpu-gemma-4-e2b-beats-the-12b-it-learned-from-as-an-adk-agent-ja1)
 - [The agent adapter on Hugging Face](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-agent-lora)
 - [Gemini Decision 2 vs Gemini Decision 1](https://dev.to/gde/gemini-decision-2-vs-gemini-decision-1-same-price-sharper-answers-124j)
 - [EmbeddingGemma 2 on the same laptop: the i5-1340P rig](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-embed2)
