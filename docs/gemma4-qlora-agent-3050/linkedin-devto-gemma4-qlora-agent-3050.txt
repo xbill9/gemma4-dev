@@ -1,0 +1,15 @@
+QLoRA on an 8 GB GPU: Gemma 4 E2B Beats the 12B It Learned From as an ADK Agent
+
+A QLoRA adapter trained on one 8 GB RTX 3050 takes Gemma 4 E2B from 177 to 480 of 500 agent tasks under Google ADK, ahead of the 12B whose runs it learned from (422). Trained on the QAT weights it beats the same adapter trained on the bf16 weights, 480 against 411. The same adapter on a 4 GB GTX 1650 Ti laptop scores 473 of 500.
+
+What is in it:
+
+- 🟢 E2B with the adapter answers 480 of 500 tasks, against 177 without it.
+- 🟢 It beats the 12B whose runs it learned from, 480 against 422.
+- 🟢 It costs 54 MiB of card memory and stays at E2B's speed, 3.39 s a task at the median.
+- 🟢 Training fits in 8 GB: 4.9 hours, 6,653 MiB at the peak.
+
+dev.to (Google Developer Experts): https://dev.to/gde/qlora-on-an-8-gb-gpu-gemma-4-e2b-beats-the-12b-it-learned-from-as-an-adk-agent-ja1
+Medium: https://xbill999.medium.com/qlora-on-an-8-gb-gpu-gemma-4-e2b-beats-the-12b-it-learned-from-as-an-adk-agent-e5cf334467be
+Substack: https://xbill9.substack.com/p/qlora-on-an-8-gb-gpu-gemma-4-e2b
+GitHub: https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-qlora-agent-3050
