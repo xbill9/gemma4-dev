@@ -165,7 +165,7 @@ A probability is useful when it tells you which answers to send to a person. On 
 
 The order is right: higher means safer. The values run too high, since an answer at 0.9 is right far less than 90% of the time.
 
-A QLoRA adapter trained for decisions helps with this. It was trained on an RTX 3050 on 10,000 rows of openly licensed decision data, uses its own letter prompt, and runs on the Iris Xe with `--lora`:
+[A QLoRA adapter trained for decisions](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-decision-lora) helps with this. It was trained on an RTX 3050 on 10,000 rows of openly licensed decision data, uses its own letter prompt, and runs on the Iris Xe with `--lora`:
 
 | 48 tickets, letter prompt | All three right | Right at 0.7 or above | Right below 0.7 | Median |
 |---|---|---|---|---|
@@ -248,6 +248,7 @@ The strategy for running Gemma 4 E2B as a local decision model was validated wit
 - [gemma4-dev on GitHub](https://github.com/xbill9/gemma4-dev)
 - [The ticket and agent run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0/benchmarks/runs/2026-12-18-decide-agent-i51340p)
 - [The public-data and decision-adapter run](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0/benchmarks/runs/2026-12-19-decide-suite-i51340p)
+- [The decision adapter on Hugging Face](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-decision-lora)
 - [How the decision adapter was trained](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-3050oem-2b-q4_0/benchmarks/runs/2026-12-18-decision-lora-e2b-3050oem)
 - [This article's evidence](https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-decisions-iris-xe/evidence)
 - [QLoRA on an 8 GB GPU: how the agent adapter was trained](https://dev.to/gde/qlora-on-an-8-gb-gpu-gemma-4-e2b-beats-the-12b-it-learned-from-as-an-adk-agent-ja1)
