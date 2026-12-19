@@ -71,9 +71,10 @@ for arm in ("base", "lora"):
                 print(txt.stdout or txt.stderr)
 print("\npaired accuracy, adapter vs plain E2B")
 for s in SETS:
-    B = {r["id"]: r for r in R["base", s]}
+    B = {(r["group"], r["id"]): r for r in R["base", s]}  # MASSIVE de and en share ids
+    assert len(B) == len(R["base", s])
     for g in ["all"] + sorted({r["group"] for r in R["lora", s]}):
-        v = [(right(r), right(B[r["id"]])) for r in R["lora", s] if g in ("all", r["group"])]
+        v = [(right(r), right(B[r["group"], r["id"]])) for r in R["lora", s] if g in ("all", r["group"])]
         b, c = sum(x and not y for x, y in v), sum(y and not x for x, y in v)
         out[f"mcnemar/{s}/{g}"] = {"lora_only": b, "base_only": c, "p": mcnemar(b, c)}
         print(f"{s:8s}{g:22s} lora {sum(x for x, _ in v):4d} base {sum(y for _, y in v):4d} of {len(v):4d}  {b}/{c}  p {mcnemar(b, c):.3g}")
