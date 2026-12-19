@@ -1,0 +1,22 @@
+igpu gemma_probs median 0.57 s
+igpu gemma_qf median 2.45 s
+igpu gemma median 3.30 s
+cpu gemma_probs median 0.84 s
+cpu gemma_qf median 2.35 s
+igpu gemma_jp_qf median 0.51 s
+igpu gemma_jp median 1.44 s
+cpu gemma_jp_qf median 0.96 s
+cpu gemma_jp median 4.26 s
+igpu-lora0 gemma_jp_qf median 0.58 s
+igpu-lora1 gemma_jp_qf median 1.18 s
+cpu gemma median 5.53 s
+write/read questions first, GPU 4.8x; CPU/GPU read 1.86x
+read and write, questions first: same answers 144 of 144
+plain JSON read: below 0.7 5 of 144 (5 of 144); at 0.7+ right 123 of 139 = 88%
+McNemar, rounded: p = 0.33, p = 0.18, p = 0.07
+letters base: 123 of 141 = 87%; below 1 of 3 = 33%
+letters lora: 110 of 116 = 95%; below 14 of 28 = 50%
+decision adapter time 1.66x
+agent adapter CPU/GPU 2.01x
+GPU and CPU label reads: same answer on 70 of 72
+repeat 12-19, GPU read, questions first: median 0.57 s, same answers 144 of 144
