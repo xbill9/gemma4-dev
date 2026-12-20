@@ -1,0 +1,77 @@
+gemma4: graph optimizations (massive gains on pp for E2B and E4B)
+merged 2026-11-03T18:30:38Z
+## Overview
+
+While optimizing `ggml-hexagon` we realized that gemma-4 E2B and E4B still runs compute for all the layers that do not contribute to the KV$.  This PR fixes that.
+ 
+Original work by @Meet91721 and @huangwei858
+
+Drop unused prompt tokens before KV-shared layers. Since the upper layers (!hparams.has_kv(il)) reuse earlier layers' KV cache and write nothing to the cache, we prune non- output token rows (inpL, inp_pos, kq_mask, and inp_this_layer) right before the first KV-shared layer instead of waiting until the last layer.
+During prefill, those layers become a no-op on intermediate ubatches (n_outputs == 0) and only run 1 token row (n_outputs == 1) on the final ubatch.
+
+The layer trimming is support only for the unified-KV.
+
+Simplify PLE (per-layer embedding) projection.
+Fold the two PLE scaling constants into the RMSNorm eps, the 256-element norm weight, and tok_embd_scale, and slice the permuted 3D PLE tensor directly using its strides instead of making a contiguous copy (ggml_cont).
+
+## Additional information
+
+The gains are quite huge for the E2B, a bit less impressive for the E4B and none for 26B (all layers feed KV$).
+I tested all the common use-cases with this models: text-to-text, image-to-text, audio-to-text and the outputs are identical to the master branch. 
+Also tested 16K and 32K prompts with `Needle in a Haystack` content and the outputs are good. 
+
+Here are some perf numbers vs master with the official Google QAT Q4_0 models.
+
+```
+## M4 Pro (Metal)
+
+| model            |      size |  params | backend    | threads |    test | master     t/s | this PR       t/s |
+| ---------------- | --------: | ------: | ---------- | ------: | ------: | -------------: | ----------------: |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | MTL,BLAS   |      10 |   pp512 | 1613.78 ± 0.79 |    4603.18 ± 4.99 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | MTL,BLAS   |      10 |  pp2048 | 1535.38 ± 1.01 |   4451.68 ± 40.58 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | MTL,BLAS   |      10 |  pp8192 | 1323.11 ± 0.89 |    3748.03 ± 4.43 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | MTL,BLAS   |      10 |   tg128 |  109.65 ± 1.86 |     110.98 ± 0.55 |
+| ---------------- | --------: | ------: | ---------- | ------: | ------: | -------------: | ----------------: |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | MTL,BLAS   |      10 |   pp512 |  805.91 ± 1.06 |   1318.62 ± 23.13 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | MTL,BLAS   |      10 |  pp2048 |  785.84 ± 0.22 |   1306.18 ± 10.30 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | MTL,BLAS   |      10 |  pp8192 |  722.91 ± 4.20 |    1213.38 ± 5.43 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | MTL,BLAS   |      10 |   tg128 |   63.39 ± 0.22 |      63.62 ± 0.21 |
+
+## M4 Pro (CPU)
+
+| model            |      size |  params | backend    | threads | dev   |    test | master     t/s | this PR    t/s |
+| ---------------- | --------: | ------: | ---------- | ------: | ----- | ------: | -------------: | -------------: |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | MTL,BLAS   |      10 | none  |   pp512 |  629.04 ± 2.09 | 1811.26 ± 4.54 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | MTL,BLAS   |      10 | none  |  pp2048 |  538.81 ± 4.61 | 1517.79 ± 2.51 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | MTL,BLAS   |      10 | none  |   tg128 |  113.95 ± 2.64 |  115.88 ± 0.41 |
+| ---------------- | --------: | ------: | ---------- | ------: | ----- | ------: | -------------: | -------------: |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | MTL,BLAS   |      10 | none  |   pp512 |  326.06 ± 1.35 |  543.23 ± 0.89 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | MTL,BLAS   |      10 | none  |  pp2048 |  294.85 ± 3.40 |  489.73 ± 7.55 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | MTL,BLAS   |      10 | none  |   tg128 |   65.10 ± 0.13 |   65.24 ± 0.12 |
+
+
+## S26+ (Snapdragon)
+
+| model            |      size |  params | backend    | ngl | threads | n_ubatch | dev  |    test | master       t/s |  this PR       t/s |
+| ---------------- | --------: | ------: | ---------- | --: | ------: | -------: | ---- | ------: | ---------------: | -----------------: |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |   pp512 |  2303.07 ± 13.23 |    5099.01 ± 60.77 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |  pp2048 |  2266.44 ± 13.04 |    5591.61 ± 10.95 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |  pp8192 |  1896.88 ± 56.42 |    4686.80 ± 68.26 |
+| gemma4 E2B Q4_0  |  3.10 GiB |  4.63 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |   tg128 |     36.63 ± 0.10 |       36.84 ± 0.09 |
+| ---------------- | --------: | ------: | ---------- | --: | ------: | -------: | ---- | ------: | ---------------: | -----------------: |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |   pp512 |  1259.42 ± 48.45 |    1994.65 ± 60.95 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |  pp2048 |   957.19 ± 15.37 |    1614.33 ± 43.40 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |  pp8192 |   893.70 ± 14.15 |    1514.63 ± 17.36 |
+| gemma4 E4B Q4_0  |  4.79 GiB |  7.46 B | OpenCL,HTP |  -1 |       6 |     1024 | HTP0 |   tg128 |     19.73 ± 0.13 |       19.53 ± 0.17 |
+
+```
+
+
+
+## Requirements
+
+<!-- IMPORTANT: Please do NOT delete this section, otherwise your PR may be rejected -->
+
+- I have read and agree with the [contributing guidelines](https://github.com/ggml-org/llama.cpp/blob/master/CONTRIBUTING.md)
+- AI usage disclosure: Yes, Anti.G to double check the math/logic, for writing custom test harness and code reviews.
+
