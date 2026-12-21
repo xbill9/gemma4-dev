@@ -6,7 +6,7 @@ Replies are still written at about 20 tokens a second, on the GPU or the CPU. So
 
 This article provides a step by step guide to building llama.cpp with Vulkan for an Intel laptop GPU, measuring the two builds side by side, testing the commit behind the gain, and trying a speculative drafter on top.
 
-https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0
+[github.com/xbill9/gemma4-dev: local-llamacpp-i51340p-2b-q4_0](https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0)
 
 ---
 
