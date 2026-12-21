@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>One llama.cpp Commit Makes Gemma 4 E2B Read Prompts 2.59x Faster on an Intel Iris Xe</title>
+  <meta name="description" content="Gemma 4 E2B on the Iris Xe GPU inside a Core i5-1340P laptop, on an October and a December build of llama.cpp. Prompt reading goes from 387 to 1,166 tokens a second, and one Gemma 4 commit accounts for most of it. Replies stay near 20 tokens a second on the GPU and the CPU, and a speculative drafter helps with code." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>Updating llama.cpp makes Gemma 4 E2B read prompts 3.01x faster on the
+Iris Xe GPU inside a Core i5-1340P laptop: 1,166 tokens a second, up
+from 387. The model file, the driver and the laptop are the same. Most
+of the gain comes from a single commit, which on its own takes prompt
+reading from 346 to 897 tokens a second.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-prompt-speedup/medium/img/cover-16x9.29f5b392.jpg" alt="One llama.cpp Commit Makes Gemma 4 E2B Read Prompts 2.59x Faster on an Intel Iris Xe" /></figure>
+<p>Replies are still written at about 20 tokens a second, on the GPU or
+the CPU. So the reason to use the integrated GPU is reading: documents,
+code and the growing context of an agent.</p>
+<p>This article provides a step by step guide to building llama.cpp with
+Vulkan for an Intel laptop GPU, measuring the two builds side by side,
+testing the commit behind the gain, and trying a speculative drafter on
+top.</p>
+<p><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0">https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>Prompt reading is 3.01x faster on the GPU.</strong> A
+512-token prompt reads at 1,166 tokens a second on the December build
+against 387 on the October one.</p>
+<p><strong>One commit gives 2.59x of it.</strong> <a
+href="https://github.com/ggml-org/llama.cpp/pull/31356">Pull request
+31356</a> stops running 20 of E2B's 35 layers on prompt tokens that do
+not need them.</p>
+<p><strong>Through the server, a 2,000-token prompt is ready in 2.58
+seconds.</strong> The October build took 10.03 seconds and the December
+CPU build 11.75, at the median of six.</p>
+<p><strong>The CPU gains too.</strong> With 8 threads it reads 512
+tokens at 370 tokens a second, up from 83. The GPU reads 3.15x faster
+than that.</p>
+<p><strong>Writing is level.</strong> The GPU writes 19.6 tokens a
+second and the CPU 20.4, closer together than repeated runs of
+either.</p>
+<p><strong>The drafter pays for code.</strong> With 3 drafted tokens, a
+code prompt runs 1.31x faster. Across six mixed prompts the drafter is
+slower, 0.91x to 0.94x.</p>
+<hr />
+<h4 id="what-was-measured">What Was Measured</h4>
+<ul>
+<li><strong>Laptop:</strong> Samsung Galaxy Book3 360, Core i5-1340P,
+Iris Xe (RPL-P), 8 GB of memory shared by the CPU and the GPU,
+<code>performance</code> power profile.</li>
+<li><strong>Model:</strong> <a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">an
+exact Q4_0 repack</a> of Google's QAT weights for Gemma 4 E2B, a 2.6 GB
+file.</li>
+<li><strong>Builds:</strong> llama.cpp <code>7182ef7</code> from
+2026-10-16 and <code>18e1bd7</code> from 2026-12-20, each with a Vulkan
+build and a CPU-only build.</li>
+<li><strong>Tests:</strong> <code>llama-bench</code>, long prompts
+through <code>llama-server</code>, four kinds of chat request, the web
+UI in Chrome, and a six-prompt drafter test.</li>
+</ul>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>A laptop with an Intel Iris Xe GPU and the Mesa Vulkan driver</li>
+<li><code>cmake</code>, <code>ninja</code>, <code>glslc</code>,
+<code>libvulkan-dev</code> and <code>spirv-headers</code> from apt</li>
+<li>About 2.7 GB of disk for the model and the drafter</li>
+<li>Python 3 with <code>huggingface_hub</code></li>
+</ul>
+<hr />
+<h4 id="step-1--check-the-gpu">Step 1 — Check the GPU</h4>
+<pre><code>$ vulkaninfo --summary
+    deviceName         = Intel(R) Iris(R) Xe Graphics (RPL-P)
+    driverInfo         = Mesa 26.3.2-2</code></pre>
+<p>The Vulkan driver that ships with the desktop is enough. Intel's
+oneAPI toolkit is not needed for this path.</p>
+<hr />
+<h4 id="step-2--build-llamacpp-with-vulkan">Step 2 — Build llama.cpp
+With Vulkan</h4>
+<pre class="bash"><code>git clone https://github.com/ggml-org/llama.cpp &amp;&amp; cd llama.cpp
+git checkout 18e1bd7e513971330432b4d0f5b217cf5237dbc1
+cmake -S . -B build-vulkan -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON
+cmake --build build-vulkan -j6 --target llama-bench llama-server</code></pre>
+<p>The build takes 453 seconds on this laptop. It finds the GPU:</p>
+<pre><code>$ build-vulkan/bin/llama-bench --list-devices
+Available devices:
+  Vulkan0: Intel(R) Iris(R) Xe Graphics (RPL-P) (5722 MiB, 3248 MiB free)</code></pre>
+<hr />
+<h4 id="step-3--download-the-model">Step 3 — Download the Model</h4>
+<pre class="bash"><code>hf download xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf \
+  gemma-4-E2B-it-q4_0-exact.gguf --local-dir models</code></pre>
+<hr />
+<h4 id="step-4--compare-the-two-builds">Step 4 — Compare the Two
+Builds</h4>
+<pre class="bash"><code>build-vulkan/bin/llama-bench -m models/gemma-4-E2B-it-q4_0-exact.gguf \
+  -ngl 99 -t 4 -fa 0 -p 512 -n 128 -r 3</code></pre>
+<p>The two GPU builds take turns, two passes each. Tokens a second:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-prompt-speedup/medium/img/devto-gemma4-e2b-iris-xe-prompt-speedup-table-1.png"
+alt="Table: Test, October build, December build, Change" /></p>
+<p>The CPU rows use 8 threads, which beat 16 on the December build for
+both reading and writing. The small writing gains are within the spread
+between repeats.</p>
+<hr />
+<h4 id="step-5--find-the-commit">Step 5 — Find the Commit</h4>
+<p>There are 1,849 commits between the two builds. One of them is titled
+"gemma4: graph optimizations (massive gains on pp for E2B and E4B)", and
+its description explains the idea.</p>
+<p>Reading a prompt fills a cache that later tokens look back at. In
+E2B, 20 of the 35 layers add nothing to that cache; they reuse what the
+lower layers stored. For those layers, only the last token of the prompt
+matters, because it produces the first word of the reply. The commit
+drops the other tokens before they reach them.</p>
+<p>Building the commit and the one just before it tests this on the
+laptop. <code>llama-bench</code>, GPU, two passes each, tokens a
+second:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-prompt-speedup/medium/img/devto-gemma4-e2b-iris-xe-prompt-speedup-table-2.png"
+alt="Table: Test, Just before, With the commit, Change" /></p>
+<p>The commit merged on 2026-11-03. Its author reports large gains for
+E2B on an Apple M4 Pro and a Snapdragon phone, smaller ones for E4B, and
+none for the 26B model, where every layer fills the cache. Only E2B on
+this laptop was tested here.</p>
+<hr />
+<h4 id="step-6--long-prompts-through-the-server">Step 6 — Long Prompts
+Through the Server</h4>
+<p><code>llama-bench</code> uses made-up tokens, so the next test uses
+text. Three prompts of 1,983 to 2,120 tokens each hide a code in a real
+document and ask for it. Every build reads each prompt twice, with the
+prompt cache off:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-prompt-speedup/medium/img/devto-gemma4-e2b-iris-xe-prompt-speedup-table-3.png"
+alt="Table: Build, Median wait, Range, Codes found" /></p>
+<p>In tokens a second, the December GPU build reads 3.93x faster than
+the October one and 4.60x faster than the December CPU build.</p>
+<hr />
+<h4 id="step-7--serve-it">Step 7 — Serve It</h4>
+<pre class="bash"><code>build-vulkan/bin/llama-server -m models/gemma-4-E2B-it-q4_0-exact.gguf \
+  -ngl 99 -fa off -t 4 -c 4096 -np 1 --jinja --host 127.0.0.1 --port 8080</code></pre>
+<p>Four requests through the API check that the replies hold up:</p>
+<pre><code>[fact] &#39;Canberra&#39; tools=[] finish=stop gen=3 tok @ 12.42/s
+[json] &#39;{\n  &quot;name&quot;: &quot;Maria&quot;,\n  &quot;age&quot;: 34\n}&#39; tools=[] finish=stop gen=25 tok @ 16.52/s
+[tool] &#39;&#39; tools=[{&#39;name&#39;: &#39;get_weather&#39;, &#39;arguments&#39;: &#39;{&quot;city&quot;:&quot;Paris&quot;}&#39;}] finish=tool_calls gen=15 tok @ 19.16/s</code></pre>
+<p>The fourth, a paragraph of prose, ran at 19.28 tokens a second.</p>
+<p>The same address serves a chat page. One question typed into it in
+Chrome:</p>
+<pre><code>In two sentences, why does an integrated GPU share memory with the CPU?
+An integrated GPU shares memory with the CPU primarily to eliminate the need for costly data transfers between the two processors, which significantly reduces latency. This unified memory pool allows both the CPU and the GPU to access graphics assets and data efficiently, maximizing performance in a compact form factor.</code></pre>
+<p>The page has thinking on by default, so the reply was 366 tokens with
+the reasoning included, written at 17.58 tokens a second.</p>
+<hr />
+<h4 id="step-8--add-the-drafter">Step 8 — Add the Drafter</h4>
+<p>Google publishes a small companion model for E2B that guesses the
+next few tokens. The main model checks the guesses in one batch. The <a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf">exact
+Q4_0 drafter</a> is 59 MB, and three flags switch it on:</p>
+<pre class="bash"><code>  -md gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf \
+  --spec-type draft-mtp -ngld all --spec-draft-n-max 3</code></pre>
+<p>Writing speed against no drafter, on six prompts with 96-token
+replies:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/gemma4-dev/main/docs/gemma4-e2b-iris-xe-prompt-speedup/medium/img/devto-gemma4-e2b-iris-xe-prompt-speedup-table-4.png"
+alt="Table: Prompt, 1 drafted, 2 drafted, 3 drafted" /></p>
+<p>Code is predictable: the main model accepts 75% of the guesses at 3
+drafted tokens, and the code prompt goes from 18.3 to 24.1 tokens a
+second. On the story it accepts 26%, and the rejected guesses cost more
+time than the accepted ones save.</p>
+<hr />
+<h4 id="why-the-cpu-keeps-up-at-writing">Why the CPU Keeps Up at
+Writing</h4>
+<p>Reading handles many tokens at once, so computing power sets the
+speed, and the GPU has more of it. Writing handles one token at a time,
+and each one needs most of the model's weights fetched from memory
+again. The GPU and the CPU share the same memory, which is the likely
+reason they finish level. Memory bandwidth was not measured.</p>
+<hr />
+<h4 id="mag_right-tip-leave-flash-attention-off-on-this-gpu">🔎 Tip:
+Leave Flash Attention Off on This GPU</h4>
+<p>On the October build, flash attention cuts prompt reading from 387 to
+278 tokens a second. The December build closes most of that gap, 1,129
+against 1,166, and writing averages 17.5 tokens a second with it on and
+19.6 with it off. Use <code>-fa off</code>.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<ul>
+<li><strong>GPU through Vulkan.</strong> 🟢 Reads a 512-token prompt
+3.15x faster than the CPU, and real 2,000-token prompts 4.60x faster. 🟢
+Leaves most of the CPU to other work. ⚠️ Writes at the CPU's speed.</li>
+<li><strong>CPU, 8 threads.</strong> 🟢 Writes as fast as the GPU, with
+no Vulkan driver or shader build. ❌ Waits 11.75 seconds on a
+2,000-token prompt.</li>
+<li><strong>GPU with the drafter.</strong> 🟢 1.31x on the code prompt.
+❌ Down to 0.74x on prose.</li>
+</ul>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>Use the GPU build with flash attention off and no drafter. It matches
+the CPU on writing and is well ahead on reading, so anything with a
+document, a codebase or a tool loop in it comes back sooner. For short
+questions, either works.</p>
+<p>Add the drafter with <code>--spec-draft-n-max 3</code> for a server
+that mostly writes code, and time it on your own prompts first.</p>
+<p>If the installed llama.cpp predates November 2026, update it before
+buying anything.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to measure what a newer llama.cpp does
+for Gemma 4 E2B on an Intel Iris Xe laptop GPU. The key to the solution
+was running an October and a December build in turns on the same file,
+then building the one commit that explains most of the difference. The
+results were:</p>
+<ul>
+<li>🟢 Prompt reading on the GPU goes from 387 to 1,166 tokens a second,
+3.01x.</li>
+<li>🟢 One commit gives 2.59x by itself.</li>
+<li>🟢 A 2,000-token prompt is ready in 2.58 seconds through the server,
+down from 10.03.</li>
+<li>⚠️ Writing stays near 20 tokens a second on the GPU and the
+CPU.</li>
+<li>🟢 The drafter speeds up the code prompt 1.31x.</li>
+<li>❌ Across six mixed prompts the drafter is slower, 0.91x to
+0.94x.</li>
+</ul>
+<p>Scope: one Samsung Galaxy Book3 360 (Core i5-1340P, 8 GB) on Debian
+sid, kernel 7.4.0-rc7, Mesa 26.3.2, 2026-12-20. Chrome was open and the
+laptop was swapping during the <code>llama-bench</code> runs. GPU
+figures are two passes of three repetitions per build; the CPU and flash
+attention figures are one pass of three. The drafter test is two passes
+of six prompts, and its no-drafter speed moved from 17.85 to 16.43
+tokens a second from start to end of the test, so differences of a few
+percent are ties. Two of the six replies were worded differently with
+the drafter, and answer quality was not scored. Battery use, prompts
+past 2,120 tokens and several requests at once were not measured.</p>
+<p>The strategy for running Gemma 4 E2B on an Intel Iris Xe laptop with
+a current llama.cpp was validated with an incremental step by step
+approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a href="https://github.com/xbill9/gemma4-dev">gemma4-dev on
+GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0/benchmarks/runs/2026-12-20-build-18e1bd7-i51340p">The
+two-build runs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0/benchmarks/runs/2026-12-20-graph-commit-i51340p">The
+single-commit runs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/local-llamacpp-i51340p-2b-q4_0/benchmarks/runs/2026-12-20-drafter-i51340p">The
+drafter runs</a></li>
+<li><a
+href="https://github.com/xbill9/gemma4-dev/tree/main/docs/gemma4-e2b-iris-xe-prompt-speedup/evidence">This
+article's evidence</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/pull/31356">llama.cpp
+pull request 31356</a></li>
+<li><a
+href="https://dev.to/gde/gemma-4-e2b-on-an-intel-iris-xe-laptop-at-every-power-profile-1lo2">Gemma
+4 E2B on an Intel Iris Xe Laptop at Every Power Profile</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 Gemma 4 E2B GGUF</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf">Exact
+Q4_0 Gemma 4 E2B drafter</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>
