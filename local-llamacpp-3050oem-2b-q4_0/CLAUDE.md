@@ -158,6 +158,8 @@ per generated token (110 ms at 64 requests on 512/128, SGLang 33 ms on the same 
 
 **The open-source Rust kernel driver serves it at stock speed** (`benchmarks/runs/2026-12-22-nvdriver-3050oem/`): nvdriver `nvidia_rs.ko` with 580.178.04 userspace against NVIDIA 615.78.08, same llama.cpp and GGUFs. 110.5 / 152.3 tok/s against 110.0 / 151.3 (no drafter / drafter, greedy), 1.001–1.006x, inside the run's own variation; acceptance 0.461 on both; 72 of 72 responses byte-identical across drivers. The rig still serves on the stock driver.
 
+**nvdriver's `disable_cuda_p2=1` adds 1.8% without the drafter, 0.3–0.9% with it** (`benchmarks/runs/2026-12-22-nvdriver-p2-3050oem/`): it keeps the card in P0 with memory at 7000 MHz, where NVIDIA's driver holds CUDA work in P2 at 6800 MHz. 112.5 against 110.5 tok/s no drafter, 152.4 against 151.8 with it, same 95.6 W mean power, 72 of 72 responses byte-identical.
+
 **Not measured:** a `sweep.py` context sweep, `GGML_CUDA_FORCE_MMQ`, and a CPU-only arm here.
 
 ## Inherited and still true here

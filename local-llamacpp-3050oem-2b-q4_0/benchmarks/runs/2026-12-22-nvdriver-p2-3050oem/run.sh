@@ -21,6 +21,10 @@ fi
 
 load() {  # load <disable_cuda_p2>
   sudo bash "$HOME/nvdriver/tools/bind_dev_nodes.sh" --unbind 2>/dev/null || true
+  # nvidia_rs pins itself while it owns the GPU's DMA: detach the GPU first, then unload.
+  if [[ -e /sys/bus/pci/drivers/nvidia_rs/$BDF ]]; then
+    echo $BDF | sudo tee /sys/bus/pci/drivers/nvidia_rs/unbind >/dev/null
+  fi
   if [[ -d /sys/module/nvidia_rs ]]; then sudo rmmod nvidia_rs; fi
   if [[ -e /sys/bus/pci/drivers/nova-core/$BDF ]]; then
     echo $BDF | sudo tee /sys/bus/pci/drivers/nova-core/unbind >/dev/null
@@ -47,9 +51,11 @@ arm() {  # arm <name> <disable_cuda_p2>
   python3 -u "$SPEC" "$RIG" "$out" > "$out/run.out" 2>&1
   kill $mon; wait $mon 2>/dev/null || true
   python3 "$RIG/benchmarks/runs/2026-12-22-nvdriver-3050oem/summarize.py" "$out" > "$out/summary.txt"
-  sudo dmesg | grep -iE 'xid|nvidia_rs.*(fault|error)' > "$out/dmesg-errors.txt" || true
+  sudo dmesg | grep -iwE 'xid|fault' > "$out/dmesg-errors.txt" || true
 }
 
-arm p2off 1
-arm default 0
+# Arms to run, as name:disable_cuda_p2 (default: both, in this order).
+for a in "${@:-p2off:1 default:0}"; do
+  for x in $a; do arm "${x%%:*}" "${x##*:}"; done
+done
 echo done

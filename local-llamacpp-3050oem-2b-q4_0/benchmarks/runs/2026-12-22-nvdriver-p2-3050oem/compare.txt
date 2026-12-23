@@ -1,0 +1,37 @@
+arm            mode      default    p2off   ratio  acc def acc p2off
+none           greedy      110.5    112.5   1.018    0.000     0.000
+none           sampled     110.6    112.6   1.018    0.000     0.000
+q4x-n2         greedy      151.8    152.4   1.004    0.461     0.461
+q4x-n2         sampled     147.9    148.4   1.003    0.437     0.437
+q4x-n2-again   greedy      151.2    152.5   1.009    0.461     0.461
+q4x-n2-again   sampled     147.9    148.7   1.006    0.437     0.437
+
+per prompt, greedy median tok/s (default / p2off / ratio)
+  none           code       110.4   112.5  1.019
+  none           chat       110.3   112.5  1.020
+  none           story      110.3   112.5  1.019
+  none           explain    110.4   112.3  1.017
+  none           facts      110.6   112.1  1.013
+  none           summary    110.7   113.0  1.020
+  q4x-n2         code       201.3   201.1  0.999
+  q4x-n2         chat       148.3   148.0  0.998
+  q4x-n2         story      125.2   126.0  1.006
+  q4x-n2         explain    148.7   149.8  1.007
+  q4x-n2         facts      164.7   165.9  1.007
+  q4x-n2         summary    133.7   134.4  1.005
+  q4x-n2-again   code       199.6   201.2  1.008
+  q4x-n2-again   chat       147.1   148.1  1.007
+  q4x-n2-again   story      124.4   126.0  1.013
+  q4x-n2-again   explain    148.7   150.0  1.009
+  q4x-n2-again   facts      164.5   166.2  1.011
+  q4x-n2-again   summary    133.6   134.5  1.006
+
+default: largest within-cell greedy spread 0.4%
+default: 132 busy samples; (pstate, sm, mem): {('P2', '1897 MHz', '6800 MHz'): 5, ('P2', '1890 MHz', '6800 MHz'): 37, ('P2', '1905 MHz', '6800 MHz'): 76, ('P2', '1912 MHz', '6800 MHz'): 13, ('P0', '1905 MHz', '7000 MHz'): 1}
+default: power busy mean 95.6 W (min 61.9, max 103.7); temp max 60 C
+
+p2off: largest within-cell greedy spread 1.1%
+p2off: 131 busy samples; (pstate, sm, mem): {('P0', '1912 MHz', '7000 MHz'): 50, ('P0', '1905 MHz', '7000 MHz'): 17, ('P0', '1890 MHz', '7000 MHz'): 40, ('P0', '1897 MHz', '7000 MHz'): 24}
+p2off: power busy mean 95.6 W (min 63.2, max 104.3); temp max 60 C
+
+responses byte-identical, p2off against default: 72 of 72
