@@ -5,7 +5,8 @@ Per offset: write /sys/module/nvidia_rs/parameters/mem_clk_offset_mhz, start one
 one sampled pass, 256 tokens, prompt cache off, while nvidia-smi logs clocks at 1 Hz. The first
 offset is the reference: every later response must be byte-identical to it, and the kernel log
 must gain no Xid or fault line. The first step that breaks either rule stops the run, and the
-offset is put back to 0. Writes results.jsonl, clocks-<offset>.csv, server-<offset>.log, steps.jsonl."""
+offset is put back to 0. A step whose maximum memory clock equals the previous step's has hit
+the firmware's clamp and also stops the run. Writes results.jsonl, clocks-<offset>.csv, server-<offset>.log, steps.jsonl."""
 import hashlib, json, os, re, signal, subprocess, sys, time, urllib.request
 
 RIG, OUT, OFFSETS = sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3:]]
@@ -47,6 +48,7 @@ def post(body):
     return json.load(urllib.request.urlopen(req, timeout=300))
 
 
+prev_max = None
 ref, results, steps = {}, open(os.path.join(OUT, "results.jsonl"), "a"), open(os.path.join(OUT, "steps.jsonl"), "a")
 errors_before = len(kernel_errors())
 for i, off in enumerate(OFFSETS):
@@ -98,7 +100,11 @@ for i, off in enumerate(OFFSETS):
         verdict = f"{mismatches} responses differ from offset {OFFSETS[0]}"
     if verdict == "ok" and new_errors:
         verdict = f"kernel log: {new_errors[:3]}"
-    steps.write(json.dumps({"offset": off, "verdict": verdict, "max_mem": smi("clocks.max.mem")}) + "\n"); steps.flush()
+    max_mem = smi("clocks.max.mem")
+    if verdict == "ok" and i > 0 and max_mem == prev_max and off != OFFSETS[i - 1]:
+        verdict = f"clamped: max memory clock stayed at {max_mem}"
+    prev_max = max_mem
+    steps.write(json.dumps({"offset": off, "verdict": verdict, "max_mem": max_mem}) + "\n"); steps.flush()
     print("STEP", off, verdict, flush=True)
     if verdict != "ok":
         break
