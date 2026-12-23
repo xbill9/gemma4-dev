@@ -160,7 +160,9 @@ per generated token (110 ms at 64 requests on 512/128, SGLang 33 ms on the same 
 
 **nvdriver's `disable_cuda_p2=1` adds 1.8% without the drafter, 0.3–0.9% with it** (`benchmarks/runs/2026-12-22-nvdriver-p2-3050oem/`): it keeps the card in P0 with memory at 7000 MHz, where NVIDIA's driver holds CUDA work in P2 at 6800 MHz. 112.5 against 110.5 tok/s no drafter, 152.4 against 151.8 with it, same 95.6 W mean power, 72 of 72 responses byte-identical.
 
-**With a +2000 memory offset nvdriver is 1.113x stock without the drafter, 1.032x with it** (`benchmarks/runs/2026-12-22-nvdriver-memoc-3050oem/`): `disable_cuda_p2=1 mem_clk_offset_mhz=2000` runs memory at 8000 MHz. 122.4 / 156.2 tok/s against stock 110.0 / 151.3; each +250 MHz adds about 2% without the drafter; every response byte-identical and no kernel errors at 0–2000. Short runs, not a soak test; the card's limit was not reached.
+**With a +2000 memory offset nvdriver is 1.113x stock without the drafter, 1.032x with it** (`benchmarks/runs/2026-12-22-nvdriver-memoc-3050oem/`): `disable_cuda_p2=1 mem_clk_offset_mhz=2000` runs memory at 8000 MHz. 122.4 / 156.2 tok/s against stock 110.0 / 151.3; each +250 MHz adds about 2% without the drafter; every response byte-identical and no kernel errors at 0–2000. The limit is between +2250 (clean) and +2500, where every response silently changes. Short runs, not a soak test.
+
+**A +200 core offset adds 6% prompt processing and 2% generation** (`benchmarks/runs/2026-12-22-nvdriver-coreoc-3050oem/`): `gpc_clk_offset_mhz=200` on nvdriver (P2 unlock on, memory offset 0) runs the core at 2085–2100 MHz under load instead of 1890–1905. pp512 4455 against 4211, pp2048 4338 against 4087, serving 114.7 against 112.6 tok/s; every response byte-identical at 0–200. Limit not reached; not combined with the memory offset yet.
 
 **Not measured:** a `sweep.py` context sweep, `GGML_CUDA_FORCE_MMQ`, and a CPU-only arm here.
 
