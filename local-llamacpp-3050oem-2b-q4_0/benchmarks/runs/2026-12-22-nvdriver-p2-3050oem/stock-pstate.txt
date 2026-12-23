@@ -1,0 +1,13 @@
+Stock NVIDIA 615.78.08, kernel 7.4.0-rc7-xbill-hsw+, 2026-12-22: rig llama-server (-c 8192 -fa 1 -ot,
+no drafter) with the model loaded, then decoding a 1500-token greedy reply. nvidia-smi
+--query-gpu=pstate,clocks.sm,clocks.mem,clocks.max.mem,power.draw, 1 Hz:
+
+idle-with-model: P2, 1912 MHz, 6801 MHz
+decoding: P2, 1905 MHz, 6801 MHz, 7001 MHz, 87.56 W
+decoding: P2, 1905 MHz, 6801 MHz, 7001 MHz, 87.99 W
+decoding: P2, 1905 MHz, 6801 MHz, 7001 MHz, 87.87 W
+decoding: P2, 1905 MHz, 6801 MHz, 7001 MHz, 88.08 W
+decoding: P2, 1905 MHz, 6801 MHz, 7001 MHz, 87.89 W
+after server exit: P2, 6801 MHz
+
+Stock holds CUDA work in P2 with memory 200 MHz (2.9%) below the 7001 MHz maximum.
