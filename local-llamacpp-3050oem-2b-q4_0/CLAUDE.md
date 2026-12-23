@@ -156,6 +156,8 @@ BFCL 0.925 (bf16: 0.927). E4B is +4.8 suite and +3.5 GSM8K points, level on BFCL
 are 0.996–1.024x those, and the drafter slows to 0.39–0.92x; `-kvu` gives 0.56–0.71x at 64. The limit is time
 per generated token (110 ms at 64 requests on 512/128, SGLang 33 ms on the same card).
 
+**The open-source Rust kernel driver serves it at stock speed** (`benchmarks/runs/2026-12-22-nvdriver-3050oem/`): nvdriver `nvidia_rs.ko` with 580.178.04 userspace against NVIDIA 615.78.08, same llama.cpp and GGUFs. 110.5 / 152.3 tok/s against 110.0 / 151.3 (no drafter / drafter, greedy), 1.001–1.006x, inside the run's own variation; acceptance 0.461 on both; 72 of 72 responses byte-identical across drivers. The rig still serves on the stock driver.
+
 **Not measured:** a `sweep.py` context sweep, `GGML_CUDA_FORCE_MMQ`, and a CPU-only arm here.
 
 ## Inherited and still true here

@@ -1,6 +1,6 @@
 # 2026-12-22 — kernel driver A/B: nvdriver (nvidia_rs.ko) against stock NVIDIA
 
-Status: nvidia_rs arm done; stock arm not yet run. REPORT.md is written after both.
+Status: both arms done 2026-12-22. Results in REPORT.md.
 
 Same llama.cpp build (d1044bc82), same GGUFs (sha256 checked against tpu.env), same
 `spec_ab.py` (arms: none, q4x-n2, q4x-n2-again; 6 prompts, greedy x3 + 1 sampled, 256 tokens,
@@ -17,7 +17,7 @@ Kernel 7.4.0-rc7-xbill-hsw-nova+, nvdriver 0a5f658 (see ~/.claude memory gpu-nov
 
 Results in `nvidia_rs/` (env.txt, results.jsonl, summary.txt, server logs).
 
-## stock arm (to run)
+## stock arm (done)
 
 Boot the default kernel (7.4.0-rc7-xbill-hsw+, NVIDIA 615.78.08), then from this directory:
 

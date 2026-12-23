@@ -1,0 +1,40 @@
+arm            mode      stock tok/s  nvidia_rs   ratio acc stock  acc rs
+none           greedy          110.0      110.5   1.005     0.000   0.000
+none           sampled         110.3      110.6   1.003     0.000   0.000
+q4x-n2         greedy          151.3      152.3   1.006     0.461   0.461
+q4x-n2         sampled         147.8      148.7   1.006     0.437   0.437
+q4x-n2-again   greedy          151.4      151.6   1.001     0.461   0.461
+q4x-n2-again   sampled         147.8      147.9   1.001     0.437   0.437
+
+per prompt, greedy median tok/s (stock / nvidia_rs / ratio)
+  none           code       109.3   110.6  1.012
+  none           chat       110.0   110.4  1.004
+  none           story      110.2   110.6  1.004
+  none           explain    110.2   110.4  1.002
+  none           facts      110.2   110.6  1.004
+  none           summary    110.3   110.6  1.003
+  q4x-n2         code       199.1   201.1  1.010
+  q4x-n2         chat       147.0   149.0  1.013
+  q4x-n2         story      125.2   126.0  1.006
+  q4x-n2         explain    148.8   149.9  1.007
+  q4x-n2         facts      164.7   165.0  1.002
+  q4x-n2         summary    133.7   133.6  0.999
+  q4x-n2-again   code       199.4   199.5  1.000
+  q4x-n2-again   chat       147.0   148.0  1.006
+  q4x-n2-again   story      125.1   125.3  1.002
+  q4x-n2-again   explain    148.9   149.3  1.002
+  q4x-n2-again   facts      165.0   164.5  0.997
+  q4x-n2-again   summary    133.8   133.6  0.999
+
+VRAM after warm-up (stock / nvidia_rs):
+  none             2779 MiB   2770 MiB
+  q4x-n2           2861 MiB   2850 MiB
+  q4x-n2-again     2861 MiB   2850 MiB
+
+responses byte-identical across drivers: 72 of 72
+  none           greedy   18 of 18
+  none           sampled  6 of 6
+  q4x-n2         greedy   18 of 18
+  q4x-n2         sampled  6 of 6
+  q4x-n2-again   greedy   18 of 18
+  q4x-n2-again   sampled  6 of 6
