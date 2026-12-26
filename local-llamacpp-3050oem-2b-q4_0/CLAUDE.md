@@ -164,6 +164,8 @@ per generated token (110 ms at 64 requests on 512/128, SGLang 33 ms on the same 
 
 **A +200 core offset adds 6% prompt processing and 2% generation** (`benchmarks/runs/2026-12-22-nvdriver-coreoc-3050oem/`): `gpc_clk_offset_mhz=200` on nvdriver (P2 unlock on, memory offset 0) runs the core at 2085–2100 MHz under load instead of 1890–1905. pp512 4455 against 4211, pp2048 4338 against 4087, serving 114.7 against 112.6 tok/s; every response byte-identical at 0–200. Limit not reached; not combined with the memory offset yet.
 
+**`--backend-sampling` (`-bs`) adds 1.067x without the drafter and 1.117x with it; stock and nvdriver are level** (`benchmarks/runs/2026-12-22-deepdive-3050oem/`): picking each token on the GPU removes CPU time the drafter step spent idle-waiting (GPU idle 27% of a step). 152.4 -> 170.3 tok/s, output byte-identical. Stock 615 and nvdriver in the same boot match within 3% per operation and 0.6% per benchmark. With `-bs`, P2 unlock and memory +2000: 131.2 / 174.2 tok/s, 1.193x / 1.151x stock. Checking 3/5/8 tokens costs 1.09/1.27/1.71x one, so 2 drafted stays best. `tpu.env` unchanged.
+
 **Not measured:** a `sweep.py` context sweep, `GGML_CUDA_FORCE_MMQ`, and a CPU-only arm here.
 
 ## Inherited and still true here

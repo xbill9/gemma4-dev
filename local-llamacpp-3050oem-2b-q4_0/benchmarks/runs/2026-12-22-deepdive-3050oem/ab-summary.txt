@@ -1,0 +1,33 @@
+## Latency, median of 3 runs (microseconds)
+| operation | 1-stock | 3-stock | 2-rs | 4-rs | rs / stock |
+|---|---:|---:|---:|---:|---:|
+| launch_wait_us | 4.73 | 4.73 | 4.89 | 4.84 | 1.029 |
+| batched_launch_us | 1.79 | 1.77 | 1.84 | 1.82 | 1.028 |
+| graph82_call_us | 2.12 | 2.11 | 2.06 | 2.07 | 0.976 |
+| graph1044_call_us | 2.61 | 2.61 | 2.50 | 2.50 | 0.958 |
+| graph1044_run_us | 842.10 | 842.00 | 844.30 | 854.70 | 1.009 |
+| read_4B_us | 3.83 | 3.89 | 3.88 | 3.94 | 1.013 |
+| write_4KB_us | 4.52 | 4.59 | 4.52 | 4.58 | 0.999 |
+| read_1MB_us | 162.80 | 162.80 | 162.80 | 162.70 | 1.000 |
+| read_3MB_pinned_us | 480.80 | 481.00 | 480.90 | 480.80 | 1.000 |
+| read_3MB_pageable_us | 547.40 | 547.40 | 546.50 | 547.30 | 0.999 |
+
+## llama-bench and verify (tok/s, ms)
+pp512: stock [4236.0, 4230.8] rs [4235.7, 4215.0] rs/stock 0.998
+tg128: stock [118.8, 118.8] rs [118.7, 118.5] rs/stock 0.999
+check 1 tokens: stock 9.05 ms (1.00x one) rs 9.04 ms  rs/stock 0.999
+check 2 tokens: stock 8.98 ms (0.99x one) rs 8.99 ms  rs/stock 1.001
+check 3 tokens: stock 9.86 ms (1.09x one) rs 9.88 ms  rs/stock 1.002
+check 4 tokens: stock 10.80 ms (1.19x one) rs 10.82 ms  rs/stock 1.002
+check 5 tokens: stock 11.49 ms (1.27x one) rs 11.56 ms  rs/stock 1.006
+check 8 tokens: stock 15.48 ms (1.71x one) rs 15.56 ms  rs/stock 1.005
+
+## Serving, greedy geomean tok/s over 6 prompts
+plain     stock [110.5, 110.5] rs [110.4, 110.7] rs/stock 1.000 identical across all arms: True
+plain-bs  stock [117.9, 117.7] rs [118.1, 117.9] rs/stock 1.002 identical across all arms: True
+draft     stock [151.8, 151.2] rs [151.6, 151.7] rs/stock 1.001 identical across all arms: True
+draft-bs  stock [169.8, 169.7] rs [170.0, 170.0] rs/stock 1.001 identical across all arms: True
+
+## Traces
+1-stock: plain decode: 32 tokens, GPU busy 8.34 ms of 9.87 ms per token, idle 1.53 ms (15%)
+1-stock: drafter request: 134 steps, 14.91 ms per step, GPU busy 10.83, idle 4.08 ms (27%)
