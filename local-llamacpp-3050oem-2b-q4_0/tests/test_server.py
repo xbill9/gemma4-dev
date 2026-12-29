@@ -372,6 +372,12 @@ class TestServerCommandMatchesMakefile(unittest.TestCase):
         with patch.object(server, "SPEC_DRAFT_MODEL", ""):
             self.assertNotIn("-md", server._server_command())
 
+    def test_backend_sampling_flag(self):
+        with patch.object(server, "BACKEND_SAMPLING", "1"):
+            self.assertIn("--backend-sampling", server._server_command())
+        with patch.object(server, "BACKEND_SAMPLING", "0"):
+            self.assertNotIn("--backend-sampling", server._server_command())
+
     def test_never_disables_mmap(self):
         self.assertNotIn("--no-mmap", server._server_command())
 

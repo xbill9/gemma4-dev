@@ -106,7 +106,8 @@ serve:
 	  --reasoning $(REASONING) \
 	  $(if $(filter 1,$(METRICS)),--metrics,) \
 	  $(if $(OVERRIDE_TENSORS),-ot '$(OVERRIDE_TENSORS)',) \
-	  $(if $(SPEC_DRAFT_MODEL),-md $(SPEC_DRAFT_MODEL) --spec-type draft-mtp -ngld all --spec-draft-n-max $(SPEC_DRAFT_N_MAX),)
+	  $(if $(SPEC_DRAFT_MODEL),-md $(SPEC_DRAFT_MODEL) --spec-type draft-mtp -ngld all --spec-draft-n-max $(SPEC_DRAFT_N_MAX),) \
+	  $(if $(filter 1,$(BACKEND_SAMPLING)),--backend-sampling,)
 
 status:
 	@curl -fsS $(ENDPOINT)/health && echo "  <- healthy" || echo "not serving at $(ENDPOINT)"

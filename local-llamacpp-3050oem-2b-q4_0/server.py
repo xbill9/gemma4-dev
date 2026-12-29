@@ -71,6 +71,8 @@ OVERRIDE_TENSORS = os.environ.get("OVERRIDE_TENSORS", "")
 # Speculative decoding with Google's E2B assistant drafter; tpu.env has the numbers.
 SPEC_DRAFT_MODEL = os.environ.get("SPEC_DRAFT_MODEL", "")
 SPEC_DRAFT_N_MAX = os.environ.get("SPEC_DRAFT_N_MAX", "2")
+# GPU-side token picking; see tpu.env, BACKEND_SAMPLING.
+BACKEND_SAMPLING = os.environ.get("BACKEND_SAMPLING", "0")
 
 RUN_DIR = RIG_DIR / "run"
 PID_FILE = RUN_DIR / "llama-server.pid"
@@ -233,6 +235,8 @@ def _server_command(context_size: Optional[str] = None) -> list[str]:
     if SPEC_DRAFT_MODEL:
         cmd += ["-md", SPEC_DRAFT_MODEL, "--spec-type", "draft-mtp", "-ngld", "all",
                 "--spec-draft-n-max", SPEC_DRAFT_N_MAX]
+    if BACKEND_SAMPLING == "1":
+        cmd.append("--backend-sampling")
     # NOTE: no --no-mmap, ever. TENSOR_READ_LAZY "requires mmap for now", so
     # disabling it forces the 1.32 GB per-layer embedding tensor to be
     # materialised and turns a comfortable fit into an OOM.
