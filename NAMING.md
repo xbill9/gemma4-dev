@@ -1,13 +1,16 @@
 # Rig naming scheme
 
-Canonical reference for how accelerator rig repos are named. Rigs currently live in five trees — `~/tpu-*`,
-`~/gemma4-dev/*`, `~/gemma4-queens/*`, `~/torchtpu-dev/*` and `~/jax-dev/*` — and the scheme is the same regardless of which
+Canonical reference for how accelerator rig repos are named. Rigs currently live in six trees — `~/tpu-*`,
+`~/gemma4-dev/*`, `~/gemma4-queens/*`, `~/torchtpu-dev/*`, `~/jax-dev/*` and `~/nvdriver-dev/*` — and the scheme is the same regardless of which
 tree a rig sits in. Location is not part of the name, and **a name is unique within its tree, not across trees**: each tree compares along its own axis (`~/gemma4-dev` across Gemma runtimes, `~/jax-dev` across JAX rigs), so two trees can each hold a rig for the same cell under the same name, and those are two rigs. `tpu-jax-v5e1-2b` exists in both. Their derived names (skill, MCP key, zone cache) collide only when both are installed into one user scope. `~/torchtpu-dev` is the `xbill9/torchtpu-dev` monorepo,
 laid out like this one (one plugin per rig directory, root `marketplace.json`); its `colab/` directory holds
 serving code for a Colab runtime and is outside the scheme, because nothing there is provisioned.
 `~/jax-dev` is the `xbill9/jax-dev` monorepo (2026-11-03): the standalone `xbill9/tpu-jax*` and `colab-jax`
 repos, imported with full history under scheme names and then archived. Its own `NAMING.md` maps old repo
 to new directory; each rig's plugin, MCP server and skill are named after its directory, and the root `marketplace.json` lists them.
+`~/nvdriver-dev` is the `xbill9/nvdriver-dev` monorepo (2027-01-01): one rig per card, each comparing the Rust driver
+nvdriver with NVIDIA's own. The driver is that tree's axis, not a slot, so it reuses names such as
+`local-llamacpp-3050oem-2b-q4_0` for different rigs. Its own `NAMING.md` holds the inventory.
 
 ## The slots
 
